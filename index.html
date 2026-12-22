@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知識勇者 RPG - 跨學科冒險傳說</title>
+<style>
+/* ================= 手機與平板自動適應排版 (Mobile Mode) ================= */
+body.mobile-mode { padding: 6px; align-items: flex-start; }
+body.mobile-mode .box { padding: 14px 12px; border-radius: 16px; border-width: 2px; }
+body.mobile-mode .rpg-hud { padding: 8px 10px; gap: 8px; }
+body.mobile-mode .hero-name { font-size: 15px; }
+body.mobile-mode .exp-bar { width: 100px; }
+body.mobile-mode .hud-stats { width: 100%; justify-content: space-between; gap: 5px; }
+body.mobile-mode .bg, body.mobile-mode .btn-top { padding: 6px 8px; font-size: 12px; flex: 1; text-align: center; }
+
+/* 首頁捏臉與大廳改為手機直立單欄 */
+body.mobile-mode .game-logo { font-size: 23px; }
+body.mobile-mode .create-grid { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
+body.mobile-mode .avatar-stage { min-height: 160px; padding: 10px; }
+body.mobile-mode .realm-grid { grid-template-columns: 1fr; gap: 10px; }
+body.mobile-mode .realm-card { padding: 14px 12px; }
+
+/* 裝備商店手機自動上下排列、商品兩欄大卡片 */
+body.mobile-mode #shop-view > div:nth-child(2) { grid-template-columns: 1fr !important; padding: 10px !important; gap: 10px !important; }
+body.mobile-mode #shop-grid { grid-template-columns: repeat(2, 1fr) !important; max-height: 52vh !important; }
+
+/* 180關地圖改為手機3欄好點選 */
+body.mobile-mode .stage-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 7px; max-height: 55vh; }
+body.mobile-mode .stage-card { padding: 8px 4px; }
+body.mobile-mode .st-name { font-size: 12px; }
+
+/* 戰鬥畫面與輸入框（字體設16px以上防止iPhone點擊自動放大畫面） */
+body.mobile-mode .battle-arena { padding: 8px 12px; }
+body.mobile-mode .qb { font-size: 17px; }
+body.mobile-mode .opt-grid { grid-template-columns: 1fr; gap: 8px; }
+body.mobile-mode .opt-btn { padding: 14px 12px; font-size: 16px; }
+body.mobile-mode .inp-row input { font-size: 16px; padding: 12px; }
+body.mobile-mode .ab { padding: 12px 14px; font-size: 15px; }
+
+
+:root{--p:#F59E0B;--bg:#0F172A;--c:#1E293B;--t:#F8FAFC;--bd:#334155}
+body{font-family:'PingFang TC','Microsoft JhengHei',sans-serif;background:radial-gradient(circle at top,#1E1B4B 0%,#0F172A 65%,#020617 100%);color:var(--t);margin:0;padding:12px;display:flex;justify-content:center;align-items:center;min-height:100vh;transition:background .4s}
+body.boss-mode{background:radial-gradient(circle at center,#450A0A 0%,#09090B 90%)}
+.box{background:rgba(30,41,59,0.96);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.65),inset 0 0 0 2px rgba(255,255,255,.08);border:2.5px solid #475569;max-width:880px;width:100%;padding:22px 26px;box-sizing:border-box;transition:all .4s}
+body.boss-mode .box{border-color:#EF4444;box-shadow:0 0 45px rgba(239,68,68,.5)}
+
+/* 頂部勇者狀態列 */
+.rpg-hud{display:none;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#0F172A;border:2px solid #334155;border-radius:16px;padding:10px 16px;margin-bottom:16px}
+.hero-mini{display:flex;align-items:center;gap:12px}
+.hero-info{text-align:left}
+.hero-name{font-size:17px;font-weight:900;color:#FBBF24}
+.hero-lv{font-size:12px;color:#94A3B8;margin-top:2px}
+.exp-bar{width:130px;height:8px;background:#334155;border-radius:6px;overflow:hidden;margin-top:4px}
+.exp-fill{height:100%;background:linear-gradient(90deg,#F59E0B,#10B981);width:0%;transition:width .4s}
+.hud-stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bg{background:#1E293B;color:#E2E8F0;padding:5px 11px;border-radius:12px;font-size:13px;font-weight:bold;border:1px solid #475569}
+.btn-top{background:#334155;color:#F8FAFC;border:1px solid #64748B;padding:5px 11px;border-radius:12px;font-weight:bold;cursor:pointer;font-size:13px}
+.btn-top.on{background:#065F46;color:#6EE7B7;border-color:#10B981}
+
+/* 1. 首頁：勇者創建捏臉畫面 */
+#create-view{text-align:center;padding:6px 0}
+.game-logo{font-size:30px;font-weight:900;background:linear-gradient(90deg,#FDE047,#F59E0B,#FB7185);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0 0 6px}
+.sub-logo{font-size:14px;color:#94A3B8;margin-bottom:18px}
+.create-grid{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center;background:#0F172A;border:2px solid #334155;border-radius:20px;padding:20px;margin-bottom:18px}
+@media(max-width:650px){.create-grid{grid-template-columns:1fr}}
+.avatar-stage{background:radial-gradient(circle,#1E293B 0%,#090D16 100%);border:2px solid #475569;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px}
+.ctrl-panel{text-align:left;display:flex;flex-direction:column;gap:14px}
+.ctrl-row label{display:block;font-size:14px;font-weight:bold;color:#CBD5E1;margin-bottom:6px}
+.ctrl-row input[type="text"]{width:100%;box-sizing:border-box;padding:10px 14px;font-size:16px;border-radius:10px;border:2px solid #475569;background:#1E293B;color:#FFF;font-weight:bold}
+.gender-btns{display:flex;gap:10px}
+.g-btn{flex:1;padding:10px;border-radius:10px;border:2px solid #475569;background:#1E293B;color:#CBD5E1;font-weight:bold;cursor:pointer;font-size:15px}
+.g-btn.act{border-color:#F59E0B;background:#451A03;color:#FDE047}
+input[type="range"]{width:100%;accent-color:#F59E0B;cursor:pointer}
+.btn-start-rpg{width:100%;padding:15px;font-size:19px;font-weight:900;border:none;border-radius:14px;background:linear-gradient(90deg,#F59E0B,#EA580C);color:#FFF;cursor:pointer;box-shadow:0 6px 20px rgba(245,158,11,.4);transition:transform .15s}
+.btn-start-rpg:hover{transform:translateY(-2px)}
+
+/* 2. 三大冒險領域大廳 */
+#hub-view{display:none;text-align:center}
+.hub-title{font-size:22px;font-weight:900;color:#FBBF24;margin-bottom:6px}
+.realm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+@media(max-width:680px){.realm-grid{grid-template-columns:1fr}}
+.realm-card{background:#0F172A;border:2.5px solid #334155;border-radius:20px;padding:20px 14px;cursor:pointer;transition:all .2s;text-align:center}
+.realm-card:hover{transform:translateY(-5px);border-color:#F59E0B;box-shadow:0 10px 25px rgba(245,158,11,.25)}
+.rm-icon{font-size:48px;margin-bottom:8px}
+.rm-name{font-size:19px;font-weight:900;color:#F8FAFC;margin-bottom:6px}
+.rm-desc{font-size:13px;color:#94A3B8;line-height:1.5;margin-bottom:12px}
+.rm-stat{display:inline-block;background:#1E293B;color:#38BDF8;padding:4px 12px;border-radius:12px;font-size:12px;font-weight:bold;border:1px solid #38BDF8}
+
+/* 3. 180關冒險地圖 */
+#map-view{display:none;text-align:center}
+.map-top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sub-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.s-tab{padding:8px 12px;font-size:13px;font-weight:bold;background:#0F172A;color:#94A3B8;border:1.5px solid #334155;border-radius:12px;cursor:pointer}
+.s-tab.act{background:#1D4ED8;color:#FFF;border-color:#60A5FA}
+.grade-bar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;background:#0F172A;padding:6px;border-radius:14px}
+.g-pill{padding:5px 12px;font-size:12px;font-weight:bold;border:1px solid #475569;background:#1E293B;color:#CBD5E1;border-radius:16px;cursor:pointer}
+.g-pill.act{background:#F59E0B;color:#0F172A;border-color:#FDE047}
+
+.stage-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-height:380px;overflow-y:auto;padding:6px;background:#0F172A;border-radius:16px;border:1.5px solid #334155}
+@media(max-width:650px){.stage-grid{grid-template-columns:repeat(2,1fr)}}
+.stage-card{background:#1E293B;border:2px solid #334155;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;transition:all .15s}
+.stage-card:hover:not(.locked){transform:translateY(-3px);border-color:#F59E0B}
+.stage-card.unlocked{border-color:#38BDF8;background:#0C4A6E}
+.stage-card.cleared{border-color:#10B981;background:#064E3B}
+.stage-card.boss.unlocked{border-color:#EF4444;background:#7F1D1D;animation:bossPulse 1.6s infinite}
+.stage-card.boss.cleared{border-color:#A855F7;background:#4C1D95}
+.stage-card.locked{opacity:0.45;cursor:not-allowed}
+@keyframes bossPulse{0%,100%{box-shadow:0 0 6px rgba(239,68,68,.5)}50%{box-shadow:0 0 18px rgba(239,68,68,.9)}}
+.st-num{font-size:11px;color:#94A3B8;font-weight:bold}
+.st-icon{font-size:24px;margin:3px 0}
+.st-name{font-size:13px;font-weight:bold;color:#F8FAFC}
+.st-stars{font-size:12px;margin-top:4px}
+
+/* 4. 戰鬥畫面 */
+#play-view{display:none}
+.battle-arena{display:flex;justify-content:space-between;align-items:center;background:#0F172A;border:2px solid #334155;border-radius:16px;padding:12px 20px;margin-bottom:14px}
+body.boss-mode .battle-arena{border-color:#EF4444;background:#2A0A12}
+.fighter{text-align:center}
+.f-name{font-size:13px;font-weight:bold;margin-top:4px}
+.vs-badge{font-size:22px;font-weight:900;color:#F59E0B}
+.prog-wrap{background:#334155;height:12px;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.prog-fill{background:linear-gradient(90deg,#F59E0B,#10B981);height:100%;width:0%;transition:width .4s}
+body.boss-mode .prog-fill{background:linear-gradient(90deg,#EF4444,#A855F7)}
+
+.mr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ct{background:#2563EB;color:#FFF;font-size:13px;padding:4px 12px;border-radius:8px;font-weight:bold}
+body.boss-mode .ct{background:#DC2626}
+.q-box{background:#0F172A;border:2px solid #334155;border-radius:16px;padding:18px;margin-bottom:14px;text-align:center}
+.qb{font-size:20px;line-height:1.6;font-weight:bold;margin-bottom:10px}
+.ca{display:flex;justify-content:center;align-items:center;margin:10px 0}
+.btn-spk{background:#F59E0B;color:#0F172A;border:none;padding:6px 14px;border-radius:16px;font-size:13px;font-weight:bold;cursor:pointer;display:none}
+
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:540px){.opt-grid{grid-template-columns:1fr}}
+.opt-btn{background:#0F172A;border:2px solid #475569;color:#F8FAFC;padding:13px 15px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;text-align:left}
+.opt-btn:hover:not(:disabled){border-color:#F59E0B;background:#1E293B}
+.opt-btn.correct{background:#064E3B;border-color:#10B981}
+.opt-btn.wrong{background:#7F1D1D;border-color:#EF4444}
+
+.inp-row{display:none;gap:10px;margin-bottom:12px}
+.inp-row input{flex:1;padding:13px 15px;font-size:19px;border:2px solid #38BDF8;background:#0F172A;color:#FFF;border-radius:12px;font-weight:bold}
+.ab{padding:12px 18px;font-size:16px;font-weight:bold;border:none;border-radius:12px;cursor:pointer}
+.b-sub{background:#F59E0B;color:#0F172A}
+.b-hnt{background:#334155;color:#FDE047;border:1px solid #64748B}
+.b-nxt{background:#10B981;color:#FFF;width:100%;margin-top:12px;display:none}
+.fb{padding:14px;border-radius:12px;margin-top:12px;display:none;line-height:1.5;font-size:16px}
+.fb.ok{background:#064E3B;border-left:5px solid #10B981;color:#D1FAE5}
+.fb.err{background:#7F1D1D;border-left:5px solid #EF4444;color:#FEE2E2}
+.hb{background:#451A03;border-left:5px solid #F59E0B;padding:12px 14px;border-radius:10px;margin-top:10px;color:#FDE68A;display:none;font-size:15px}
+
+/* 5. 結算画面 */
+#res-view{display:none;text-align:center;padding:10px 0}
+.sd{background:#0F172A;border:1px solid #334155;border-radius:12px;padding:12px;margin:14px 0;text-align:left;max-height:190px;overflow-y:auto;font-size:14px}
+.hi{padding:6px 0;border-bottom:1px solid #1E293B}
+.res-btns{display:flex;gap:10px;flex-wrap:wrap}
+.res-btns button{flex:1;min-width:130px}
+
+</style>
+
+
+
+
+
+</head>
+<body>
+<div class="box">
+  <!-- 頂部勇者狀態列 -->
+  <div class="rpg-hud" id="rpg-hud">
+    <div class="hero-mini">
+      <div id="hud-avatar"></div>
+      <div class="hero-info">
+        <div class="hero-name" id="hud-name">勇者</div>
+
+        <div class="hero-lv" id="hud-lv">Lv.1 知識見習生 (EXP 0/100)</div>
+        <div class="exp-bar"><div class="exp-fill" id="exp-fill"></div></div>
+      </div>
+    </div>
+   
+    <div class="hud-stats">
+      <div class="bg">⭐ 總星數: <span id="tot-stars">0</span></div>
+      <div class="bg">💰 榮譽分: <span id="tot-score">0</span></div>
+      <button class="btn-top" style="background:#B45309;border-color:#F59E0B;color:#FEF3C7" onclick="openShop()">🏪 裝備商店</button>
+      <button class="btn-top" onclick="openCreator()">🧙 更換造型</button>
+      <button class="btn-top" style="background:#1D4ED8;border-color:#60A5FA" onclick="backupSave()">💾 存檔備份</button>
+      <button id="snd-btn" class="btn-top on" onclick="toggleSnd()">🔊 音效: 開</button>
+    </div>
+
+
+
+  </div>
+
+  <!-- 1. 首頁：勇者創建捏臉畫面 -->
+  <div id="create-view">
+    <h1 class="game-logo">⚔️ 知識勇者 RPG 大冒險</h1>
+    <div class="sub-logo">打造你的專屬冒險者，征服國小數學、英語與國高中全科魔王殿！</div>
+    <div class="create-grid">
+      <div class="avatar-stage">
+        <div id="preview-avatar"></div>
+        <div id="preview-tag" style="margin-top:10px;font-size:13px;color:#FBBF24;font-weight:bold">150 cm ・ 標準體型</div>
+      </div>
+      <div class="ctrl-panel">
+        <div class="ctrl-row">
+          <label>📝 勇者名稱</label>
+          <input type="text" id="inp-name" maxlength="12" placeholder="輸入你的勇者名字..." oninput="updatePreview()">
+        </div>
+        <div class="ctrl-row">
+          <label>🚻 選擇性別</label>
+          <div class="gender-btns">
+            <button class="g-btn act" id="g-boy" onclick="setGender('boy')">👦 男生勇者</button>
+            <button class="g-btn" id="g-girl" onclick="setGender('girl')">👧 女生勇者</button>
+          </div>
+        </div>
+        <div class="ctrl-row">
+          <label>📏 調整身高：<span id="lbl-h" style="color:#FBBF24">150</span> cm</label>
+          <input type="range" id="rng-h" min="110" max="190" value="150" oninput="updatePreview()">
+        </div>
+        <div class="ctrl-row">
+          <label>💪 調整身形：<span id="lbl-w" style="color:#38BDF8">標準</span></label>
+          <input type="range" id="rng-w" min="1" max="5" value="3" oninput="updatePreview()">
+        </div>
+      </div>
+    </div>
+    <button class="btn-start-rpg" onclick="enterHub()">🚀 創建完成，進入冒險大廳！</button>
+  </div>
+
+  <!-- 1.5 榮譽分裝備商店 -->
+  <div id="shop-view" style="display:none;text-align:center">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <button class="btn-top" onclick="showHub()">⬅️ 返回王國大廳</button>
+      <div style="font-size:20px;font-weight:900;color:#FBBF24">🏪 勇者榮譽裝備工坊</div>
+      <div class="bg" style="border-color:#F59E0B;color:#FDE047">💰 可用榮譽分: <span id="shop-gold">0</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start;background:#0F172A;border:2px solid #334155;border-radius:18px;padding:16px">
+      <div style="background:#1E293B;border:2px solid #475569;border-radius:14px;padding:14px">
+        <div id="shop-preview"></div>
+        <div style="font-size:13px;font-weight:bold;color:#FBBF24;margin-top:8px" id="shop-hero-name">勇者裝備預覽</div>
+        <div style="font-size:12px;color:#94A3B8;margin-top:4px">點擊右側商品購買或穿戴！</div>
+      </div>
+      <div id="shop-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:360px;overflow-y:auto;padding:2px"></div>
+    </div>
+  </div>
+
+
+  <!-- 2. 三大冒險領域大廳 -->
+  <div id="hub-view">
+    <div class="hub-title">🏰 選擇你要挑戰的知識王國</div>
+    <div style="font-size:14px;color:#94A3B8">每個王國都有獨立的年級/科目分類與 180 道關卡，打贏可獲得經驗值升級！</div>
+    <div class="realm-grid">
+      <div class="realm-card" onclick="openRealm('math')">
+        <div class="rm-icon">🧮</div>
+        <div class="rm-name">幾何算術王國</div>
+        <div class="rm-desc">國小一～六年級數學<br>幾何面積、體積、速率與雞兔同籠</div>
+        <div class="rm-stat" id="rm-stat-math">已獲得 0 ⭐</div>
+      </div>
+      <div class="realm-card" onclick="openRealm('eng')">
+        <div class="rm-icon">🔤</div>
+        <div class="rm-name">快來ABC 魔法島</div>
+        <div class="rm-desc">國小一～六年級英語<br>真人發音、自然發音、拼字與會話</div>
+        <div class="rm-stat" id="rm-stat-eng">已獲得 0 ⭐</div>
+      </div>
+      <div class="realm-card" onclick="openRealm('hs')">
+        <div class="rm-icon">🔬</div>
+        <div class="rm-name">國高中聖殿學院</div>
+        <div class="rm-desc">生物、理化、物理、化學、歷史<br>分年級觀念與公式計算大挑戰</div>
+        <div class="rm-stat" id="rm-stat-hs">已獲得 0 ⭐</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 180關冒險地圖 -->
+  <div id="map-view">
+    <div class="map-top-bar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn-top" onclick="showHub()">⬅️ 返回王國大廳</button>
+        <span id="map-realm-title" style="font-size:18px;font-weight:900;color:#FBBF24">🧮 幾何算術王國</span>
+      </div>
+      <button class="btn-top" style="background:#1D4ED8;border-color:#60A5FA" onclick="jumpToLatest()">🎯 跳到最新關卡</button>
+    </div>
+    <div class="sub-tabs" id="sub-tabs"></div>
+    <div class="grade-bar" id="grade-bar"></div>
+    <div class="stage-grid" id="stage-grid"></div>
+  </div>
+
+  <!-- 4. 戰鬥畫面 -->
+  <div id="play-view">
+    <div class="battle-arena">
+      <div class="fighter">
+        <div id="battle-hero-svg"></div>
+        <div class="f-name" id="battle-hero-name" style="color:#FBBF24">勇者</div>
+        <div id="hearts" style="font-size:16px;margin-top:2px">❤️❤️❤️</div>
+      </div>
+      <div class="vs-badge">⚔️ VS ⚔️</div>
+      <div class="fighter">
+        <div id="monster-icon" style="font-size:48px">👾</div>
+        <div class="f-name" id="monster-name" style="color:#F87171">第 1 關怪獸</div>
+        <div style="font-size:12px;color:#94A3B8;margin-top:2px">進度 <span id="qct">1/5</span></div>
+      </div>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="mr">
+      <div id="cat" class="ct">載入中</div>
+      <div style="font-size:13px;color:#94A3B8">⏱️ <span id="td">00:00</span> ｜ <button class="btn-top" style="padding:2px 8px;font-size:12px" onclick="openRealm(curRealm)">撤退回地圖</button></div>
+    </div>
+
+    <div class="q-box">
+      <div id="q" class="qb">準備中...</div>
+      <div class="ca" id="svg-box"></div>
+      <button class="btn-spk" id="btn-spk" onclick="speakNow()">🔊 聽英文發音</button>
+    </div>
+
+    <div class="opt-grid" id="opt-grid"></div>
+    <div class="inp-row" id="inp-row">
+      <input type="text" id="ans-inp" placeholder="輸入你的答案..." autocomplete="off" onkeypress="kp(event)">
+      <button class="ab b-sub" onclick="chkInput()">發動攻擊 ⚔️</button>
+    </div>
+
+    <div style="text-align:right">
+      <button class="ab b-hnt" style="padding:7px 14px;font-size:13px" onclick="shHnt()">💡 智慧錦囊</button>
+    </div>
+    <div id="hb" class="hb"></div>
+    <div id="fb" class="fb"></div>
+    <button id="bn" class="ab b-nxt" onclick="nxt()">繼續前進 ➡️</button>
+  </div>
+
+  <!-- 5. 結算畫面 -->
+  <div id="res-view">
+    <div id="res-stars" style="font-size:46px;margin:6px 0">⭐⭐⭐</div>
+    <div id="res-title" style="font-size:24px;font-weight:900;color:#FBBF24">🎉 勝利！</div>
+    <p id="res-stat" style="font-size:15px;line-height:1.6"></p>
+    <div class="sd" id="hl"></div>
+    <div class="res-btns">
+      <button class="ab b-hnt" onclick="openRealm(curRealm)">🗺️ 返回地圖</button>
+      <button class="ab b-sub" onclick="startStage(curStageIdx)">🔄 再戰一次</button>
+      <button class="ab b-nxt" style="display:block;margin-top:0" id="btn-next-stage" onclick="startStage(curStageIdx+1)">挑戰下一關 🚀</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const r=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pk=a=>a[r(0,a.length-1)];
+const shuf=a=>[...a].sort(()=>Math.random()-0.5);
+const card=(t1,t2,bg='#1E293B',bd='#38BDF8',c='#E0F2FE')=>`<svg width="260" height="84"><rect x="10" y="10" width="240" height="64" rx="10" fill="${bg}" stroke="${bd}" stroke-width="2"/><text x="130" y="37" text-anchor="middle" font-size="15" font-weight="bold" fill="${c}">${t1}</text><text x="130" y="59" text-anchor="middle" font-size="14" fill="${c}">${t2}</text></svg>`;
+
+
+
+// 日系 Q 版奇幻 RPG 精緻角色生成器（保留精緻臉型 ＋ 強化男生胸肌二頭肌／女生胸部與纖腰曲線）
+// 日系 Q 版奇幻 RPG 精緻角色生成器（支援商店裝備：武器、頭飾、披風光翼即時換裝）
+function renderHeroSVG(hero, scale=1){
+  const hRatio=(hero.height-110)/80;
+  const legLen=17 + Math.round(hRatio*15);
+  const bodyH=24 + Math.round(hRatio*10);
+  const isBoy=(hero.gender==='boy');
+  const eq=hero.equip||{wpn:'default',hat:'default',cape:'default'};
+
+  const shoulderW=(isBoy?28:22) + (hero.weight-1)*(isBoy?4.8:3.5);
+  const waistW=(isBoy?19:13) + (hero.weight-1)*(isBoy?3.2:2.2);
+
+  const cx=55, headY=34, neckY=headY+15, bodyY=neckY+2, legY=bodyY+bodyH-2;
+  const totalH=legY+legLen+14;
+
+  const hairMain=isBoy?'#1E293B':'#7C2D12';
+  const hairHigh=isBoy?'#475569':'#B45309';
+  const mainColor=isBoy?'#1D4ED8':'#EC4899';
+  const subColor=isBoy?'#1E3A8A':'#BE185D';
+  const eyeColor=isBoy?'#0284C7':'#9333EA';
+
+  // 1. 披風與翅膀外觀
+  let capeSvg='';
+  if(eq.cape==='wings'){
+    capeSvg=`<path d="M${cx-6},${bodyY+6} Q${cx-36},${bodyY-12} ${cx-32},${bodyY+18} Q${cx-18},${bodyY+16} ${cx-6},${bodyY+14} Z" fill="#A7F3D0" stroke="#10B981" stroke-width="1.2" opacity="0.9"/>
+             <path d="M${cx+6},${bodyY+6} Q${cx+36},${bodyY-12} ${cx+32},${bodyY+18} Q${cx+18},${bodyY+16} ${cx+6},${bodyY+14} Z" fill="#A7F3D0" stroke="#10B981" stroke-width="1.2" opacity="0.9"/>`;
+  }else if(eq.cape==='star_cape'){
+    capeSvg=`<path d="M${cx-shoulderW/2},${bodyY+2} Q${cx-shoulderW/2-10},${legY} ${cx-shoulderW/2-12},${legY+9} Q${cx},${legY+5} ${cx+shoulderW/2+12},${legY+9} Q${cx+shoulderW/2+10},${legY} ${cx+shoulderW/2},${bodyY+2} Z" fill="#4C1D95" stroke="#FACC15" stroke-width="1.2"/>
+             <circle cx="${cx-8}" cy="${legY}" r="1.5" fill="#FDE047"/><circle cx="${cx+9}" cy="${legY-3}" r="1.5" fill="#FDE047"/>`;
+  }else{
+    const capeColor=eq.cape==='crimson'?'#B91C1C':(isBoy?'#0F172A':'#9D174D');
+    capeSvg=`<path d="M${cx-shoulderW/2},${bodyY+2} Q${cx-shoulderW/2-8},${legY} ${cx-shoulderW/2-10},${legY+8} Q${cx},${legY+4} ${cx+shoulderW/2+10},${legY+8} Q${cx+shoulderW/2+8},${legY} ${cx+shoulderW/2},${bodyY+2} Z" fill="${capeColor}" opacity="0.92"/>`;
+  }
+
+  // 後髮
+  const backHair=isBoy
+    ?`<path d="M36,30 L35,43 L41,46 L69,46 L75,43 L74,30 Z" fill="${hairMain}"/>`
+    :`<path d="M34,30 Q20,42 22,58 Q28,62 34,54 L38,44 Z" fill="${hairMain}"/>
+      <path d="M76,30 Q90,42 88,58 Q82,62 76,54 L72,44 Z" fill="${hairMain}"/>
+      <circle cx="33" cy="29" r="4" fill="#F43F5E"/><circle cx="77" cy="29" r="4" fill="#F43F5E"/>
+      <path d="M36,34 Q34,54 40,60 L70,60 Q76,54 74,34 Z" fill="${hairMain}"/>`;
+
+  // 臉型與五官
+  const faceShape=isBoy
+    ?`<path d="M${cx-16},${headY-4} C${cx-16},${headY-19} ${cx+16},${headY-19} ${cx+16},${headY-4} L${cx+14},${headY+8} L${cx},${headY+17} L${cx-14},${headY+8} Z" fill="#FED7AA" stroke="#FDBA74" stroke-width="1.2"/>`
+    :`<path d="M${cx-17},${headY-3} C${cx-17},${headY-20} ${cx+17},${headY-20} ${cx+17},${headY-3} C${cx+17},${headY+10} ${cx+9},${headY+17} ${cx},${headY+17} C${cx-9},${headY+17} ${cx-17},${headY+10} ${cx-17},${headY-3} Z" fill="#FFEDD5" stroke="#FDBA74" stroke-width="1.2"/>`;
+
+  const faceFeatures=isBoy
+    ?`<path d="M${cx-12},${headY-3} L${cx-4},${headY-1}" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M${cx+12},${headY-3} L${cx+4},${headY-1}" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="${cx-10.5}" y="${headY+0.5}" width="6" height="5" rx="2" fill="${eyeColor}"/>
+      <rect x="${cx+4.5}" y="${headY+0.5}" width="6" height="5" rx="2" fill="${eyeColor}"/>
+      <circle cx="${cx-8.5}" cy="${headY+2}" r="1.2" fill="#FFF"/>
+      <circle cx="${cx+6.5}" cy="${headY+2}" r="1.2" fill="#FFF"/>
+      <path d="M${cx-4},${headY+10} Q${cx},${headY+12.5} ${cx+4.5},${headY+9}" stroke="#9A3412" stroke-width="1.8" stroke-linecap="round" fill="none"/>`
+    :`<path d="M${cx-11},${headY-4} Q${cx-7},${headY-6} ${cx-4},${headY-4}" stroke="#7C2D12" stroke-width="1.3" fill="none"/>
+      <path d="M${cx+4},${headY-4} Q${cx+7},${headY-6} ${cx+11},${headY-4}" stroke="#7C2D12" stroke-width="1.3" fill="none"/>
+      <ellipse cx="${cx-7}" cy="${headY+2}" rx="3.2" ry="4.2" fill="${eyeColor}"/>
+      <ellipse cx="${cx+7}" cy="${headY+2}" rx="3.2" ry="4.2" fill="${eyeColor}"/>
+      <circle cx="${cx-8}" cy="${headY+0.5}" r="1.4" fill="#FFF"/>
+      <circle cx="${cx+6}" cy="${headY+0.5}" r="1.4" fill="#FFF"/>
+      <ellipse cx="${cx-11}" cy="${headY+6.5}" rx="2.8" ry="1.5" fill="#FDA4AF" opacity="0.7"/>
+      <ellipse cx="${cx+11}" cy="${headY+6.5}" rx="2.8" ry="1.5" fill="#FDA4AF" opacity="0.7"/>
+      <path d="M${cx-3},${headY+9} Q${cx},${headY+12} ${cx+3},${headY+9}" stroke="#E11D48" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+
+  // 前髮瀏海
+  const frontHair=isBoy
+    ?`<path d="M36,31 C36,13 74,13 74,31 L69,22 L63,29 L57,19 L51,29 L45,21 L40,28 Z" fill="${hairMain}"/>
+      <path d="M44,17 Q55,13 66,17" stroke="${hairHigh}" stroke-width="2" stroke-linecap="round" fill="none"/>`
+    :`<path d="M35,34 C34,14 76,14 75,34 C71,23 64,23 60,30 C57,22 53,22 50,30 C46,23 39,23 35,34 Z" fill="${hairMain}"/>
+      <path d="M43,19 Q55,14 67,19" stroke="${hairHigh}" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+
+  // 2. 頭飾外觀（王冠、賢者帽、貓耳髮箍）
+  let hatSvg='';
+  if(eq.hat==='crown'){
+    hatSvg=`<polygon points="${cx-9},${headY-16} ${cx-11},${headY-25} ${cx-4},${headY-20} ${cx},${headY-27} ${cx+4},${headY-20} ${cx+11},${headY-25} ${cx+9},${headY-16}" fill="#FACC15" stroke="#B45309" stroke-width="1.2"/>
+            <circle cx="${cx}" cy="${headY-19}" r="1.8" fill="#EF4444"/>`;
+  }else if(eq.hat==='wizard'){
+    hatSvg=`<ellipse cx="${cx}" cy="${headY-15}" rx="20" ry="4" fill="#4C1D95" stroke="#F59E0B" stroke-width="1.2"/>
+            <path d="M${cx-12},${headY-16} Q${cx-2},${headY-34} ${cx+14},${headY-30} Q${cx+8},${headY-22} ${cx+12},${headY-16} Z" fill="#6D28D9" stroke="#F59E0B" stroke-width="1.2"/>`;
+  }else if(eq.hat==='catears'){
+    hatSvg=`<polygon points="${cx-15},${headY-12} ${cx-12},${headY-24} ${cx-4},${headY-16}" fill="#1E293B" stroke="#F43F5E" stroke-width="1.2"/>
+            <polygon points="${cx+15},${headY-12} ${cx+12},${headY-24} ${cx+4},${headY-16}" fill="#1E293B" stroke="#F43F5E" stroke-width="1.2"/>`;
+  }else if(!isBoy){
+    hatSvg=`<polygon points="55,12 58,17 52,17" fill="#FACC15" stroke="#D97706" stroke-width="1"/>`;
+  }
+
+  // 雙臂肌肉
+  const armThick=(isBoy?7.5:4.8) + (hero.weight-1)*(isBoy?0.9:0.4);
+  const arms=isBoy
+    ?`<g transform="rotate(14 ${cx-shoulderW/2} ${bodyY+4})">
+        <ellipse cx="${cx-shoulderW/2-2}" cy="${bodyY+8}" rx="${armThick*0.62}" ry="6.5" fill="#FDBA74" stroke="#EA580C" stroke-width="0.8"/>
+        <rect x="${cx-shoulderW/2-armThick*0.55}" y="${bodyY+12}" width="${armThick*0.95}" height="${bodyH-12}" rx="3" fill="#FED7AA"/>
+        <rect x="${cx-shoulderW/2-armThick*0.6}" y="${bodyY+bodyH-5}" width="${armThick*1.05}" height="4.5" rx="1" fill="#1E293B" stroke="#F59E0B" stroke-width="0.8"/>
+      </g>
+      <g transform="rotate(-14 ${cx+shoulderW/2} ${bodyY+4})">
+        <ellipse cx="${cx+shoulderW/2+2}" cy="${bodyY+8}" rx="${armThick*0.62}" ry="6.5" fill="#FDBA74" stroke="#EA580C" stroke-width="0.8"/>
+        <rect x="${cx+shoulderW/2-armThick*0.4}" y="${bodyY+12}" width="${armThick*0.95}" height="${bodyH-12}" rx="3" fill="#FED7AA"/>
+        <rect x="${cx+shoulderW/2-armThick*0.45}" y="${bodyY+bodyH-5}" width="${armThick*1.05}" height="4.5" rx="1" fill="#1E293B" stroke="#F59E0B" stroke-width="0.8"/>
+      </g>`
+    :`<rect x="${cx-shoulderW/2-3.5}" y="${bodyY+4}" width="${armThick}" height="${bodyH-5}" rx="2.5" fill="#FED7AA" transform="rotate(12 ${cx-shoulderW/2} ${bodyY+4})"/>
+      <rect x="${cx+shoulderW/2-1.5}" y="${bodyY+4}" width="${armThick}" height="${bodyH-5}" rx="2.5" fill="#FED7AA" transform="rotate(-12 ${cx+shoulderW/2} ${bodyY+4})"/>`;
+
+  // 軀幹服裝
+  const chestY=bodyY+8, bustR=4.2 + (hero.weight-1)*0.75;
+  const outfit=isBoy
+    ?`<polygon points="${cx-shoulderW/2},${bodyY+2} ${cx+shoulderW/2},${bodyY+2} ${cx+waistW/2},${legY+2} ${cx-waistW/2},${legY+2}" fill="${mainColor}" stroke="#E2E8F0" stroke-width="1.4"/>
+      <path d="M${cx-shoulderW/2+3},${bodyY+4} L${cx},${bodyY+4} L${cx},${chestY+4} Q${cx-shoulderW/4},${chestY+6} ${cx-shoulderW/2+3},${chestY+2} Z" fill="#3B82F6"/>
+      <path d="M${cx+shoulderW/2-3},${bodyY+4} L${cx},${bodyY+4} L${cx},${chestY+4} Q${cx+shoulderW/4},${chestY+6} ${cx+shoulderW/2-3},${chestY+2} Z" fill="#2563EB"/>
+      <path d="M${cx-shoulderW/2+3},${chestY+2} Q${cx-shoulderW/4},${chestY+6} ${cx},${chestY+4} Q${cx+shoulderW/4},${chestY+6} ${cx+shoulderW/2-3},${chestY+2}" stroke="#0F172A" stroke-width="1.5" fill="none"/>
+      <line x1="${cx}" y1="${bodyY+4}" x2="${cx}" y2="${legY-6}" stroke="#0F172A" stroke-width="1.3"/>
+      <line x1="${cx-waistW/3}" y1="${chestY+8}" x2="${cx+waistW/3}" y2="${chestY+8}" stroke="#1E3A8A" stroke-width="1.2"/>
+      <line x1="${cx-waistW/3}" y1="${chestY+12}" x2="${cx+waistW/3}" y2="${chestY+12}" stroke="#1E3A8A" stroke-width="1.2"/>
+      <path d="M${cx-shoulderW/2-3},${bodyY+7} Q${cx-shoulderW/2+1},${bodyY-2} ${cx-shoulderW/2+7},${bodyY+4} Z" fill="#94A3B8" stroke="#F8FAFC" stroke-width="1.2"/>
+      <path d="M${cx+shoulderW/2+3},${bodyY+7} Q${cx+shoulderW/2-1},${bodyY-2} ${cx+shoulderW/2-7},${bodyY+4} Z" fill="#94A3B8" stroke="#F8FAFC" stroke-width="1.2"/>
+      <rect x="${cx-waistW/2-1}" y="${legY-5}" width="${waistW+2}" height="5" rx="1.5" fill="#D97706"/>
+      <rect x="${cx-3.5}" y="${legY-6}" width="7" height="7" rx="1" fill="#FACC15"/>`
+        :`<path d="M${cx-shoulderW/2+2},${bodyY+2} Q${cx-shoulderW/2-1},${chestY} ${cx-waistW/2},${legY-4} L${cx+waistW/2},${legY-4} Q${cx+shoulderW/2+1},${chestY} ${cx+shoulderW/2-2},${bodyY+2} Z" fill="${mainColor}" stroke="#F8FAFC" stroke-width="1.3"/>
+      <ellipse cx="${cx-bustR*0.95}" cy="${chestY}" rx="${bustR}" ry="${bustR*0.85}" fill="#F472B6"/>
+      <ellipse cx="${cx+bustR*0.95}" cy="${chestY}" rx="${bustR}" ry="${bustR*0.85}" fill="#F472B6"/>
+      <path d="M${cx-bustR*1.85},${chestY+1} Q${cx-bustR*0.95},${chestY+bustR*1.15} ${cx},${chestY+1.5} Q${cx+bustR*0.95},${chestY+bustR*1.15} ${cx+bustR*1.85},${chestY+1}" stroke="#9D174D" stroke-width="1.5" fill="none"/>
+      <path d="M${cx-bustR*1.3},${chestY-bustR*0.35} Q${cx-bustR*0.95},${chestY-bustR*0.65} ${cx-bustR*0.5},${chestY-bustR*0.35}" stroke="#FBCFE8" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <path d="M${cx+bustR*0.5},${chestY-bustR*0.35} Q${cx+bustR*0.95},${chestY-bustR*0.65} ${cx+bustR*1.3},${chestY-bustR*0.35}" stroke="#FBCFE8" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <rect x="${cx-waistW/2}" y="${legY-6}" width="${waistW}" height="4" rx="1.5" fill="#FACC15"/>
+      <path d="M${cx-waistW/2},${legY-2} L${cx+waistW/2},${legY-2} L${cx+waistW/2+9},${legY+7} Q${cx},${legY+11} ${cx-waistW/2-9},${legY+7} Z" fill="${subColor}" stroke="#F8FAFC" stroke-width="1.3"/>
+      <path d="M${cx-waistW/2-8},${legY+5} Q${cx},${legY+9} ${cx+waistW/2+8},${legY+5}" stroke="#FDE047" stroke-width="2" fill="none"/>`;
+
+
+  // 3. 武器外觀（烈焰魔劍、雷霆戰斧、星辰法杖、預設武器）
+  let weaponInner='';
+  if(eq.wpn==='flame_sword'){
+    weaponInner=`<polygon points="-4,-4 4,-4 3,-30 0,-36 -3,-30" fill="#EF4444" stroke="#FACC15" stroke-width="1.5"/>
+      <line x1="0" y1="-30" x2="0" y2="-4" stroke="#FEF08A" stroke-width="1.8"/>
+      <rect x="-9" y="-4" width="18" height="4.5" rx="1.5" fill="#FACC15"/>
+      <rect x="-2" y="0" width="4" height="8" fill="#451A03"/>`;
+  }else if(eq.wpn==='thunder_axe'){
+    weaponInner=`<rect x="-1.8" y="-32" width="3.6" height="42" rx="1.5" fill="#78350F"/>
+      <path d="M-2,-28 Q-14,-34 -12,-18 Q-6,-20 -2,-20 Z" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.2"/>
+      <path d="M2,-28 Q14,-34 12,-18 Q6,-20 2,-20 Z" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.2"/>`;
+  }else if(eq.wpn==='star_staff'){
+    weaponInner=`<line x1="0" y1="-28" x2="0" y2="11" stroke="#A855F7" stroke-width="3.5" stroke-linecap="round"/>
+      <polygon points="0,-36 3,-29 10,-29 4,-24 6,-17 0,-21 -6,-17 -4,-24 -10,-29 -3,-29" fill="#FDE047" stroke="#F59E0B" stroke-width="1.2"/>`;
+  }else{
+    weaponInner=isBoy
+      ?`<polygon points="-3.5,-4 3.5,-4 2.5,-28 0,-33 -2.5,-28" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+        <line x1="0" y1="-28" x2="0" y2="-4" stroke="#0284C7" stroke-width="1.5"/>
+        <rect x="-8" y="-4" width="16" height="4" rx="1.5" fill="#F59E0B"/>
+        <rect x="-2" y="0" width="4" height="8" fill="#451A03"/>`
+      :`<line x1="0" y1="-24" x2="0" y2="10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="0" cy="-26" r="6" fill="#FDE047" stroke="#F59E0B" stroke-width="1.5"/>
+        <circle cx="0" cy="-26" r="3" fill="#EC4899"/>`;
+  }
+  const weapon=`<g transform="translate(${cx+shoulderW/2+7},${bodyY+bodyH-5}) rotate(20)">${weaponInner}</g>`;
+
+  // 腿部
+  const legs=isBoy
+    ?`<rect x="${cx-waistW/3-3}" y="${legY}" width="8" height="${legLen}" rx="2.5" fill="#334155"/>
+      <rect x="${cx+waistW/3-5}" y="${legY}" width="8" height="${legLen}" rx="2.5" fill="#334155"/>
+      <path d="M${cx-waistW/3-4},${legY+legLen-7} L${cx-waistW/3+6},${legY+legLen-7} L${cx-waistW/3+7},${legY+legLen+3} L${cx-waistW/3-5},${legY+legLen+3} Z" fill="#1E293B" stroke="#94A3B8" stroke-width="1"/>
+      <path d="M${cx+waistW/3-6},${legY+legLen-7} L${cx+waistW/3+4},${legY+legLen-7} L${cx+waistW/3+5},${legY+legLen+3} L${cx+waistW/3-7},${legY+legLen+3} Z" fill="#1E293B" stroke="#94A3B8" stroke-width="1"/>`
+    :`<rect x="${cx-waistW/3-1.5}" y="${legY+2}" width="5.8" height="${legLen-2}" rx="2.8" fill="#FED7AA"/>
+      <rect x="${cx+waistW/3-4.3}" y="${legY+2}" width="5.8" height="${legLen-2}" rx="2.8" fill="#FED7AA"/>
+      <path d="M${cx-waistW/3-2.5},${legY+legLen-6} L${cx-waistW/3+5},${legY+legLen-6} L${cx-waistW/3+6},${legY+legLen+3} L${cx-waistW/3-3.5},${legY+legLen+3} Z" fill="${subColor}" stroke="#FFF" stroke-width="1"/>
+      <path d="M${cx+waistW/3-5},${legY+legLen-6} L${cx+waistW/3+2.5},${legY+legLen-6} L${cx+waistW/3+3.5},${legY+legLen+3} L${cx+waistW/3-6},${legY+legLen+3} Z" fill="${subColor}" stroke="#FFF" stroke-width="1"/>`;
+
+  return `<svg width="${Math.round(110*scale)}" height="${Math.round(totalH*scale)}" viewBox="0 0 110 ${totalH}">
+    ${capeSvg}
+    ${backHair}
+    ${legs}
+    ${arms}
+    <rect x="${cx-(isBoy?4.8:3.2)}" y="${neckY-2}" width="${isBoy?9.6:6.4}" height="6" rx="2" fill="#FDBA74"/>
+    ${outfit}
+    ${weapon}
+    ${faceShape}
+    ${faceFeatures}
+    ${frontHair}
+    ${hatSvg}
+  </svg>`;
+}
+
+
+
+
+
+
+
+// 音效與語音引擎
+let sndOn=true, actx=null, curVoiceText='';
+function speakText(txt){
+  if(!sndOn||!txt||!('speechSynthesis' in window))return;
+  try{window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='en-US';u.rate=0.88;window.speechSynthesis.speak(u);}catch(e){}
+}
+function speakNow(){speakText(curVoiceText);}
+function playTone(type){
+  if(!sndOn)return;
+  try{
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const now=actx.currentTime;
+    const note=(freq,t,dur,wave='sine',vol=0.2)=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=wave;o.frequency.setValueAtTime(freq,now+t);
+      g.gain.setValueAtTime(vol,now+t);g.gain.exponentialRampToValueAtTime(0.001,now+t+dur);
+      o.connect(g);g.connect(actx.destination);o.start(now+t);o.stop(now+t+dur);
+    };
+    if(type==='ok'){note(523.25,0,0.14,'triangle',0.22);note(659.25,0.08,0.14,'triangle',0.22);note(783.99,0.16,0.26,'sine',0.25);}
+else if(type==='err'){note(185,0,0.2,'sawtooth',0.22);note(138.59,0.15,0.35,'sawtooth',0.25);}
+else if(type==='boss_enter'){
+  const o1=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain();
+  o1.type='sawtooth';o2.type='square';
+  o1.frequency.setValueAtTime(110,now);o1.frequency.exponentialRampToValueAtTime(45,now+1.1);
+  o2.frequency.setValueAtTime(116.54,now);o2.frequency.exponentialRampToValueAtTime(48,now+1.1);
+  g.gain.setValueAtTime(0.3,now);g.gain.exponentialRampToValueAtTime(0.001,now+1.2);
+  o1.connect(g);o2.connect(g);g.connect(actx.destination);o1.start(now);o2.start(now);o1.stop(now+1.2);o2.stop(now+1.2);
+  note(55,0.1,0.25,'sine',0.45);note(50,0.45,0.35,'sine',0.5);
+}else if(type==='win'){
+  [[261.63,523.25,0,0.14],[329.63,659.25,0.13,0.14],[392.00,783.99,0.26,0.14],[523.25,1046.50,0.40,0.28],[392.00,783.99,0.70,0.15],[523.25,1046.50,0.88,0.65]]
+  .forEach(([l,h,t,d])=>{note(l,t,d,'sawtooth',0.16);note(h,t,d,'triangle',0.24);});
+}
+}catch(e){}
+}
+function toggleSnd(){sndOn=!sndOn;let b=document.getElementById('snd-btn');b.innerText=sndOn?'🔊 音效: 開':'🔇 音效: 關';b.className=sndOn?'btn-top on':'btn-top';}
+
+// ================= 王國 1：國小數學題庫 (15大精選題型) =================
+const MATH_QB=[
+  (sc=1)=>{let a=r(8,sc*20+15),b=r(6,sc*15+10);return{mode:'num',c:"小一・兩位數加法",t:`勇者撿到 <b>${a} 顆</b>寶石，又在寶箱找到 <b>${b} 顆</b>，請問總共有幾顆寶石？`,a:a+b,h:`把兩次獲得的數量相加：${a} + ${b}`,s:`${a} + ${b} = <b>${a+b}</b> 顆`,v:card(`原本 ${a} 顆 + 新增 ${b} 顆`,`總共 = ? 顆`)}},
+  (sc=1)=>{let a=r(25,sc*25+30),b=r(8,a-6);return{mode:'num',c:"小一・兩位數減法",t:`背包裡有 <b>${a} 個</b>補血藥水，戰鬥用掉了 <b>${b} 個</b>，還剩下幾個？`,a:a-b,h:`用掉變少了，用減法：${a} - ${b}`,s:`${a} - ${b} = <b>${a-b}</b> 個`,v:card(`原有 ${a} 個 ➔ 用掉 ${b} 個`,`剩下 = ? 個`)}},
+  (sc=1)=>{let p=r(2,sc*2+4),k=r(3,sc*2+5);return{mode:'num',c:"小二・九九乘法",t:`一袋金幣有 <b>${k} 枚</b>，勇者獲得了 <b>${p} 袋</b>，總共有幾枚金幣？`,a:p*k,h:`用乘法計算：${k} × ${p}`,s:`${k} × ${p} = <b>${p*k}</b> 枚`,v:card(`每袋 ${k} 枚 × ${p} 袋`,`總共 = ? 枚`)}},
+  (sc=1)=>{let s=r(1,sc*3+2),e=s+r(4,sc*4+5);return{mode:'num',c:"小二・長度測量",t:`魔法杖從尺的刻度 <b>${s} 公分</b>對齊到 <b>${e} 公分</b>，請問魔法杖實際長幾公分？`,a:e-s,h:`結束刻度減去開始刻度：${e} - ${s}`,s:`${e} - ${s} = <b>${e-s}</b> 公分`,v:card(`起點 ${s} cm ➔ 終點 ${e} cm`,`長度 = ? cm`)}},
+  (sc=1)=>{let g=r(3,sc*2+4),e=r(4,sc*3+5),tot=g*e;return{mode:'num',c:"小三・除法平分",t:`共有 <b>${tot} 塊</b>能量餅乾，平分給 <b>${g} 位</b>隊友，每人可以分到幾塊？`,a:e,h:`平分用除法：${tot} ÷ ${g}`,s:`${tot} ÷ ${g} = <b>${e}</b> 塊`,v:card(`${tot} 塊平分給 ${g} 人`,`每人 = ? 塊`)}},
+  (sc=1)=>{let d=pk([3,4,5,6]),n=r(1,d-1),m=r(2,sc*2+2),tot=d*m;return{mode:'num',c:"小三・分數的意義",t:`一盒藥草有 <b>${tot} 株</b>，用掉了整盒的 <b>${n}/${d}</b>，請問用掉了幾株？`,a:n*m,h:`先除以 ${d} 算出一份，再乘以 ${n}`,s:`(${tot} ÷ ${d}) × ${n} = <b>${n*m}</b> 株`,v:card(`整盒 ${tot} 株`,`用掉 ${n}/${d} = ? 株`)}},
+  (sc=1)=>{let w=r(4,sc*4+6),h=r(3,sc*3+5);return{mode:'num',c:"小四・長方形面積",t:`一面長方形盾牌長 <b>${w} 公分</b>、寬 <b>${h} 公分</b>，面積是多少平方公分？`,a:w*h,h:`長方形面積 = 長 × 寬`,s:`${w} × ${h} = <b>${w*h}</b> 平方公分`,v:card(`長 ${w} cm × 寬 ${h} cm`,`面積 = ? 平方公分`)}},
+  (sc=1)=>{let a1=r(35,75),a2=r(40,80),a3=180-a1-a2;return{mode:'num',c:"小四・三角形內角和",t:`三角形的三個內角中，已知兩角為 <b>${a1}°</b> 和 <b>${a2}°</b>，第三角是幾度？`,a:a3,h:`三角形內角和為 180 度`,s:`180 - ${a1} - ${a2} = <b>${a3}</b> 度`,v:card(`已知兩角 ${a1}° 與 ${a2}°`,`第三角 = ? 度`)}},
+  (sc=1)=>{let b=r(4,sc*4+6),h=r(4,sc*4+6),ans=(b*h)/2;return{mode:'num',c:"小五・三角形面積",t:`三角形旗幟底邊長 <b>${b} 公分</b>、高 <b>${h} 公分</b>，面積是多少平方公分？`,a:ans,h:`三角形面積 = 底 × 高 ÷ 2`,s:`${b} × ${h} ÷ 2 = <b>${ans}</b> 平方公分`,v:card(`底 ${b} cm，高 ${h} cm`,`面積 = ? 平方公分`)}},
+  (sc=1)=>{let l=r(3,sc*3+5),w=r(2,sc*2+4),h=r(2,sc*2+4);return{mode:'num',c:"小五・長方體體積",t:`長方體寶箱長 <b>${l} 公分</b>、寬 <b>${w} 公分</b>、高 <b>${h} 公分</b>，體積是多少立方公分？`,a:l*w*h,h:`長方體體積 = 長 × 寬 × 高`,s:`${l} × ${w} × ${h} = <b>${l*w*h}</b> 立方公分`,v:card(`長方體 ${l}×${w}×${h} cm`,`體積 = ? 立方公分`)}},
+  (sc=1)=>{let rad=r(2,sc*3+4),ans=Number((rad*rad*3.14).toFixed(2));return{mode:'num',c:"小六・圓面積",t:`半徑為 <b>${rad} 公分</b>的魔法陣圓盤，面積是多少平方公分？（圓周率 3.14）`,a:ans,h:`圓面積 = 半徑 × 半徑 × 3.14`,s:`${rad} × ${rad} × 3.14 = <b>${ans}</b> 平方公分`,v:card(`圓半徑 = ${rad} cm`,`面積 = ? 平方公分`)}},
+  (sc=1)=>{let rad=r(2,sc+3),h=r(4,sc*3+6),b=rad*rad*3.14,ans=Number((b*h).toFixed(2));return{mode:'num',c:"小六・圓柱體積",t:`圓柱體能量柱底面半徑 <b>${rad} 公分</b>、柱高 <b>${h} 公分</b>，體積是多少立方公分？`,a:ans,h:`圓柱體積 = 底面積 × 柱高`,s:`(${rad} × ${rad} × 3.14) × ${h} = <b>${ans}</b> 立方公分`,v:card(`圓柱半徑 ${rad} cm，高 ${h} cm`,`體積 = ? 立方公分`)}},
+  (sc=1)=>{let sp=r(40,sc*15+50),tm=r(2,sc+3);return{mode:'num',c:"小六・速率問題",t:`飛空艇時速 <b>${sp} 公里/時</b>，連續飛行 <b>${tm} 小時</b>，共飛行了多少公里？`,a:sp*tm,h:`距離 = 速率 × 時間`,s:`${sp} × ${tm} = <b>${sp*tm}</b> 公里`,v:card(`時速 ${sp} km/h × ${tm} 小時`,`距離 = ? 公里`)}},
+  (sc=1)=>{let ch=r(3,sc*3+5),rb=r(2,sc*3+4),hd=ch+rb,lg=ch*2+rb*4;return{mode:'num',c:"小六・雞兔同籠",t:`籠子裡雞和兔子共有 <b>${hd} 個頭</b>、<b>${lg} 隻腳</b>，請問有幾隻<b>兔子</b>？`,a:rb,h:`假設全是雞有 ${hd*2} 隻腳，多出的腳 ÷ 2 就是兔子數量`,s:`(${lg} - ${hd*2}) ÷ 2 = <b>${rb}</b> 隻`,v:card(`🐔 + 🐰 共 ${hd} 隻`,`總腳數 = ${lg} 隻`)}},
+  (sc=1)=>{let tr=r(6,sc*4+10),gp=r(3,sc*2+5),d=(tr-1)*gp;return{mode:'num',c:"小六・間隔植樹問題",t:`道路一旁<b>兩端都種樹</b>，每隔 <b>${gp} 公尺</b>種一棵，共種 <b>${tr} 棵</b>，道路長多少公尺？`,a:d,h:`間隔數 = 樹的棵數 - 1`,s:`${gp} × (${tr} - 1) = <b>${d}</b> 公尺`,v:card(`兩端都種共 ${tr} 棵 (間隔 ${gp}m)`,`全長 = ? 公尺`)}}
+];
+
+
+// ================= 王國 2：快來ABC 魔法島英語題庫 =================
+const ENG_VOCAB={
+  animals:[{w:'dog',zh:'小狗',e:'🐶'},{w:'cat',zh:'小貓',e:'🐱'},{w:'bird',zh:'小鳥',e:'🐦'},{w:'fish',zh:'魚',e:'🐟'},{w:'lion',zh:'獅子',e:'🦁'},{w:'rabbit',zh:'兔子',e:'🐰'},{w:'elephant',zh:'大象',e:'🐘'}],
+  colors:[{w:'red',zh:'紅色',e:'🔴'},{w:'blue',zh:'藍色',e:'🔵'},{w:'yellow',zh:'黃色',e:'🟡'},{w:'green',zh:'綠色',e:'🟢'},{w:'orange',zh:'橘色',e:'🟠'},{w:'purple',zh:'紫色',e:'🟣'}],
+  food:[{w:'apple',zh:'蘋果',e:'🍎'},{w:'banana',zh:'香蕉',e:'🍌'},{w:'milk',zh:'牛奶',e:'🥛'},{w:'bread',zh:'麵包',e:'🍞'},{w:'cake',zh:'蛋糕',e:'🎂'},{w:'hamburger',zh:'漢堡',e:'🍔'},{w:'pizza',zh:'披薩',e:'🍕'}],
+  transport:[{w:'car',zh:'汽車',e:'🚗'},{w:'bus',zh:'公車',e:'🚌'},{w:'train',zh:'火車',e:'🚆'},{w:'airplane',zh:'飛機',e:'✈️'},{w:'bicycle',zh:'腳踏車',e:'🚲'},{w:'boat',zh:'小船',e:'⛵'}],
+  weather_job:[{w:'sunny',zh:'晴朗的',e:'☀️'},{w:'rainy',zh:'下雨的',e:'🌧️'},{w:'doctor',zh:'醫生',e:'👨‍⚕️'},{w:'teacher',zh:'老師',e:'👩‍🏫'},{w:'cook',zh:'廚師',e:'👨‍🍳'},{w:'student',zh:'學生',e:'🧑‍🎓'}]
+};
+const ENG_TALK=[
+  {q:'不小心撞到別人或借過時，應該說哪一句英文？',a:'Excuse me.',opts:['Excuse me.','You are welcome.','Good night.','See you.'],v:'Excuse me.',h:'「不好意思 / 請問」是 Excuse me.'},
+  {q:'別人對你說 "Thank you!" 時，最有禮貌的回答是？',a:"You're welcome.",opts:["You're welcome.","I'm sorry.","Bless you!","Help yourself."],v:"You're welcome.",h:'「不客氣」是 You are welcome.'},
+  {q:'朋友打了一個大噴嚏，外國人通常會對他說什麼？',a:'Bless you!',opts:['Bless you!','Hurry up!','Be quiet!','Good job!'],v:'Bless you!',h:'打噴嚏祝福對方健康會說 Bless you!'},
+  {q:'請客人不要客氣、自己拿東西吃，英文怎麼說？',a:'Help yourself.',opts:['Help yourself.','Watch out!','Never mind.','Follow me.'],v:'Help yourself.',h:'「請自便」是 Help yourself.'},
+  {q:'在商店想問「這多少錢？」，應該怎麼問？',a:'How much is it?',opts:['How much is it?','How old are you?','What time is it?','Where are you from?'],v:'How much is it?',h:'問價錢要用 How much 開頭喔！'},
+  {q:'Look! Tom ______ basketball in the park right now.',a:'is playing',opts:['is playing','plays','played','play'],v:'Look! Tom is playing basketball in the park right now.',h:'看到 right now（現在），要用現在進行式 be + V-ing！'},
+  {q:'I ______ to the zoo with my family yesterday.',a:'went',opts:['went','go','goes','going'],v:'I went to the zoo with my family yesterday.',h:'yesterday 是昨天，動詞 go 要變成過去式 went！'}
+];
+
+function makeEngChoice(catKey,label){
+  const list=ENG_VOCAB[catKey], item=pk(list);
+  const others=shuf(list.filter(x=>x.w!==item.w)).slice(0,3);
+  return Math.random()>0.4
+    ?{mode:'choice',c:label,voice:item.w,t:`<div style="font-size:40px">${item.e}</div>請問「<b>${item.zh}</b>」的英文單字是？`,a:item.w,opts:shuf([item.w,...others.map(x=>x.w)]),h:`點擊「🔊 聽英文發音」聽聽看念法！`,s:`<b>${item.w}</b> = ${item.zh}`,v:''}
+    :{mode:'choice',c:label,voice:item.w,t:`<div style="font-size:40px">${item.e}</div>英文單字「<b>${item.w}</b>」的意思是？`,a:item.zh,opts:shuf([item.zh,...others.map(x=>x.zh)]),h:`聽聽發音想想看意思！`,s:`<b>${item.w}</b> = <b>${item.zh}</b>`,v:''};
+}
+function makeEngSpell(catKey,label,full=false){
+  const item=pk(ENG_VOCAB[catKey]), w=item.w;
+  if(!full){
+    const idx=r(0,w.length-1), ans=w[idx];
+    const masked=w.split('').map((c,i)=>i===idx?' _ ':c).join('');
+    return{mode:'spell',c:label+'（字母填空）',voice:w,t:`<div style="font-size:40px">${item.e}</div>填入缺少的 <b>1 個字母</b>（${item.zh}）：<br><span style="font-size:26px;color:#38BDF8;letter-spacing:3px">${masked}</span>`,a:ans,h:`聽發音猜猜第 ${idx+1} 個字母是什麼！`,s:`完整單字是 <b>${w}</b>（${item.zh}）`,v:''};
+  }
+  return{mode:'spell',c:label+'（單字拼寫）',voice:w,t:`<div style="font-size:40px">${item.e}</div>請拼出「<b>${item.zh}</b>」的完整英文單字：<br><span style="font-size:15px;color:#94A3B8">提示：${w[0]} 開頭、${w[w.length-1]} 結尾（共 ${w.length} 字母）</span>`,a:w,h:`開頭是 <b>${w[0]}</b>，聽發音把單字拼出來！`,s:`正確拼法是 <b>${w}</b>（${item.zh}）`,v:''};
+}
+
+const ENG_QB=[
+  ()=>makeEngChoice('animals','小一英語・可愛動物'),
+  ()=>makeEngChoice('colors','小一英語・繽紛顏色'),
+  ()=>makeEngChoice('food','小二英語・食物飲料'),
+  ()=>makeEngSpell('animals','小二英語・拼字練習',false),
+  ()=>makeEngChoice('transport','小三英語・交通工具'),
+  ()=>{let d=pk(ENG_TALK.slice(0,5));return{mode:'choice',c:'小三/四・實用生活用語',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`正確說法：<b>${d.a}</b>`,v:''}},
+  ()=>makeEngChoice('weather_job','小四英語・天氣職業'),
+  ()=>makeEngSpell('food','小四英語・單字填詞',true),
+  ()=>makeEngSpell('transport','小五英語・交通拼寫',true),
+  ()=>{let d=pk(ENG_TALK.slice(5));return{mode:'choice',c:'小六英語・重點文法',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`解析：${d.h}<br>正確答案：<b>${d.a}</b>`,v:''}}
+];
+
+// ================= 王國 3：國高中聖殿學院六科題庫 =================
+const HS_BANK={
+  bio:[
+    {lv:1,c:"國一生物・細胞構造",q:"植物細胞具有而動物細胞「沒有」的構造是下列何者？",a:"細胞壁與葉綠體",o:["細胞壁與葉綠體","細胞核與粒線體","細胞膜與細胞質","液胞與核糖體"],h:"植物需要行光合作用並維持固定形狀，因此多了細胞壁與葉綠體。"},
+    {lv:1,c:"國一生物・光合作用",q:"植物行光合作用時，主要從大氣中吸收哪一種氣體並釋放出氧氣？",a:"二氧化碳",o:["二氧化碳","氮氣","一氧化碳","氫氣"],h:"光合作用原料為水與二氧化碳，產物為葡萄糖與氧氣。"},
+    {lv:1,c:"國一生物・循環系統",q:"人體心臟的四個腔室中，將充氧血打入主動脈、送往全身的腔室是？",a:"左心室",o:["左心室","右心室","左心房","右心房"],h:"心室負責將血打出心臟，左心室壁最厚，負責體循環。"},
+    {lv:2,c:"國二生物・遺傳染色體",q:"人類正常體細胞中含有幾條染色體？",a:"46 條（23 對）",o:["46 條（23 對）","23 條（不成對）","48 條（24 對）","44 條（22 對）"],h:"精子和卵子各有 23 條，受精後的體細胞共有 23 對（46 條）。"},
+    {lv:2,c:"國二生物・減數分裂",q:"生物產生配子（精子或卵子）時所進行的細胞分裂方式稱為？",a:"減數分裂",o:["減數分裂","細胞分裂（有絲分裂）","出芽生殖","斷裂生殖"],h:"減數分裂會複製一次、分裂兩次，使染色體套數減半。"},
+    {lv:3,c:"國三生物・演化天擇",q:"達爾文提出「天擇說」解釋生物演化，推動演化的主要動力是？",a:"個體差異與環境篩選（適者生存）",o:["個體差異與環境篩選（適者生存）","用進廢退說","突變全部都是有利的","人工刻意培育"],h:"族群內先有遺傳變異，再經由環境篩選出較適應的個體存活。"}
+  ],
+  sci:[
+    {lv:1,c:"國二理化・光學原理",q:"光線從空氣斜向射入水中時，折射角與入射角的大小關係為何？",a:"折射角小於入射角",o:["折射角小於入射角","折射角大於入射角","折射角等於入射角","不會發生折射"],h:"光在水中傳播速度較慢，因此折射線會偏向法線。"},
+    {lv:1,c:"國二理化・密度計算",dyn:()=>{let m=r(2,8)*50,v=r(2,5)*25,d=(m/v).toFixed(1);return{c:"國二理化・密度計算",q:`金屬塊質量 <b>${m} g</b>，體積 <b>${v} cm³</b>，請問密度為多少 g/cm³？`,a:`${d} g/cm³`,o:shuf([`${d} g/cm³`,`${(v/m).toFixed(2)} g/cm³`,`${(d*2).toFixed(1)} g/cm³`,`${m+v} g/cm³`]),h:`密度 D = 質量 M ÷ 體積 V`}}},
+    {lv:2,c:"國二理化・酸鹼試紙",q:"將廣用試紙滴入氫氧化鈉（NaOH）水溶液中，試紙會呈現什麼顏色？",a:"藍色或紫色（鹼性）",o:["藍色或紫色（鹼性）","紅色或橙色（酸性）","綠色（中性）","無色透明"],h:"NaOH 為強鹼，pH 值大於 7，廣用試紙呈藍紫色。"},
+    {lv:3,c:"國三理化・歐姆定律",dyn:()=>{let v=r(3,12)*2,res=r(2,6),i=(v/res).toFixed(1);return{c:"國三理化・歐姆定律",q:`電阻 <b>${res} 歐姆</b>的燈泡接在 <b>${v} 伏特</b>電池兩端，流經電流為多少安培？`,a:`${i} 安培`,o:shuf([`${i} 安培`,`${v*res} 安培`,`${(res/v).toFixed(2)} 安培`,`${v+res} 安培`]),h:`電流 I = 電壓 V ÷ 電阻 R`}}},
+    {lv:3,c:"國三理化・慣性定律",q:"公車突然緊急煞車時，乘客身體會向前傾倒，這可以用哪個定律解釋？",a:"牛頓第一運動定律（慣性定律）",o:["牛頓第一運動定律（慣性定律）","牛頓第二運動定律","牛頓第三運動定律","萬有引力定律"],h:"乘客原本隨車向前運動，車停下時人體因慣性仍保持向前運動。"}
+  ],
+  phy:[
+    {lv:1,c:"高一物理・克卜勒定律",q:"克卜勒第二定律指出行星繞太陽運行時，在「近日點」與「遠日點」何處速率較快？",a:"近日點速率較快",o:["近日點速率較快","遠日點速率較快","兩處速率完全相同","視行星質量而定"],h:"單位時間掃過面積相等，距離太陽越近，切線速率必須越快。"},
+    {lv:2,c:"高二物理・動能計算",dyn:()=>{let m=r(2,8),v=r(3,10),ek=0.5*m*v*v;return{c:"高二物理・動能計算",q:`質量 <b>${m} kg</b> 的物體以 <b>${v} m/s</b> 等速前進，動能為多少焦耳？`,a:`${ek} 焦耳`,o:shuf([`${ek} 焦耳`,`${m*v} 焦耳`,`${ek*2} 焦耳`,`${0.5*m*v} 焦耳`]),h:`動能公式 Ek = ½ m v²`}}},
+    {lv:3,c:"高三物理・電磁感應",q:"冷次定律指出，線圈中產生的「感應電流」其磁場方向總是傾向於？",a:"反抗原本磁通量的變化",o:["反抗原本磁通量的變化","增強原本磁通量的變化","與外加磁場完全垂直","使線圈溫度下降"],h:"冷次定律展現大自然維持原狀的慣性：磁通量增加就抵制它，減少就挽留它。"}
+  ],
+  chem:[
+    {lv:1,c:"高一化學・莫耳濃度",dyn:()=>{let mol=(r(1,5)*0.5).toFixed(1),vol=r(1,4),molar=(mol/vol).toFixed(2);return{c:"高一化學・莫耳濃度",q:`將 <b>${mol} 莫耳</b>葡萄糖溶於水配成 <b>${vol} 公升</b>溶液，體積莫耳濃度（M）為何？`,a:`${molar} M`,o:shuf([`${molar} M`,`${(mol*vol).toFixed(1)} M`,`${(vol/mol).toFixed(2)} M`,`${(molar*2).toFixed(2)} M`]),h:`體積莫耳濃度 C_M = 莫耳數 ÷ 公升數`}}},
+    {lv:2,c:"高二化學・化學平衡",q:"哈伯法製氨 N₂ + 3H₂ ⇌ 2NH₃ 為放熱反應，若要提高氨氣產率，應採取何種條件？",a:"高壓、低溫",o:["高壓、低溫","低壓、高溫","高壓、高溫","加入惰性氣體"],h:"右邊氣體莫耳數較少（4→2），加壓有利向右；正反應放熱，降溫有利向右。"},
+    {lv:3,c:"高三化學・有機官能基",q:"下列哪一種官能基是「羧酸類」（如乙酸）的特徵官能基？",a:"-COOH（羧基）",o:["-COOH（羧基）","-OH（羥基）","-CHO（醛基）","-NH₂（胺基）"],h:"醇類為 -OH，醛類為 -CHO，羧酸類為 -COOH。"}
+  ],
+  hist_tw_cn:[
+    {lv:1,c:"台灣史・荷西時期",q:"1624 年荷蘭東印度公司登陸台灣南部，最初在今日台南安平興建的城堡名稱是？",a:"熱蘭遮城",o:["熱蘭遮城","普羅民遮城","紅毛城","聖薩爾瓦多城"],h:"安平古堡舊稱熱蘭遮城；赤崁樓舊稱普羅民遮城。"},
+    {lv:2,c:"中國史・秦漢制度",q:"秦始皇統一六國後，在地方行政制度上全面廢除封建，改採哪一種中央集權制度？",a:"郡縣制",o:["郡縣制","封建制","行省制","猛安謀克制"],h:"郡縣制打破貴族世襲，強化中央集權，影響中國兩千餘年。"},
+    {lv:3,c:"近代史・五四運動",q:"1919 年因巴黎和會山東問題引發北京學生示威並帶動新文化運動高潮的事件是？",a:"五四運動",o:["五四運動","戊戌變法","辛亥革命","洋務運動"],h:"五四運動高舉「外爭主權，內除國賊」與民主、科學大旗。"}
+  ],
+
+  hist_world:[
+    {lv:1,c:"上古・兩河文明",q:"古巴比倫王國國王漢摩拉比頒布《漢摩拉比法典》，其主要精神展現為？",a:"以眼還眼、以牙還牙的報復原則（階級不平等）",o:["以眼還眼、以牙還牙的報復原則（階級不平等）","人人法律絕對平等","廢除所有死刑","完全由陪審團決定"],h:"該法典刻在玄武岩石柱上，依貴族、平民、奴隸不同階級量刑。"},
+    {lv:2,c:"近代・大航海時代",q:"1519 年率領船隊從西班牙出發，完成人類史上首次「環球航行」的航海家是？",a:"麥哲倫",o:["麥哲倫","哥倫布","達伽馬","迪亞士"],h:"麥哲倫船隊向西橫渡大西洋與太平洋，證實了地圓說。"},
+    {lv:3,c:"現代・冷戰終結",q:"1989 年哪一項象徵東西方冷戰分裂的建築物倒塌，預示了冷戰的終結？",a:"柏林圍牆",o:["柏林圍牆","馬奇諾防線","凡爾賽宮","鐵幕演說台"],h:"1989 年柏林圍牆倒塌，隔年兩德統一，1991 年蘇聯解體。"}
+  ]
+};
+
+
+
+// ================= RPG 存檔、角色捏臉與等級系統 =================
+// ================= IndexedDB 瀏覽器永久資料庫引擎 (專治本機 file:// 重開消失問題) =================
+let rpgSave={
+  created:false,
+  hero:{name:'知識見習生',gender:'boy',height:150,weight:3},
+  exp:0,
+  score:0,
+  progress:{}
+};
+
+const DB_NAME='KnowledgeRPG_DB', STORE_NAME='saveData';
+function openRPGDB(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB)return reject('No IDB');
+    const req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+    };
+    req.onsuccess=e=>resolve(e.target.result);
+    req.onerror=e=>reject(e);
+  });
+}
+
+
+
+async function initAndLoadRPG(){
+  let loaded=null;
+  // 1. 優先從 IndexedDB 永久資料庫讀取
+  try{
+    const db=await openRPGDB();
+    loaded=await new Promise(res=>{
+      const tx=db.transaction(STORE_NAME,'readonly');
+      const getReq=tx.objectStore(STORE_NAME).get('main_hero');
+      getReq.onsuccess=()=>res(getReq.result||null);
+      getReq.onerror=()=>res(null);
+    });
+  }catch(e){}
+
+  // 2. 若無則嘗試讀取 localStorage
+  if(!loaded){
+    try{
+      const raw=localStorage.getItem('knowledge_rpg_v1');
+      if(raw) loaded=JSON.parse(raw);
+    }catch(e){}
+  }
+
+  if(loaded && loaded.hero){
+    rpgSave=loaded;
+    showAutoSaveToast('📂 已自動載入上次勇者紀錄');
+  }
+
+  if(rpgSave.created){
+    showHub();
+  }else{
+    updatePreview();
+  }
+}
+
+async function saveRPG(){
+  const str=JSON.stringify(rpgSave);
+  try{ localStorage.setItem('knowledge_rpg_v1',str); }catch(e){}
+  try{
+    const db=await openRPGDB();
+    const tx=db.transaction(STORE_NAME,'readwrite');
+    tx.objectStore(STORE_NAME).put(JSON.parse(str),'main_hero');
+  }catch(e){}
+  updateHUD();
+  showAutoSaveToast('✅ 進度已永久存入資料庫');
+}
+
+let toastTmr=null;
+function showAutoSaveToast(msg='✅ 進度已永久存入資料庫'){
+  let el=document.getElementById('autosave-toast');
+  if(!el){
+    el=document.createElement('div');
+    el.id='autosave-toast';
+    el.style.cssText='position:fixed;bottom:14px;right:14px;background:rgba(6,95,70,0.95);color:#A7F3D0;border:1.5px solid #10B981;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:bold;z-index:999;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.4);transition:opacity .3s';
+    document.body.appendChild(el);
+  }
+  el.innerText=msg;
+  el.style.opacity='1';
+  clearTimeout(toastTmr);
+  toastTmr=setTimeout(()=>{ el.style.opacity='0'; },2200);
+}
+
+function backupSave(){
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(rpgSave))));
+  const ans=prompt(
+    "【勇者記憶水晶】\n1. 下方是您目前的完整存檔碼（已自動選取，按 Ctrl+C 可複製保存）：\n2. 若要「還原舊進度」，請直接貼上先前的存檔碼並按確定：",
+    code
+  );
+  if(ans && ans!==code){
+    try{
+      const parsed=JSON.parse(decodeURIComponent(escape(atob(ans.trim()))));
+      if(parsed && parsed.hero){
+        rpgSave=parsed;
+        saveRPG();
+        alert("🎉 勇者記憶還原成功！已恢復等級與所有關卡進度！");
+        showHub();
+      }else{
+        alert("❌ 存檔碼格式不正確喔！");
+      }
+    }catch(e){
+      alert("❌ 存檔碼解析失敗，請確認有完整複製！");
+    }
+  }
+}
+
+
+
+
+
+
+/*
+let rpgSave=JSON.parse(localStorage.getItem('knowledge_rpg_v1')||'null')||{
+  created:false,
+  hero:{name:'知識見習生',gender:'boy',height:150,weight:3},
+  exp:0,
+  score:0,
+  progress:{} // key: "realm_sub_grade" -> {unlocked:1, stars:{}}
+};
+
+function saveRPG(){
+  localStorage.setItem('knowledge_rpg_v1',JSON.stringify(rpgSave));
+  updateHUD();
+}
+*/
+
+
+const WEIGHT_LABELS=['','纖細體型','輕盈體型','標準體型','健壯體型','重裝體型'];
+const TITLES=['知識見習生','青銅解題者','白銀學者','黃金賢者','白金大法師','鑽石大宗師','傳說知識王'];
+
+
+function getLevelInfo(){
+  const lv=Math.floor(rpgSave.exp/100)+1;
+  const curExp=rpgSave.exp%100;
+  const title=TITLES[Math.min(TITLES.length-1,Math.floor((lv-1)/3))];
+  return{lv,curExp,title};
+}
+
+function updateHUD(){
+  const h=rpgSave.hero;
+  const info=getLevelInfo();
+  let totalStars=0;
+  Object.values(rpgSave.progress).forEach(p=>{
+    totalStars+=Object.values(p.stars||{}).reduce((a,b)=>a+b,0);
+  });
+  document.getElementById('hud-avatar').innerHTML=renderHeroSVG(h,0.48);
+  document.getElementById('hud-name').innerText=h.name;
+  document.getElementById('hud-lv').innerText=`Lv.${info.lv} ${info.title} (EXP ${info.curExp}/100)`;
+  document.getElementById('exp-fill').style.width=`${info.curExp}%`;
+  document.getElementById('tot-stars').innerText=totalStars;
+  document.getElementById('tot-score').innerText=rpgSave.score;
+}
+
+// 首頁捏臉互動
+let tempHero={...rpgSave.hero};
+function setGender(g){
+  tempHero.gender=g;
+  document.getElementById('g-boy').className=g==='boy'?'g-btn act':'g-btn';
+  document.getElementById('g-girl').className=g==='girl'?'g-btn act':'g-btn';
+  updatePreview();
+}
+function updatePreview(){
+  const nameVal=document.getElementById('inp-name').value.trim();
+  tempHero.name=nameVal||'知識見習生';
+  tempHero.height=parseInt(document.getElementById('rng-h').value,10);
+  tempHero.weight=parseInt(document.getElementById('rng-w').value,10);
+  document.getElementById('lbl-h').innerText=tempHero.height;
+  document.getElementById('lbl-w').innerText=WEIGHT_LABELS[tempHero.weight];
+  document.getElementById('preview-tag').innerText=`${tempHero.name} ・ ${tempHero.height} cm ・ ${WEIGHT_LABELS[tempHero.weight]}`;
+  document.getElementById('preview-avatar').innerHTML=renderHeroSVG(tempHero,1.35);
+}
+function openCreator(){
+  tempHero={...rpgSave.hero};
+  document.getElementById('inp-name').value=tempHero.name==='知識見習生'?'':tempHero.name;
+  document.getElementById('rng-h').value=tempHero.height;
+  document.getElementById('rng-w').value=tempHero.weight;
+  setGender(tempHero.gender);
+  switchView('create-view');
+  document.getElementById('rpg-hud').style.display='none';
+}
+function enterHub(){
+  updatePreview();
+  rpgSave.hero={...tempHero};
+  rpgSave.created=true;
+  saveRPG();
+  playTone('ok');
+  showHub();
+}
+
+
+
+function switchView(vid){
+  ['create-view','shop-view','hub-view','map-view','play-view','res-view'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.style.display=(id===vid)?'block':'none';
+  });
+}
+
+// ================= 榮譽分裝備商店系統 (含自動防呆建立畫面) =================
+const SHOP_ITEMS=[
+  {id:'flame_sword',slot:'wpn',name:'烈焰魔劍',icon:'🔥',price:150,desc:'燃燒烈火的紅蓮巨劍'},
+  {id:'thunder_axe',slot:'wpn',name:'雷霆雙刃斧',icon:'⚡',price:250,desc:'蘊含閃電之力的重戰斧'},
+  {id:'star_staff',slot:'wpn',name:'星辰魔法杖',icon:'🌟',price:200,desc:'凝聚星光的傳說魔杖'},
+  {id:'catears',slot:'hat',name:'暗夜貓耳箍',icon:'🐱',price:120,desc:'超人氣萌系戰鬥頭飾'},
+  {id:'wizard',slot:'hat',name:'大賢者尖帽',icon:'🧙',price:220,desc:'智慧滿點的紫金魔法帽'},
+  {id:'crown',slot:'hat',name:'王者黃金冠',icon:'👑',price:400,desc:'象徵學霸巔峰的皇冠'},
+  {id:'crimson',slot:'cape',name:'赤紅戰神披風',icon:'🧣',price:180,desc:'熱血沸騰的深紅披風'},
+  {id:'star_cape',slot:'cape',name:'星空幻彩披風',icon:'🌌',price:300,desc:'閃耀點點星光的神秘披風'},
+  {id:'wings',slot:'cape',name:'精靈翡翠光翼',icon:'🦋',price:500,desc:'背上長出夢幻精靈翅膀'}
+];
+
+function ensureEquipData(){
+  if(!rpgSave.owned) rpgSave.owned=['default'];
+  if(!rpgSave.hero.equip) rpgSave.hero.equip={wpn:'default',hat:'default',cape:'default'};
+}
+
+function ensureShopDOM(){
+  if(document.getElementById('shop-view')) return;
+  const box=document.querySelector('.box');
+  const div=document.createElement('div');
+  div.id='shop-view';
+  div.style.cssText='display:none;text-align:center';
+  div.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">'
+    +'<button class="btn-top" onclick="showHub()">⬅️ 返回王國大廳</button>'
+    +'<div style="font-size:20px;font-weight:900;color:#FBBF24">🏪 勇者榮譽裝備工坊</div>'
+    +'<div class="bg" style="border-color:#F59E0B;color:#FDE047">💰 可用榮譽分: <span id="shop-gold">0</span></div>'
+    +'</div>'
+    +'<div style="display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start;background:#0F172A;border:2px solid #334155;border-radius:18px;padding:16px">'
+    +'<div style="background:#1E293B;border:2px solid #475569;border-radius:14px;padding:14px">'
+    +'<div id="shop-preview"></div>'
+    +'<div style="font-size:13px;font-weight:bold;color:#FBBF24;margin-top:8px" id="shop-hero-name">勇者裝備預覽</div>'
+    +'<div style="font-size:12px;color:#94A3B8;margin-top:4px">點擊右側商品購買或穿戴！</div>'
+    +'</div>'
+    +'<div id="shop-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:360px;overflow-y:auto;padding:2px"></div>'
+    +'</div>';
+  box.appendChild(div);
+}
+
+function openShop(){
+  ensureEquipData();
+  ensureShopDOM();
+  clearInterval(tmr);
+  document.body.classList.remove('boss-mode');
+  document.getElementById('shop-gold').innerText=rpgSave.score;
+  document.getElementById('shop-hero-name').innerText=rpgSave.hero.name;
+  document.getElementById('shop-preview').innerHTML=renderHeroSVG(rpgSave.hero,1.35);
+
+  const grid=document.getElementById('shop-grid');
+  let html='';
+  for(let i=0;i<SHOP_ITEMS.length;i++){
+    const item=SHOP_ITEMS[i];
+    const isOwned=rpgSave.owned.includes(item.id);
+    const isEquipped=(rpgSave.hero.equip[item.slot]===item.id);
+    let btnHtml='';
+    if(isEquipped){
+      btnHtml='<button class="btn-top" style="width:100%;background:#065F46;border-color:#10B981;color:#A7F3D0" onclick="unequipItem(\''+item.slot+'\')">✔ 穿戴中 (卸下)</button>';
+    }else if(isOwned){
+      btnHtml='<button class="btn-top" style="width:100%;background:#1D4ED8;border-color:#60A5FA" onclick="equipItem(\''+item.slot+'\',\''+item.id+'\')">👕 立即穿戴</button>';
+    }else{
+      const canBuy=rpgSave.score>=item.price;
+      const bg=canBuy?'#D97706':'#334155';
+      const bd=canBuy?'#FBBF24':'#475569';
+      const cl=canBuy?'#FFF':'#94A3B8';
+      btnHtml='<button class="btn-top" style="width:100%;background:'+bg+';border-color:'+bd+';color:'+cl+'" onclick="buyItem(\''+item.id+'\')">💰 '+item.price+' 分購買</button>';
+    }
+    html+='<div style="background:#1E293B;border:2px solid '+(isEquipped?'#10B981':'#334155')+';border-radius:12px;padding:10px;text-align:center">'
+      +'<div style="font-size:30px">'+item.icon+'</div>'
+      +'<div style="font-size:14px;font-weight:bold;color:#F8FAFC;margin:4px 0">'+item.name+'</div>'
+      +'<div style="font-size:11px;color:#94A3B8;margin-bottom:8px;min-height:28px">'+item.desc+'</div>'
+      +btnHtml+'</div>';
+  }
+  grid.innerHTML=html;
+  switchView('shop-view');
+}
+
+function buyItem(id){
+  ensureEquipData();
+  const item=SHOP_ITEMS.find(x=>x.id===id);
+  if(!item)return;
+  if(rpgSave.score<item.price){
+    alert('💰 榮譽分不足喔！還差 '+(item.price-rpgSave.score)+' 分，快去闖關賺取榮譽分吧！');
+    return;
+  }
+  rpgSave.score-=item.price;
+  rpgSave.owned.push(item.id);
+  rpgSave.hero.equip[item.slot]=item.id;
+  playTone('win');
+  saveRPG();
+  openShop();
+}
+
+function equipItem(slot,id){
+  ensureEquipData();
+  rpgSave.hero.equip[slot]=id;
+  playTone('ok');
+  saveRPG();
+  openShop();
+}
+
+function unequipItem(slot){
+  ensureEquipData();
+  rpgSave.hero.equip[slot]='default';
+  playTone('ok');
+  saveRPG();
+  openShop();
+}
+
+
+
+
+
+
+function showHub(){
+  clearInterval(tmr);
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+  document.body.classList.remove('boss-mode');
+  document.getElementById('rpg-hud').style.display='flex';
+  updateHUD();
+  // 統計三大王國各自獲得的星星數
+  ['math','eng','hs'].forEach(rm=>{
+    let s=0;
+    Object.keys(rpgSave.progress).forEach(k=>{
+      if(k.startsWith(rm+'_')) s+=Object.values(rpgSave.progress[k].stars||{}).reduce((a,b)=>a+b,0);
+    });
+    document.getElementById('rm-stat-'+rm).innerText=`已獲得 ${s} ⭐`;
+  });
+  switchView('hub-view');
+}
+
+
+
+
+// ================= 三大王國關卡與出題調度 =================
+const REALM_CFG={
+  math:{
+    title:"🧮 幾何算術王國",
+    subs:[
+      {key:'g1',name:'🌱 一年級',pool:[0,1],places:['數字村','加法灘','減法林','硬幣庫','計算鎮','零錢市','算術橋','進位坡','試煉場','算術魔王殿']},
+      {key:'g2',name:'🌿 二年級',pool:[2,3],places:['刻度原','長尺谷','乘法場','點心屋','時鐘塔','分秒站','連加庫','積木堡','時間霧','乘法魔王殿']},
+      {key:'g3',name:'🍀 三年級',pool:[4,5],places:['烘焙屋','禮盒坊','正方場','邊長牆','披薩島','分數瀑','餅乾園','周長廊','等分廟','分數魔王殿']},
+      {key:'g4',name:'🌲 四年級',pool:[6,7],places:['海報室','花圃迷宮','角度殿','三角遺跡','馬拉松道','公里站','水壺綠洲','小數溪谷','幾何要塞','幾何魔王殿']},
+      {key:'g5',name:'⛰️ 五年級',pool:[8,9],places:['秤重台','裁縫鋪','旗幟谷','梯形田','積木倉','包裝廠','百貨慶','多邊峽谷','立體高塔','立體魔王殿']},
+      {key:'g6',name:'👑 六年級',pool:[10,11,12,13,14],places:['果汁站','摩天輪','扇形灣','圓柱廠','實驗室','高鐵道','倍數天平','雞兔屋','林蔭道','終極算術魔王']}
+    ]
+  },
+  eng:{
+    title:"🔤 快來ABC 魔法島",
+    subs:[
+      {key:'g1',name:'🌱 一年級',pool:[0,1],places:['字母村','動物園','色彩屋','發音林','聽音谷','單字屋','拼讀橋','萌寵園','彩虹坡','英語魔王殿']},
+      {key:'g2',name:'🌿 二年級',pool:[2,3],places:['美食街','飲料吧','文具鋪','教室塔','拼字坊','字母迷宮','點心屋','書包堡','單字營','拼字魔王殿']},
+      {key:'g3',name:'🍀 三年級',pool:[4,5],places:['轉運站','飛行場','拼詞鎮','禮貌站','口語街','烘焙屋','列車站','會話廣場','生活試煉','會話魔王殿']},
+      {key:'g4',name:'🌲 四年級',pool:[5,6,7],places:['氣象站','職業城','對話屋','問路站','填詞塔','變幻谷','夢想館','商店街','拼寫要塞','填詞魔王殿']},
+      {key:'g5',name:'⛰️ 五年級',pool:[7,8],places:['填詞島','會話港','挑戰塔','拼寫站','大師殿','記憶庫','模擬艙','英語村','全能試煉','單字魔王殿']},
+      {key:'g6',name:'👑 六年級',pool:[8,9],places:['文法林','時態殿','圖書館','句型迷宮','終極塔','故事屋','競技場','文法試煉','英語高塔','終極英語魔王']}
+    ]
+  },
+  hs:{
+    title:"🔬 國高中聖殿學院",
+    subs:[
+      {key:'bio',name:'🧬 國中生物',grades:[{lv:1,label:'國一生物'},{lv:2,label:'國二生物'},{lv:3,label:'國三總複習'},{lv:0,label:'全部綜合'}],places:['細胞微境','葉綠體林','血管運河','心臟要塞','神經網絡','激素神殿','染色體塔','遺傳迷宮','生態草原','生物魔王殿']},
+      {key:'sci',name:'🧪 國中理化',grades:[{lv:1,label:'國二上理化'},{lv:2,label:'國二下理化'},{lv:3,label:'國三理化'},{lv:0,label:'全部綜合'}],places:['密度天平','浮力海灣','光學稜鏡','聲波峽谷','酸鹼實驗室','電解質池','氧化高爐','慣性軌道','分子工坊','理化魔王殿']},
+      {key:'phy',name:'🧲 高中物理',grades:[{lv:1,label:'高一物理'},{lv:2,label:'高二物理'},{lv:3,label:'高三物理'},{lv:0,label:'全部綜合'}],places:['運動學原','拋體山谷','牛頓聖殿','引力星環','動能反應爐','虎克彈簧塔','波動海嘯','電磁感應場','量子實驗室','物理魔王殿']},
+      {key:'chem',name:'⚗️ 高中化學',grades:[{lv:1,label:'高一化學'},{lv:2,label:'高二化學'},{lv:3,label:'高三化學'},{lv:0,label:'全部綜合'}],places:['週期表塔','電子軌域','共價鍵橋','莫耳濃度池','平衡反應釜','酸鹼滴定台','鋅銅電池陣','氧化還原爐','有機分子殿','化學魔王殿']},
+      {key:'hist_tw_cn',name:'🏛️ 台灣中國史',grades:[{lv:1,label:'台灣史'},{lv:2,label:'中國史'},{lv:3,label:'近代史'},{lv:0,label:'全部綜合'}],places:['大坌坑遺址','熱蘭遮城','赤崁樓台','劉銘傳鐵道','文化協會館','咸陽郡縣府','長安絲路站','汴京交子坊','紫禁城殿','歷史魔王殿']},
+      {key:'hist_world',name:'🌍 世界歷史',grades:[{lv:1,label:'上古文明'},{lv:2,label:'近代歐洲'},{lv:3,label:'現代世界'},{lv:0,label:'全部綜合'}],places:['巴比倫石柱','雅典衛城','羅馬競技場','文藝復興堂','麥哲倫海峽','啟蒙沙龍','凡爾賽宮廷','工業蒸汽廠','柏林圍牆','世界史魔王']}
+    ]
+  }
+};
+
+let curRealm='math', curSubIdx=0, curGradeLv=1, STAGES=[], curStageIdx=0, qList=[], qIdx=0, hearts=3, correctInStage=0, answered=false, hist=[];
+let sec=0, tmr=null;
+
+function getRealmSave(){
+  const subKey=REALM_CFG[curRealm].subs[curSubIdx].key;
+  const gKey=curRealm==='hs'?curGradeLv:'all';
+  const k=`${curRealm}_${subKey}_${gKey}`;
+  if(!rpgSave.progress[k]) rpgSave.progress[k]={unlocked:1,stars:{}};
+  return rpgSave.progress[k];
+}
+
+function openRealm(rm){
+  curRealm=rm;
+  curSubIdx=0;
+  if(rm==='hs') curGradeLv=REALM_CFG.hs.subs[0].grades[0].lv;
+  document.body.classList.remove('boss-mode');
+  document.getElementById('map-realm-title').innerText=REALM_CFG[rm].title;
+  renderSubTabs();
+  renderGradePills();
+  buildStages();
+  renderMap();
+  switchView('map-view');
+  setTimeout(jumpToLatest,50);
+}
+
+function renderSubTabs(){
+  const subs=REALM_CFG[curRealm].subs;
+  document.getElementById('sub-tabs').innerHTML=subs.map((s,i)=>
+    `<button class="s-tab ${i===curSubIdx?'act':''}" onclick="selectSub(${i})">${s.name}</button>`
+  ).join('');
+}
+
+function selectSub(idx){
+  curSubIdx=idx;
+  if(curRealm==='hs') curGradeLv=REALM_CFG.hs.subs[idx].grades[0].lv;
+  renderSubTabs();
+  renderGradePills();
+  buildStages();
+  renderMap();
+  setTimeout(jumpToLatest,50);
+}
+
+function renderGradePills(){
+  const bar=document.getElementById('grade-bar');
+  if(curRealm!=='hs'){bar.style.display='none';return;}
+  bar.style.display='flex';
+  const grades=REALM_CFG.hs.subs[curSubIdx].grades;
+  bar.innerHTML=grades.map(g=>
+    `<button class="g-pill ${g.lv===curGradeLv?'act':''}" onclick="selectGrade(${g.lv})">${g.label}</button>`
+  ).join('');
+}
+
+function selectGrade(lv){
+  curGradeLv=lv;
+  renderGradePills();
+  buildStages();
+  renderMap();
+  setTimeout(jumpToLatest,50);
+}
+
+function buildStages(){
+  const sub=REALM_CFG[curRealm].subs[curSubIdx];
+  STAGES=[];
+  for(let i=0;i<180;i++){
+    const ch=Math.floor(i/10), step=i%10, isBoss=(step===9);
+    const sc=i<60?1:(i<120?2:3);
+    STAGES.push({
+      id:i+1,
+      name:isBoss?`第${ch+1}章・${sub.places[9]}`:`${sub.places[step]} ${ch+1}-${step+1}`,
+      icon:isBoss?(i===179?'👑':'👹'):pk(['🏝️','🏰','⛺','🌋','🧭','💎','🛡️','🚀','🏛️']),
+      isBoss:isBoss,
+      sc:sc
+    });
+  }
+}
+
+function renderMap(){
+  const sv=getRealmSave();
+  let html='';
+  for(let i=0;i<180;i++){
+    const st=STAGES[i];
+    const unlocked=st.id<=sv.unlocked;
+    const stars=sv.stars[st.id]||0;
+    const cleared=stars>0;
+    let cls='stage-card '+(unlocked?(cleared?'cleared':'unlocked'):'locked')+(st.isBoss?' boss':'');
+    let starStr=unlocked?(stars>0?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'☆☆☆'):'🔒 未解鎖';
+    html+=`<div id="st-card-${st.id}" class="${cls}" onclick="${unlocked?`startStage(${i})`:''}">
+      <div class="st-num">第 ${st.id} 關${st.isBoss?'【魔王】':''}</div>
+      <div class="st-icon">${st.icon}</div>
+      <div class="st-name">${st.name}</div>
+      <div class="st-stars">${starStr}</div>
+    </div>`;
+  }
+  document.getElementById('stage-grid').innerHTML=html;
+}
+
+function jumpToLatest(){
+  const sv=getRealmSave();
+  const el=document.getElementById('st-card-'+sv.unlocked);
+  if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function generateQuestion(sc){
+  const sub=REALM_CFG[curRealm].subs[curSubIdx];
+  if(curRealm==='math'){
+    let tid=pk(sub.pool);
+    return MATH_QB[tid](sc);
+  }
+  if(curRealm==='eng'){
+    let tid=pk(sub.pool);
+    return ENG_QB[tid]();
+  }
+
+// 國高中全科
+  let pool=(HS_BANK[sub.key]||[]).filter(x=>curGradeLv===0||x.lv===curGradeLv);
+  if(pool.length===0)pool=HS_BANK[sub.key];
+  let item=pk(pool);
+  if(item.dyn){
+    let d=item.dyn();
+    return{mode:'choice',c:d.c,t:d.q,a:d.a,opts:d.o,h:d.h,s:`公式解析：${d.h}<br>正確答案：<b>${d.a}</b>`,v:''};
+  }
+  return{mode:'choice',c:item.c,t:item.q,a:item.a,opts:shuf(item.o),h:item.h,s:`觀念解析：${item.h}<br>正確答案：<b>${item.a}</b>`,v:''};
+}
+
+function startStage(idx){
+  if(idx>=180){openRealm(curRealm);return;}
+  curStageIdx=idx;
+  const st=STAGES[idx];
+  qList=[];
+  let used=new Set();
+  for(let i=0;i<5;i++){
+    let q=generateQuestion(st.sc), tries=0;
+    while(used.has(q.t)&&tries<8){q=generateQuestion(st.sc);tries++;}
+    used.add(q.t);
+    qList.push(q);
+  }
+  qIdx=0;hearts=3;correctInStage=0;hist=[];sec=0;
+  clearInterval(tmr);
+  tmr=setInterval(()=>{sec++;let m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');document.getElementById('td').innerText=`${m}:${s}`;},1000);
+
+  if(st.isBoss){document.body.classList.add('boss-mode');playTone('boss_enter');}
+  else{document.body.classList.remove('boss-mode');}
+
+  document.getElementById('battle-hero-svg').innerHTML=renderHeroSVG(rpgSave.hero,0.85);
+  document.getElementById('battle-hero-name').innerText=rpgSave.hero.name;
+  document.getElementById('monster-icon').innerText=st.icon;
+  document.getElementById('monster-name').innerText=`第 ${st.id} 關：${st.name}`;
+  switchView('play-view');
+  loadQuestion();
+}
+
+function loadQuestion(){
+  answered=false;
+  const cq=qList[qIdx];
+  curVoiceText=cq.voice||'';
+  document.getElementById('hearts').innerText='❤️'.repeat(hearts)+'🖤'.repeat(3-hearts);
+  document.getElementById('prog-fill').style.width=`${(qIdx/5)*100}%`;
+  document.getElementById('cat').innerText=cq.c;
+  document.getElementById('qct').innerText=`${qIdx+1}/5`;
+  document.getElementById('q').innerHTML=cq.t;
+
+  const svgBox=document.getElementById('svg-box');
+  svgBox.style.display=cq.v?'flex':'none';
+  svgBox.innerHTML=cq.v||'';
+
+  const spkBtn=document.getElementById('btn-spk');
+  spkBtn.style.display=cq.voice?'inline-block':'none';
+
+  document.getElementById('hb').style.display='none';
+  document.getElementById('fb').style.display='none';
+  document.getElementById('bn').style.display='none';
+
+  const optGrid=document.getElementById('opt-grid');
+  const inpRow=document.getElementById('inp-row');
+  const inp=document.getElementById('ans-inp');
+
+  if(cq.mode==='choice'){
+    optGrid.style.display='grid';
+    inpRow.style.display='none';
+    const labels=['A','B','C','D'];
+    optGrid.innerHTML=cq.opts.map((opt,i)=>`<button class="opt-btn" id="opt-${i}" onclick="chkChoice(${i})">${labels[i]}. ${opt}</button>`).join('');
+  }else{
+    optGrid.style.display='none';
+    inpRow.style.display='flex';
+    inp.type=cq.mode==='num'?'number':'text';
+    inp.step='any';
+    inp.placeholder=cq.mode==='num'?'請輸入數字答案...':'請輸入英文字母或單字...';
+    inp.value='';
+    inp.disabled=false;
+    inp.focus();
+  }
+  if(cq.voice)setTimeout(()=>speakNow(),350);
+}
+
+function shHnt(){
+  let h=document.getElementById('hb');
+  h.innerHTML=`💡 <b>智慧錦囊：</b>${qList[qIdx].h}`;
+  h.style.display='block';
+}
+
+function chkChoice(idx){
+  if(answered)return;
+  const cq=qList[qIdx];
+  const chosen=cq.opts[idx];
+  const isOk=(chosen===cq.a);
+  cq.opts.forEach((opt,i)=>{
+    let btn=document.getElementById('opt-'+i);
+    btn.disabled=true;
+    if(opt===cq.a)btn.classList.add('correct');
+    else if(i===idx&&!isOk)btn.classList.add('wrong');
+  });
+  handleBattleResult(isOk,chosen);
+}
+
+function chkInput(){
+  if(answered)return;
+  const inp=document.getElementById('ans-inp');
+  const raw=inp.value.trim();
+  if(!raw){alert('請先輸入答案再發動攻擊喔！');return;}
+  inp.disabled=true;
+  const cq=qList[qIdx];
+  let isOk=false;
+  if(cq.mode==='num'){
+    let v=parseFloat(raw);
+    isOk=!isNaN(v)&&Math.abs(v-cq.a)<=0.02;
+  }else{
+    isOk=(raw.toLowerCase()===String(cq.a).toLowerCase());
+  }
+  handleBattleResult(isOk,raw);
+}
+
+function handleBattleResult(isOk,userAns){
+  answered=true;
+  const cq=qList[qIdx];
+  const fb=document.getElementById('fb');
+  const isBoss=STAGES[curStageIdx].isBoss;
+
+  if(isOk){
+    correctInStage++;
+    rpgSave.score+=isBoss?30:15;
+    rpgSave.exp+=isBoss?25:12;
+    playTone('ok');
+    fb.className='fb ok';
+    fb.innerHTML=`⚔️ <b>暴擊命中！答對囉！（+${isBoss?25:12} EXP）</b><br>${cq.s}`;
+  }else{
+    hearts--;
+    playTone('err');
+    fb.className='fb err';
+    fb.innerHTML=`💥 <b>受到反擊！正確答案是：${cq.a}</b><br>${cq.s}`;
+  }
+  if(cq.voice)setTimeout(()=>speakNow(),250);
+  saveRPG();
+
+  hist.push({q:cq.t.replace(/<[^>]+>/g,' '),u:userAns,a:cq.a,ok:isOk});
+  document.getElementById('hearts').innerText='❤️'.repeat(Math.max(0,hearts))+'🖤'.repeat(3-Math.max(0,hearts));
+  document.getElementById('prog-fill').style.width=`${((qIdx+1)/5)*100}%`;
+  fb.style.display='block';
+  document.getElementById('bn').style.display='block';
+  document.getElementById('bn').innerText=(hearts<=0||qIdx===4)?'查看戰鬥結算 🏆':'繼續前進 ➡️';
+}
+
+function nxt(){
+  if(hearts<=0||qIdx>=4)finishStage();
+  else{qIdx++;loadQuestion();}
+}
+
+function finishStage(){
+  clearInterval(tmr);
+  const st=STAGES[curStageIdx];
+  const sv=getRealmSave();
+  const passed=hearts>0&&correctInStage>=3;
+  let stars=0, bonusExp=0;
+
+  if(passed){
+    stars=correctInStage===5?3:(correctInStage===4?2:1);
+    bonusExp=st.isBoss?60:25;
+    rpgSave.exp+=bonusExp;
+    if(stars>(sv.stars[st.id]||0))sv.stars[st.id]=stars;
+    if(st.id>=sv.unlocked&&st.id<180)sv.unlocked=st.id+1;
+    playTone('win');
+  }else{
+    playTone('err');
+  }
+  saveRPG();
+
+  switchView('res-view');
+  document.getElementById('res-stars').innerText=passed?('⭐'.repeat(stars)+'☆'.repeat(3-stars)):'💔 戰鬥敗北';
+  document.getElementById('res-title').innerText=passed?(st.isBoss?`🏆 討伐「${st.name}」大獲全勝！`:`🎉 征服「${st.name}」！`):'😢 體力耗盡，回營整頓吧！';
+  document.getElementById('res-stat').innerHTML=`答對題數：${correctInStage} / 5 題 ｜ 花費時間：${document.getElementById('td').innerText}${passed?` ｜ 過關獎勵：+${bonusExp} EXP`:''}<br>${passed?'已解鎖下一道關卡！':'需要答對至少 3 題且保留愛心才能過關喔！'}`;
+  document.getElementById('btn-next-stage').style.display=(passed&&curStageIdx<179)?'block':'none';
+
+  document.getElementById('hl').innerHTML=hist.map((x,i)=>`<div class="hi">${x.ok?'✅':'❌'} <b>第${i+1}題：</b>${x.q}<br><span style="color:${x.ok?'#34D399':'#F87171'}">你的回答：${x.u} ｜ 正確答案：${x.a}</span></div>`).join('');
+}
+
+function kp(e){if(e.key==='Enter'){answered?nxt():chkInput();}}
+// 啟動遊戲：自動從 IndexedDB 資料庫讀取勇者紀錄
+initAndLoadRPG();
+
+// 啟動遊戲：若已創建過勇者直接進大廳，否則開啟首頁捏臉
+/*
+if(rpgSave.created){
+  showHub();
+}else{
+  //updatePreview();
+}
+*/
+
+
+
+// ================= 自動偵測瀏覽裝置（手機 / 平板 / 電腦） =================
+function autoDetectDevice(){
+  const ua=navigator.userAgent||'';
+  const isMobileUA=/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const isNarrowScreen=window.innerWidth<=768;
+  if(isMobileUA || isNarrowScreen){
+    document.body.classList.add('mobile-mode');
+  }else{
+    document.body.classList.remove('mobile-mode');
+  }
+}
+autoDetectDevice();
+window.addEventListener('resize',autoDetectDevice);
+
+
+
+</script>
+
+
+
+
+</body>
+</html>
