@@ -182,6 +182,7 @@ body.boss-mode .ct{background:#DC2626}
       <div class="bg">💰 榮譽分: <span id="tot-score">0</span></div>
       <button class="btn-top" style="background:#B45309;border-color:#F59E0B;color:#FEF3C7" onclick="openShop()">🏪 裝備商店</button>
       <button class="btn-top" onclick="openCreator()">🧙 更換造型</button>
+      <button class="btn-top" style="background:#6D28D9;border-color:#A78BFA" onclick="openJobChange()">🎖️ 轉職</button>
       <button class="btn-top" style="background:#1D4ED8;border-color:#60A5FA" onclick="backupSave()">💾 存檔備份</button>
       <button id="snd-btn" class="btn-top on" onclick="toggleSnd()">🔊 音效: 開</button>
     </div>
@@ -218,6 +219,14 @@ body.boss-mode .ct{background:#DC2626}
         <div class="ctrl-row">
           <label>💪 調整身形：<span id="lbl-w" style="color:#38BDF8">標準</span></label>
           <input type="range" id="rng-w" min="1" max="5" value="3" oninput="updatePreview()">
+        </div>
+        <div class="ctrl-row">
+          <label>💇 髮色選擇</label>
+          <div id="hair-picks" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"></div>
+        </div>
+        <div class="ctrl-row">
+          <label>👁️ 瞳色選擇</label>
+          <div id="eye-picks" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"></div>
         </div>
       </div>
     </div>
@@ -352,7 +361,8 @@ function renderHeroSVG(hero, scale=1){
   const legLen=17 + Math.round(hRatio*15);
   const bodyH=24 + Math.round(hRatio*10);
   const isBoy=(hero.gender==='boy');
-  const eq=hero.equip||{wpn:'default',hat:'default',cape:'default'};
+  const eq=hero.equip||{wpn:'default',hat:'default',cape:'default',armor:'default',mount:'default'};
+  const isVillager=(!hero.job||hero.job==='villager');
 
   const shoulderW=(isBoy?28:22) + (hero.weight-1)*(isBoy?4.8:3.5);
   const waistW=(isBoy?19:13) + (hero.weight-1)*(isBoy?3.2:2.2);
@@ -360,11 +370,14 @@ function renderHeroSVG(hero, scale=1){
   const cx=55, headY=34, neckY=headY+15, bodyY=neckY+2, legY=bodyY+bodyH-2;
   const totalH=legY+legLen+14;
 
-  const hairMain=isBoy?'#1E293B':'#7C2D12';
-  const hairHigh=isBoy?'#475569':'#B45309';
+  const HAIR_COLORS=[['#1E293B','#475569'],['#7C2D12','#B45309'],['#FACC15','#F59E0B'],['#DC2626','#F87171'],['#6D28D9','#A78BFA'],['#F472B6','#FDA4AF']];
+  const hcIdx=hero.hairColor||0;
+  const hairMain=HAIR_COLORS[hcIdx%HAIR_COLORS.length][0];
+  const hairHigh=HAIR_COLORS[hcIdx%HAIR_COLORS.length][1];
   const mainColor=isBoy?'#1D4ED8':'#EC4899';
   const subColor=isBoy?'#1E3A8A':'#BE185D';
-  const eyeColor=isBoy?'#0284C7':'#9333EA';
+  const EYE_COLORS=['#0284C7','#9333EA','#059669','#D97706','#DC2626','#1E293B'];
+  const eyeColor=EYE_COLORS[(hero.eyeColor||0)%EYE_COLORS.length];
 
   // 1. 披風與翅膀外觀
   let capeSvg='';
@@ -432,10 +445,14 @@ function renderHeroSVG(hero, scale=1){
     hatSvg=`<polygon points="55,12 58,17 52,17" fill="#FACC15" stroke="#D97706" stroke-width="1"/>`;
   }
 
-  // 雙臂肌肉
+  // 雙臂
   const armThick=(isBoy?7.5:4.8) + (hero.weight-1)*(isBoy?0.9:0.4);
-  const arms=isBoy
-    ?`<g transform="rotate(14 ${cx-shoulderW/2} ${bodyY+4})">
+  let arms;
+  if(isVillager && isBoy){
+    arms=`<rect x="${cx-shoulderW/2-armThick*0.5}" y="${bodyY+4}" width="${armThick*0.9}" height="${bodyH-5}" rx="3" fill="#FED7AA" transform="rotate(14 ${cx-shoulderW/2} ${bodyY+4})"/>
+      <rect x="${cx+shoulderW/2-armThick*0.4}" y="${bodyY+4}" width="${armThick*0.9}" height="${bodyH-5}" rx="3" fill="#FED7AA" transform="rotate(-14 ${cx+shoulderW/2} ${bodyY+4})"/>`;
+  }else if(isBoy){
+    arms=`<g transform="rotate(14 ${cx-shoulderW/2} ${bodyY+4})">
         <ellipse cx="${cx-shoulderW/2-2}" cy="${bodyY+8}" rx="${armThick*0.62}" ry="6.5" fill="#FDBA74" stroke="#EA580C" stroke-width="0.8"/>
         <rect x="${cx-shoulderW/2-armThick*0.55}" y="${bodyY+12}" width="${armThick*0.95}" height="${bodyH-12}" rx="3" fill="#FED7AA"/>
         <rect x="${cx-shoulderW/2-armThick*0.6}" y="${bodyY+bodyH-5}" width="${armThick*1.05}" height="4.5" rx="1" fill="#1E293B" stroke="#F59E0B" stroke-width="0.8"/>
@@ -444,14 +461,22 @@ function renderHeroSVG(hero, scale=1){
         <ellipse cx="${cx+shoulderW/2+2}" cy="${bodyY+8}" rx="${armThick*0.62}" ry="6.5" fill="#FDBA74" stroke="#EA580C" stroke-width="0.8"/>
         <rect x="${cx+shoulderW/2-armThick*0.4}" y="${bodyY+12}" width="${armThick*0.95}" height="${bodyH-12}" rx="3" fill="#FED7AA"/>
         <rect x="${cx+shoulderW/2-armThick*0.45}" y="${bodyY+bodyH-5}" width="${armThick*1.05}" height="4.5" rx="1" fill="#1E293B" stroke="#F59E0B" stroke-width="0.8"/>
-      </g>`
-    :`<rect x="${cx-shoulderW/2-3.5}" y="${bodyY+4}" width="${armThick}" height="${bodyH-5}" rx="2.5" fill="#FED7AA" transform="rotate(12 ${cx-shoulderW/2} ${bodyY+4})"/>
+      </g>`;
+  }else{
+    arms=`<rect x="${cx-shoulderW/2-3.5}" y="${bodyY+4}" width="${armThick}" height="${bodyH-5}" rx="2.5" fill="#FED7AA" transform="rotate(12 ${cx-shoulderW/2} ${bodyY+4})"/>
       <rect x="${cx+shoulderW/2-1.5}" y="${bodyY+4}" width="${armThick}" height="${bodyH-5}" rx="2.5" fill="#FED7AA" transform="rotate(-12 ${cx+shoulderW/2} ${bodyY+4})"/>`;
+  }
 
   // 軀幹服裝
   const chestY=bodyY+8, bustR=4.2 + (hero.weight-1)*0.75;
-  const outfit=isBoy
-    ?`<polygon points="${cx-shoulderW/2},${bodyY+2} ${cx+shoulderW/2},${bodyY+2} ${cx+waistW/2},${legY+2} ${cx-waistW/2},${legY+2}" fill="${mainColor}" stroke="#E2E8F0" stroke-width="1.4"/>
+  let outfit;
+  if(isVillager && isBoy){
+    outfit=`<polygon points="${cx-shoulderW/2},${bodyY+2} ${cx+shoulderW/2},${bodyY+2} ${cx+waistW/2},${legY+2} ${cx-waistW/2},${legY+2}" fill="#92400E" stroke="#78350F" stroke-width="1.4"/>
+      <line x1="${cx}" y1="${bodyY+6}" x2="${cx}" y2="${legY-4}" stroke="#78350F" stroke-width="1" stroke-dasharray="3,3"/>
+      <rect x="${cx-waistW/2-1}" y="${legY-5}" width="${waistW+2}" height="5" rx="1.5" fill="#A16207"/>
+      <rect x="${cx-3}" y="${legY-6}" width="6" height="6" rx="1" fill="#CA8A04"/>`;
+  }else if(isBoy){
+    outfit=`<polygon points="${cx-shoulderW/2},${bodyY+2} ${cx+shoulderW/2},${bodyY+2} ${cx+waistW/2},${legY+2} ${cx-waistW/2},${legY+2}" fill="${mainColor}" stroke="#E2E8F0" stroke-width="1.4"/>
       <path d="M${cx-shoulderW/2+3},${bodyY+4} L${cx},${bodyY+4} L${cx},${chestY+4} Q${cx-shoulderW/4},${chestY+6} ${cx-shoulderW/2+3},${chestY+2} Z" fill="#3B82F6"/>
       <path d="M${cx+shoulderW/2-3},${bodyY+4} L${cx},${bodyY+4} L${cx},${chestY+4} Q${cx+shoulderW/4},${chestY+6} ${cx+shoulderW/2-3},${chestY+2} Z" fill="#2563EB"/>
       <path d="M${cx-shoulderW/2+3},${chestY+2} Q${cx-shoulderW/4},${chestY+6} ${cx},${chestY+4} Q${cx+shoulderW/4},${chestY+6} ${cx+shoulderW/2-3},${chestY+2}" stroke="#0F172A" stroke-width="1.5" fill="none"/>
@@ -461,8 +486,8 @@ function renderHeroSVG(hero, scale=1){
       <path d="M${cx-shoulderW/2-3},${bodyY+7} Q${cx-shoulderW/2+1},${bodyY-2} ${cx-shoulderW/2+7},${bodyY+4} Z" fill="#94A3B8" stroke="#F8FAFC" stroke-width="1.2"/>
       <path d="M${cx+shoulderW/2+3},${bodyY+7} Q${cx+shoulderW/2-1},${bodyY-2} ${cx+shoulderW/2-7},${bodyY+4} Z" fill="#94A3B8" stroke="#F8FAFC" stroke-width="1.2"/>
       <rect x="${cx-waistW/2-1}" y="${legY-5}" width="${waistW+2}" height="5" rx="1.5" fill="#D97706"/>
-      <rect x="${cx-3.5}" y="${legY-6}" width="7" height="7" rx="1" fill="#FACC15"/>`
-        :`<path d="M${cx-shoulderW/2+2},${bodyY+2} Q${cx-shoulderW/2-1},${chestY} ${cx-waistW/2},${legY-4} L${cx+waistW/2},${legY-4} Q${cx+shoulderW/2+1},${chestY} ${cx+shoulderW/2-2},${bodyY+2} Z" fill="${mainColor}" stroke="#F8FAFC" stroke-width="1.3"/>
+      <rect x="${cx-3.5}" y="${legY-6}" width="7" height="7" rx="1" fill="#FACC15"/>`;
+  }else{outfit=`<path d="M${cx-shoulderW/2+2},${bodyY+2} Q${cx-shoulderW/2-1},${chestY} ${cx-waistW/2},${legY-4} L${cx+waistW/2},${legY-4} Q${cx+shoulderW/2+1},${chestY} ${cx+shoulderW/2-2},${bodyY+2} Z" fill="${mainColor}" stroke="#F8FAFC" stroke-width="1.3"/>
       <ellipse cx="${cx-bustR*0.95}" cy="${chestY}" rx="${bustR}" ry="${bustR*0.85}" fill="#F472B6"/>
       <ellipse cx="${cx+bustR*0.95}" cy="${chestY}" rx="${bustR}" ry="${bustR*0.85}" fill="#F472B6"/>
       <path d="M${cx-bustR*1.85},${chestY+1} Q${cx-bustR*0.95},${chestY+bustR*1.15} ${cx},${chestY+1.5} Q${cx+bustR*0.95},${chestY+bustR*1.15} ${cx+bustR*1.85},${chestY+1}" stroke="#9D174D" stroke-width="1.5" fill="none"/>
@@ -471,7 +496,7 @@ function renderHeroSVG(hero, scale=1){
       <rect x="${cx-waistW/2}" y="${legY-6}" width="${waistW}" height="4" rx="1.5" fill="#FACC15"/>
       <path d="M${cx-waistW/2},${legY-2} L${cx+waistW/2},${legY-2} L${cx+waistW/2+9},${legY+7} Q${cx},${legY+11} ${cx-waistW/2-9},${legY+7} Z" fill="${subColor}" stroke="#F8FAFC" stroke-width="1.3"/>
       <path d="M${cx-waistW/2-8},${legY+5} Q${cx},${legY+9} ${cx+waistW/2+8},${legY+5}" stroke="#FDE047" stroke-width="2" fill="none"/>`;
-
+  }
 
   // 3. 武器外觀（烈焰魔劍、雷霆戰斧、星辰法杖、預設武器）
   let weaponInner='';
@@ -487,6 +512,8 @@ function renderHeroSVG(hero, scale=1){
   }else if(eq.wpn==='star_staff'){
     weaponInner=`<line x1="0" y1="-28" x2="0" y2="11" stroke="#A855F7" stroke-width="3.5" stroke-linecap="round"/>
       <polygon points="0,-36 3,-29 10,-29 4,-24 6,-17 0,-21 -6,-17 -4,-24 -10,-29 -3,-29" fill="#FDE047" stroke="#F59E0B" stroke-width="1.2"/>`;
+  }else if(isVillager){
+    weaponInner=`<line x1="0" y1="-22" x2="0" y2="10" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>`;
   }else{
     weaponInner=isBoy
       ?`<polygon points="-3.5,-4 3.5,-4 2.5,-28 0,-33 -2.5,-28" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
@@ -538,6 +565,50 @@ function speakText(txt){
   try{window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='en-US';u.rate=0.88;window.speechSynthesis.speak(u);}catch(e){}
 }
 function speakNow(){speakText(curVoiceText);}
+// ================= BGM 背景音樂系統 =================
+let bgmGain=null, bgmNodes=[], bgmType='';
+function stopBGM(){
+  bgmNodes.forEach(n=>{try{n.stop();}catch(e){}});
+  bgmNodes=[];bgmType='';
+}
+function startBGM(type){
+  if(!sndOn)return;
+  if(bgmType===type)return;
+  stopBGM();
+  try{
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    bgmType=type;
+    bgmGain=actx.createGain();
+    bgmGain.gain.setValueAtTime(0.06,actx.currentTime);
+    bgmGain.connect(actx.destination);
+    const loopBGM=()=>{
+      if(bgmType!==type)return;
+      const now=actx.currentTime;
+      const bpm=type==='boss'?100:(type==='battle'?120:90);
+      const beat=60/bpm;
+      const melodies={
+        hub:[[262,0],[330,1],[392,2],[523,3],[392,4],[330,5],[262,6],[196,7]],
+        battle:[[330,0],[392,0.5],[523,1],[659,1.5],[523,2],[392,2.5],[440,3],[392,3.5]],
+        boss:[[165,0],[196,0.5],[220,1],[165,1.5],[147,2],[165,2.5],[131,3],[110,3.5]]
+      };
+      const notes=melodies[type]||melodies.hub;
+      notes.forEach(([freq,b])=>{
+        const o=actx.createOscillator(),g=actx.createGain();
+        o.type=type==='boss'?'sawtooth':'triangle';
+        o.frequency.setValueAtTime(freq,now+b*beat);
+        g.gain.setValueAtTime(0.06,now+b*beat);
+        g.gain.exponentialRampToValueAtTime(0.001,now+b*beat+beat*0.9);
+        o.connect(g);g.connect(actx.destination);
+        o.start(now+b*beat);o.stop(now+b*beat+beat);
+        bgmNodes.push(o);
+      });
+      setTimeout(loopBGM,notes.length*beat*1000);
+    };
+    loopBGM();
+  }catch(e){}
+}
+
 function playTone(type){
   if(!sndOn)return;
   try{
@@ -550,21 +621,32 @@ function playTone(type){
       g.gain.setValueAtTime(vol,now+t);g.gain.exponentialRampToValueAtTime(0.001,now+t+dur);
       o.connect(g);g.connect(actx.destination);o.start(now+t);o.stop(now+t+dur);
     };
-    if(type==='ok'){note(523.25,0,0.14,'triangle',0.22);note(659.25,0.08,0.14,'triangle',0.22);note(783.99,0.16,0.26,'sine',0.25);}
-else if(type==='err'){note(185,0,0.2,'sawtooth',0.22);note(138.59,0.15,0.35,'sawtooth',0.25);}
-else if(type==='boss_enter'){
-  const o1=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain();
-  o1.type='sawtooth';o2.type='square';
-  o1.frequency.setValueAtTime(110,now);o1.frequency.exponentialRampToValueAtTime(45,now+1.1);
-  o2.frequency.setValueAtTime(116.54,now);o2.frequency.exponentialRampToValueAtTime(48,now+1.1);
-  g.gain.setValueAtTime(0.3,now);g.gain.exponentialRampToValueAtTime(0.001,now+1.2);
-  o1.connect(g);o2.connect(g);g.connect(actx.destination);o1.start(now);o2.start(now);o1.stop(now+1.2);o2.stop(now+1.2);
-  note(55,0.1,0.25,'sine',0.45);note(50,0.45,0.35,'sine',0.5);
-}else if(type==='win'){
-  [[261.63,523.25,0,0.14],[329.63,659.25,0.13,0.14],[392.00,783.99,0.26,0.14],[523.25,1046.50,0.40,0.28],[392.00,783.99,0.70,0.15],[523.25,1046.50,0.88,0.65]]
-  .forEach(([l,h,t,d])=>{note(l,t,d,'sawtooth',0.16);note(h,t,d,'triangle',0.24);});
-}
-}catch(e){}
+    if(type==='ok'){
+      note(523.25,0,0.1,'triangle',0.3);
+      note(659.25,0.08,0.1,'triangle',0.3);
+      note(783.99,0.16,0.15,'triangle',0.35);
+      note(1046.50,0.28,0.25,'sine',0.3);
+      note(1318.51,0.42,0.3,'sine',0.2);
+    }else if(type==='err'){
+      note(370,0,0.12,'square',0.3);
+      note(277,0.1,0.12,'square',0.3);
+      note(185,0.2,0.3,'sawtooth',0.35);
+      note(138.59,0.35,0.4,'sawtooth',0.3);
+    }else if(type==='boss_enter'){
+      const o1=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain();
+      o1.type='sawtooth';o2.type='square';
+      o1.frequency.setValueAtTime(110,now);o1.frequency.exponentialRampToValueAtTime(45,now+1.1);
+      o2.frequency.setValueAtTime(116.54,now);o2.frequency.exponentialRampToValueAtTime(48,now+1.1);
+      g.gain.setValueAtTime(0.35,now);g.gain.exponentialRampToValueAtTime(0.001,now+1.2);
+      o1.connect(g);o2.connect(g);g.connect(actx.destination);o1.start(now);o2.start(now);o1.stop(now+1.2);o2.stop(now+1.2);
+      note(55,0.1,0.25,'sine',0.5);note(50,0.45,0.35,'sine',0.55);
+      note(82.41,0.8,0.2,'square',0.3);note(55,1.0,0.5,'sine',0.4);
+      startBGM('boss');
+    }else if(type==='win'){
+      [[262,523,0,0.12],[330,659,0.1,0.12],[392,784,0.2,0.12],[523,1047,0.32,0.2],[659,1319,0.5,0.15],[784,1568,0.63,0.15],[1047,2093,0.78,0.5]]
+      .forEach(([l,h,t,d])=>{note(l,t,d,'triangle',0.25);note(h,t,d,'sine',0.2);});
+    }
+  }catch(e){}
 }
 function toggleSnd(){sndOn=!sndOn;let b=document.getElementById('snd-btn');b.innerText=sndOn?'🔊 音效: 開':'🔇 音效: 關';b.className=sndOn?'btn-top on':'btn-top';}
 
@@ -584,17 +666,37 @@ const MATH_QB=[
   (sc=1)=>{let rad=r(2,sc+3),h=r(4,sc*3+6),b=rad*rad*3.14,ans=Number((b*h).toFixed(2));return{mode:'num',c:"小六・圓柱體積",t:`圓柱體能量柱底面半徑 <b>${rad} 公分</b>、柱高 <b>${h} 公分</b>，體積是多少立方公分？`,a:ans,h:`圓柱體積 = 底面積 × 柱高`,s:`(${rad} × ${rad} × 3.14) × ${h} = <b>${ans}</b> 立方公分`,v:card(`圓柱半徑 ${rad} cm，高 ${h} cm`,`體積 = ? 立方公分`)}},
   (sc=1)=>{let sp=r(40,sc*15+50),tm=r(2,sc+3);return{mode:'num',c:"小六・速率問題",t:`飛空艇時速 <b>${sp} 公里/時</b>，連續飛行 <b>${tm} 小時</b>，共飛行了多少公里？`,a:sp*tm,h:`距離 = 速率 × 時間`,s:`${sp} × ${tm} = <b>${sp*tm}</b> 公里`,v:card(`時速 ${sp} km/h × ${tm} 小時`,`距離 = ? 公里`)}},
   (sc=1)=>{let ch=r(3,sc*3+5),rb=r(2,sc*3+4),hd=ch+rb,lg=ch*2+rb*4;return{mode:'num',c:"小六・雞兔同籠",t:`籠子裡雞和兔子共有 <b>${hd} 個頭</b>、<b>${lg} 隻腳</b>，請問有幾隻<b>兔子</b>？`,a:rb,h:`假設全是雞有 ${hd*2} 隻腳，多出的腳 ÷ 2 就是兔子數量`,s:`(${lg} - ${hd*2}) ÷ 2 = <b>${rb}</b> 隻`,v:card(`🐔 + 🐰 共 ${hd} 隻`,`總腳數 = ${lg} 隻`)}},
-  (sc=1)=>{let tr=r(6,sc*4+10),gp=r(3,sc*2+5),d=(tr-1)*gp;return{mode:'num',c:"小六・間隔植樹問題",t:`道路一旁<b>兩端都種樹</b>，每隔 <b>${gp} 公尺</b>種一棵，共種 <b>${tr} 棵</b>，道路長多少公尺？`,a:d,h:`間隔數 = 樹的棵數 - 1`,s:`${gp} × (${tr} - 1) = <b>${d}</b> 公尺`,v:card(`兩端都種共 ${tr} 棵 (間隔 ${gp}m)`,`全長 = ? 公尺`)}}
+  (sc=1)=>{let tr=r(6,sc*4+10),gp=r(3,sc*2+5),d=(tr-1)*gp;return{mode:'num',c:"小六・間隔植樹問題",t:`道路一旁<b>兩端都種樹</b>，每隔 <b>${gp} 公尺</b>種一棵，共種 <b>${tr} 棵</b>，道路長多少公尺？`,a:d,h:`間隔數 = 樹的棵數 - 1`,s:`${gp} × (${tr} - 1) = <b>${d}</b> 公尺`,v:card(`兩端都種共 ${tr} 棵 (間隔 ${gp}m)`,`全長 = ? 公尺`)}},
+  (sc=1)=>{let a=r(2,sc*3+4),b=r(2,sc*3+4),ans=a*10+b;return{mode:'num',c:"小一・十位數組合",t:`用數字 <b>${a}</b> 和 <b>${b}</b> 組成一個兩位數，十位是 ${a}，個位是 ${b}，這個數是多少？`,a:ans,h:`十位的數字 × 10 再加上個位的數字`,s:`${a} × 10 + ${b} = <b>${ans}</b>`,v:card(`十位 ${a}，個位 ${b}`,`= ? `)}},
+  (sc=1)=>{let a=r(10,sc*15+20),b=r(5,sc*10+15),c=r(3,sc*5+8),ans=a+b+c;return{mode:'num',c:"小二・三數連加",t:`勇者在三場戰鬥中分別獲得 <b>${a}</b>、<b>${b}</b>、<b>${c}</b> 枚金幣，總共獲得幾枚？`,a:ans,h:`把三個數字加在一起：${a} + ${b} + ${c}`,s:`${a} + ${b} + ${c} = <b>${ans}</b> 枚`,v:card(`${a} + ${b} + ${c}`,`= ? 枚`)}},
+  (sc=1)=>{let h=r(1,sc+2),m=r(1,5)*10,tot=h*60+m;return{mode:'num',c:"小二・時間換算",t:`魔法藥水需要煉製 <b>${h} 小時 ${m} 分鐘</b>，請問總共要幾分鐘？`,a:tot,h:`1 小時 = 60 分鐘，所以 ${h} 小時 = ${h*60} 分鐘`,s:`${h} × 60 + ${m} = <b>${tot}</b> 分鐘`,v:card(`${h} 小時 ${m} 分鐘`,`= ? 分鐘`)}},
+  (sc=1)=>{let p=r(10,sc*20+30),n=r(2,sc*2+4),pay=p*n,coin=r(1,3)*100,chg=coin-pay;while(chg<0){coin+=100;chg=coin-pay;}return{mode:'num',c:"小三・找零問題",t:`每瓶藥水 <b>${p} 元</b>，買了 <b>${n} 瓶</b>，付了 <b>${coin} 元</b>，應找回多少元？`,a:chg,h:`先算總價 ${p} × ${n}，再用付的錢減掉`,s:`${coin} - (${p} × ${n}) = ${coin} - ${pay} = <b>${chg}</b> 元`,v:card(`${n} 瓶 × ${p} 元 = ${pay} 元`,`${coin} - ${pay} = ? 元`)}},
+  (sc=1)=>{let u=r(3,sc*3+5),d=r(3,sc*3+5),ans=(u+d)*2;return{mode:'num',c:"小三・長方形周長",t:`盾牌的長為 <b>${u} 公分</b>、寬為 <b>${d} 公分</b>，周長是多少公分？`,a:ans,h:`長方形周長 =（長 + 寬）× 2`,s:`(${u} + ${d}) × 2 = <b>${ans}</b> 公分`,v:card(`長 ${u} cm，寬 ${d} cm`,`周長 = ? cm`)}},
+  (sc=1)=>{let a=r(100,sc*200+300),b=r(50,sc*100+200),big=Math.max(a,b),small=Math.min(a,b),ans=big-small;return{mode:'num',c:"小四・大數比較與差",t:`紅隊得到 <b>${a} 分</b>，藍隊得到 <b>${b} 分</b>，兩隊相差多少分？`,a:ans,h:`較大的減去較小的`,s:`${big} - ${small} = <b>${ans}</b> 分`,v:card(`紅 ${a} 分，藍 ${b} 分`,`差距 = ? 分`)}},
+  (sc=1)=>{let n1=r(20,sc*20+40),n2=r(15,sc*15+30),n3=r(10,sc*10+25),sum=n1+n2+n3,avg=Number((sum/3).toFixed(2));return{mode:'num',c:"小五・平均數",t:`三位勇者的分數分別是 <b>${n1}</b>、<b>${n2}</b>、<b>${n3}</b>，請問平均分數是多少？（四捨五入到小數第二位）`,a:avg,h:`平均 = 全部加起來 ÷ 人數`,s:`(${n1} + ${n2} + ${n3}) ÷ 3 = <b>${avg}</b>`,v:card(`${n1} + ${n2} + ${n3} = ${sum}`,`${sum} ÷ 3 = ?`)}},
+  (sc=1)=>{let w=r(2,sc*2+4),pct=pk([10,20,25,50]),off=w*100*pct/100,ans=w*100-off;return{mode:'num',c:"小六・百分率折扣",t:`魔法書原價 <b>${w*100} 元</b>，打 <b>${100-pct} 折</b>（折扣 ${pct}%），特價是多少元？`,a:ans,h:`折扣金額 = 原價 × ${pct}%，特價 = 原價 - 折扣`,s:`${w*100} - ${w*100} × ${pct}% = <b>${ans}</b> 元`,v:card(`原價 ${w*100} 元，折扣 ${pct}%`,`特價 = ? 元`)}},
+  (sc=1)=>{let u=r(3,sc*2+5),d=r(2,sc*2+4),ans=(u+d)*u/2*2;let tu=u+d;return{mode:'num',c:"小五・梯形面積",t:`梯形的上底 <b>${d} 公分</b>、下底 <b>${u} 公分</b>、高 <b>${u} 公分</b>，面積是多少平方公分？`,a:(d+u)*u/2,h:`梯形面積 =（上底 + 下底）× 高 ÷ 2`,s:`(${d} + ${u}) × ${u} ÷ 2 = <b>${(d+u)*u/2}</b> 平方公分`,v:card(`上底 ${d}，下底 ${u}，高 ${u}`,`面積 = ? 平方公分`)}}
 ];
 
 
 // ================= 王國 2：快來ABC 魔法島英語題庫 =================
 const ENG_VOCAB={
-  animals:[{w:'dog',zh:'小狗',e:'🐶'},{w:'cat',zh:'小貓',e:'🐱'},{w:'bird',zh:'小鳥',e:'🐦'},{w:'fish',zh:'魚',e:'🐟'},{w:'lion',zh:'獅子',e:'🦁'},{w:'rabbit',zh:'兔子',e:'🐰'},{w:'elephant',zh:'大象',e:'🐘'}],
-  colors:[{w:'red',zh:'紅色',e:'🔴'},{w:'blue',zh:'藍色',e:'🔵'},{w:'yellow',zh:'黃色',e:'🟡'},{w:'green',zh:'綠色',e:'🟢'},{w:'orange',zh:'橘色',e:'🟠'},{w:'purple',zh:'紫色',e:'🟣'}],
-  food:[{w:'apple',zh:'蘋果',e:'🍎'},{w:'banana',zh:'香蕉',e:'🍌'},{w:'milk',zh:'牛奶',e:'🥛'},{w:'bread',zh:'麵包',e:'🍞'},{w:'cake',zh:'蛋糕',e:'🎂'},{w:'hamburger',zh:'漢堡',e:'🍔'},{w:'pizza',zh:'披薩',e:'🍕'}],
-  transport:[{w:'car',zh:'汽車',e:'🚗'},{w:'bus',zh:'公車',e:'🚌'},{w:'train',zh:'火車',e:'🚆'},{w:'airplane',zh:'飛機',e:'✈️'},{w:'bicycle',zh:'腳踏車',e:'🚲'},{w:'boat',zh:'小船',e:'⛵'}],
-  weather_job:[{w:'sunny',zh:'晴朗的',e:'☀️'},{w:'rainy',zh:'下雨的',e:'🌧️'},{w:'doctor',zh:'醫生',e:'👨‍⚕️'},{w:'teacher',zh:'老師',e:'👩‍🏫'},{w:'cook',zh:'廚師',e:'👨‍🍳'},{w:'student',zh:'學生',e:'🧑‍🎓'}]
+  animals:[{w:'dog',zh:'小狗',e:'🐶'},{w:'cat',zh:'小貓',e:'🐱'},{w:'bird',zh:'小鳥',e:'🐦'},{w:'fish',zh:'魚',e:'🐟'},{w:'lion',zh:'獅子',e:'🦁'},{w:'rabbit',zh:'兔子',e:'🐰'},{w:'elephant',zh:'大象',e:'🐘'},{w:'tiger',zh:'老虎',e:'🐯'},{w:'bear',zh:'熊',e:'🐻'},{w:'monkey',zh:'猴子',e:'🐵'},{w:'horse',zh:'馬',e:'🐴'},{w:'cow',zh:'牛',e:'🐮'},{w:'pig',zh:'豬',e:'🐷'},{w:'snake',zh:'蛇',e:'🐍'},{w:'frog',zh:'青蛙',e:'🐸'},{w:'turtle',zh:'烏龜',e:'🐢'},{w:'penguin',zh:'企鵝',e:'🐧'},{w:'dolphin',zh:'海豚',e:'🐬'},{w:'fox',zh:'狐狸',e:'🦊'},{w:'deer',zh:'鹿',e:'🦌'},{w:'wolf',zh:'狼',e:'🐺'},{w:'owl',zh:'貓頭鷹',e:'🦉'},{w:'duck',zh:'鴨子',e:'🦆'},{w:'bee',zh:'蜜蜂',e:'🐝'},{w:'whale',zh:'鯨魚',e:'🐳'}],
+  colors:[{w:'red',zh:'紅色',e:'🔴'},{w:'blue',zh:'藍色',e:'🔵'},{w:'yellow',zh:'黃色',e:'🟡'},{w:'green',zh:'綠色',e:'🟢'},{w:'orange',zh:'橘色',e:'🟠'},{w:'purple',zh:'紫色',e:'🟣'},{w:'pink',zh:'粉紅色',e:'💗'},{w:'brown',zh:'棕色',e:'🟤'},{w:'black',zh:'黑色',e:'⬛'},{w:'white',zh:'白色',e:'⬜'},{w:'gold',zh:'金色',e:'🥇'},{w:'silver',zh:'銀色',e:'🥈'},{w:'gray',zh:'灰色',e:'🩶'}],
+  food:[{w:'apple',zh:'蘋果',e:'🍎'},{w:'banana',zh:'香蕉',e:'🍌'},{w:'milk',zh:'牛奶',e:'🥛'},{w:'bread',zh:'麵包',e:'🍞'},{w:'cake',zh:'蛋糕',e:'🎂'},{w:'hamburger',zh:'漢堡',e:'🍔'},{w:'pizza',zh:'披薩',e:'🍕'},{w:'rice',zh:'米飯',e:'🍚'},{w:'noodle',zh:'麵條',e:'🍜'},{w:'egg',zh:'雞蛋',e:'🥚'},{w:'chicken',zh:'雞肉',e:'🍗'},{w:'salad',zh:'沙拉',e:'🥗'},{w:'soup',zh:'湯',e:'🍲'},{w:'cookie',zh:'餅乾',e:'🍪'},{w:'candy',zh:'糖果',e:'🍬'},{w:'juice',zh:'果汁',e:'🧃'},{w:'water',zh:'水',e:'💧'},{w:'tea',zh:'茶',e:'🍵'},{w:'cheese',zh:'起司',e:'🧀'},{w:'toast',zh:'吐司',e:'🍞'},{w:'grape',zh:'葡萄',e:'🍇'},{w:'strawberry',zh:'草莓',e:'🍓'},{w:'watermelon',zh:'西瓜',e:'🍉'},{w:'corn',zh:'玉米',e:'🌽'},{w:'tomato',zh:'番茄',e:'🍅'}],
+  transport:[{w:'car',zh:'汽車',e:'🚗'},{w:'bus',zh:'公車',e:'🚌'},{w:'train',zh:'火車',e:'🚆'},{w:'airplane',zh:'飛機',e:'✈️'},{w:'bicycle',zh:'腳踏車',e:'🚲'},{w:'boat',zh:'小船',e:'⛵'},{w:'motorcycle',zh:'機車',e:'🏍️'},{w:'taxi',zh:'計程車',e:'🚕'},{w:'subway',zh:'捷運',e:'🚇'},{w:'helicopter',zh:'直升機',e:'🚁'},{w:'rocket',zh:'火箭',e:'🚀'},{w:'truck',zh:'卡車',e:'🚚'},{w:'ambulance',zh:'救護車',e:'🚑'},{w:'ship',zh:'輪船',e:'🚢'}],
+  weather_job:[{w:'sunny',zh:'晴朗的',e:'☀️'},{w:'rainy',zh:'下雨的',e:'🌧️'},{w:'doctor',zh:'醫生',e:'👨‍⚕️'},{w:'teacher',zh:'老師',e:'👩‍🏫'},{w:'cook',zh:'廚師',e:'👨‍🍳'},{w:'student',zh:'學生',e:'🧑‍🎓'},{w:'cloudy',zh:'多雲的',e:'☁️'},{w:'windy',zh:'刮風的',e:'💨'},{w:'snowy',zh:'下雪的',e:'❄️'},{w:'hot',zh:'熱的',e:'🌡️'},{w:'cold',zh:'冷的',e:'🥶'},{w:'nurse',zh:'護士',e:'👩‍⚕️'},{w:'police',zh:'警察',e:'👮'},{w:'farmer',zh:'農夫',e:'👨‍🌾'},{w:'singer',zh:'歌手',e:'🎤'},{w:'pilot',zh:'飛行員',e:'👨‍✈️'}],
+  body:[{w:'hand',zh:'手',e:'✋'},{w:'arm',zh:'手臂',e:'💪'},{w:'leg',zh:'腿',e:'🦵'},{w:'foot',zh:'腳',e:'🦶'},{w:'head',zh:'頭',e:'🗣️'},{w:'eye',zh:'眼睛',e:'👁️'},{w:'ear',zh:'耳朵',e:'👂'},{w:'nose',zh:'鼻子',e:'👃'},{w:'mouth',zh:'嘴巴',e:'👄'},{w:'hair',zh:'頭髮',e:'💇'},{w:'tooth',zh:'牙齒',e:'🦷'},{w:'finger',zh:'手指',e:'☝️'},{w:'knee',zh:'膝蓋',e:'🦿'},{w:'shoulder',zh:'肩膀',e:'🤷'}],
+  family:[{w:'mother',zh:'媽媽',e:'👩'},{w:'father',zh:'爸爸',e:'👨'},{w:'brother',zh:'兄弟',e:'👦'},{w:'sister',zh:'姐妹',e:'👧'},{w:'baby',zh:'寶寶',e:'👶'},{w:'grandfather',zh:'爺爺',e:'👴'},{w:'grandmother',zh:'奶奶',e:'👵'},{w:'uncle',zh:'叔叔',e:'👨‍🦱'},{w:'aunt',zh:'阿姨',e:'👩‍🦱'},{w:'cousin',zh:'表兄妹',e:'🧒'},{w:'son',zh:'兒子',e:'👦'},{w:'daughter',zh:'女兒',e:'👧'}],
+  school:[{w:'book',zh:'書',e:'📚'},{w:'pen',zh:'筆',e:'🖊️'},{w:'pencil',zh:'鉛筆',e:'✏️'},{w:'ruler',zh:'尺',e:'📏'},{w:'desk',zh:'書桌',e:'🪑'},{w:'chair',zh:'椅子',e:'💺'},{w:'homework',zh:'作業',e:'📝'},{w:'test',zh:'考試',e:'📋'},{w:'eraser',zh:'橡皮擦',e:'🧹'},{w:'backpack',zh:'書包',e:'🎒'},{w:'blackboard',zh:'黑板',e:'📐'},{w:'notebook',zh:'筆記本',e:'📓'}],
+  clothes:[{w:'shirt',zh:'襯衫',e:'👔'},{w:'pants',zh:'褲子',e:'👖'},{w:'shoes',zh:'鞋子',e:'👟'},{w:'hat',zh:'帽子',e:'🎩'},{w:'dress',zh:'洋裝',e:'👗'},{w:'jacket',zh:'夾克',e:'🧥'},{w:'socks',zh:'襪子',e:'🧦'},{w:'gloves',zh:'手套',e:'🧤'},{w:'scarf',zh:'圍巾',e:'🧣'},{w:'boots',zh:'靴子',e:'👢'},{w:'glasses',zh:'眼鏡',e:'👓'},{w:'ring',zh:'戒指',e:'💍'}],
+  nature:[{w:'tree',zh:'樹',e:'🌳'},{w:'flower',zh:'花',e:'🌸'},{w:'sun',zh:'太陽',e:'☀️'},{w:'moon',zh:'月亮',e:'🌙'},{w:'star',zh:'星星',e:'⭐'},{w:'mountain',zh:'山',e:'🏔️'},{w:'river',zh:'河',e:'🏞️'},{w:'ocean',zh:'海洋',e:'🌊'},{w:'cloud',zh:'雲',e:'☁️'},{w:'rain',zh:'雨',e:'🌧️'},{w:'snow',zh:'雪',e:'❄️'},{w:'wind',zh:'風',e:'💨'},{w:'grass',zh:'草',e:'🌿'},{w:'forest',zh:'森林',e:'🌲'},{w:'rainbow',zh:'彩虹',e:'🌈'}],
+  emotions:[{w:'happy',zh:'快樂的',e:'😊'},{w:'sad',zh:'難過的',e:'😢'},{w:'angry',zh:'生氣的',e:'😠'},{w:'scared',zh:'害怕的',e:'😨'},{w:'tired',zh:'疲倦的',e:'😴'},{w:'hungry',zh:'餓的',e:'🤤'},{w:'thirsty',zh:'渴的',e:'💧'},{w:'excited',zh:'興奮的',e:'🤩'},{w:'surprised',zh:'驚訝的',e:'😲'},{w:'brave',zh:'勇敢的',e:'💪'},{w:'shy',zh:'害羞的',e:'😳'},{w:'proud',zh:'驕傲的',e:'😤'},{w:'lonely',zh:'孤單的',e:'😞'},{w:'nervous',zh:'緊張的',e:'😰'}],
+  numbers:[{w:'one',zh:'一',e:'1️⃣'},{w:'two',zh:'二',e:'2️⃣'},{w:'three',zh:'三',e:'3️⃣'},{w:'four',zh:'四',e:'4️⃣'},{w:'five',zh:'五',e:'5️⃣'},{w:'six',zh:'六',e:'6️⃣'},{w:'seven',zh:'七',e:'7️⃣'},{w:'eight',zh:'八',e:'8️⃣'},{w:'nine',zh:'九',e:'9️⃣'},{w:'ten',zh:'十',e:'🔟'},{w:'twenty',zh:'二十',e:'🔢'},{w:'hundred',zh:'一百',e:'💯'}],
+  verbs:[{w:'run',zh:'跑',e:'🏃'},{w:'jump',zh:'跳',e:'🤸'},{w:'swim',zh:'游泳',e:'🏊'},{w:'eat',zh:'吃',e:'🍽️'},{w:'drink',zh:'喝',e:'🥤'},{w:'sleep',zh:'睡覺',e:'😴'},{w:'read',zh:'閱讀',e:'📖'},{w:'write',zh:'寫',e:'✍️'},{w:'sing',zh:'唱歌',e:'🎤'},{w:'dance',zh:'跳舞',e:'💃'},{w:'draw',zh:'畫畫',e:'🎨'},{w:'cook',zh:'烹飪',e:'👨‍🍳'},{w:'play',zh:'玩',e:'🎮'},{w:'walk',zh:'走路',e:'🚶'},{w:'fly',zh:'飛',e:'🕊️'},{w:'climb',zh:'爬',e:'🧗'},{w:'wash',zh:'洗',e:'🧼'},{w:'open',zh:'打開',e:'📂'},{w:'close',zh:'關閉',e:'📁'},{w:'listen',zh:'聽',e:'👂'}],
+  places:[{w:'school',zh:'學校',e:'🏫'},{w:'park',zh:'公園',e:'🏞️'},{w:'hospital',zh:'醫院',e:'🏥'},{w:'library',zh:'圖書館',e:'📚'},{w:'store',zh:'商店',e:'🏪'},{w:'restaurant',zh:'餐廳',e:'🍽️'},{w:'station',zh:'車站',e:'🚉'},{w:'airport',zh:'機場',e:'✈️'},{w:'museum',zh:'博物館',e:'🏛️'},{w:'church',zh:'教堂',e:'⛪'},{w:'bank',zh:'銀行',e:'🏦'},{w:'beach',zh:'海灘',e:'🏖️'},{w:'farm',zh:'農場',e:'🌾'},{w:'zoo',zh:'動物園',e:'🦁'},{w:'market',zh:'市場',e:'🛒'},{w:'cinema',zh:'電影院',e:'🎬'},{w:'playground',zh:'遊樂場',e:'🎠'},{w:'post office',zh:'郵局',e:'📮'}],
+  shapes:[{w:'circle',zh:'圓形',e:'⭕'},{w:'square',zh:'正方形',e:'⬜'},{w:'triangle',zh:'三角形',e:'🔺'},{w:'star',zh:'星形',e:'⭐'},{w:'heart',zh:'愛心形',e:'❤️'},{w:'diamond',zh:'菱形',e:'💎'},{w:'rectangle',zh:'長方形',e:'▬'},{w:'oval',zh:'橢圓形',e:'🥚'},{w:'cube',zh:'正方體',e:'🧊'},{w:'sphere',zh:'球體',e:'🔵'},{w:'line',zh:'線',e:'➖'},{w:'arrow',zh:'箭頭',e:'➡️'}],
+  time_words:[{w:'morning',zh:'早上',e:'🌅'},{w:'afternoon',zh:'下午',e:'🌤️'},{w:'evening',zh:'傍晚',e:'🌇'},{w:'night',zh:'晚上',e:'🌙'},{w:'today',zh:'今天',e:'📅'},{w:'tomorrow',zh:'明天',e:'📆'},{w:'yesterday',zh:'昨天',e:'📋'},{w:'week',zh:'星期',e:'🗓️'},{w:'month',zh:'月份',e:'📅'},{w:'year',zh:'年',e:'🎆'},{w:'Monday',zh:'星期一',e:'1️⃣'},{w:'Sunday',zh:'星期日',e:'7️⃣'},{w:'January',zh:'一月',e:'❄️'},{w:'summer',zh:'夏天',e:'☀️'},{w:'winter',zh:'冬天',e:'⛄'},{w:'spring',zh:'春天',e:'🌸'},{w:'autumn',zh:'秋天',e:'🍂'}]
 };
 const ENG_TALK=[
   {q:'不小心撞到別人或借過時，應該說哪一句英文？',a:'Excuse me.',opts:['Excuse me.','You are welcome.','Good night.','See you.'],v:'Excuse me.',h:'「不好意思 / 請問」是 Excuse me.'},
@@ -603,7 +705,62 @@ const ENG_TALK=[
   {q:'請客人不要客氣、自己拿東西吃，英文怎麼說？',a:'Help yourself.',opts:['Help yourself.','Watch out!','Never mind.','Follow me.'],v:'Help yourself.',h:'「請自便」是 Help yourself.'},
   {q:'在商店想問「這多少錢？」，應該怎麼問？',a:'How much is it?',opts:['How much is it?','How old are you?','What time is it?','Where are you from?'],v:'How much is it?',h:'問價錢要用 How much 開頭喔！'},
   {q:'Look! Tom ______ basketball in the park right now.',a:'is playing',opts:['is playing','plays','played','play'],v:'Look! Tom is playing basketball in the park right now.',h:'看到 right now（現在），要用現在進行式 be + V-ing！'},
-  {q:'I ______ to the zoo with my family yesterday.',a:'went',opts:['went','go','goes','going'],v:'I went to the zoo with my family yesterday.',h:'yesterday 是昨天，動詞 go 要變成過去式 went！'}
+  {q:'I ______ to the zoo with my family yesterday.',a:'went',opts:['went','go','goes','going'],v:'I went to the zoo with my family yesterday.',h:'yesterday 是昨天，動詞 go 要變成過去式 went！'},
+  {q:'早上在學校遇到老師，應該跟他說？',a:'Good morning!',opts:['Good morning!','Good night!','Goodbye!','See you later!'],v:'Good morning!',h:'早上打招呼說 Good morning!，晚上才說 Good night!'},
+  {q:'第一次見面時，英文怎麼說「很高興認識你」？',a:'Nice to meet you.',opts:['Nice to meet you.','How are you?','Long time no see.','Take care.'],v:'Nice to meet you.',h:'初次見面的禮貌用語是 Nice to meet you.'},
+  {q:'想問別人「你幾歲？」英文怎麼說？',a:'How old are you?',opts:['How old are you?','How tall are you?','How much is it?','Where do you live?'],v:'How old are you?',h:'問年齡用 How old are you?'},
+  {q:'看到有人快跌倒了，要提醒他「小心！」英文怎麼說？',a:'Watch out!',opts:['Watch out!','Come on!','Hurry up!','Calm down!'],v:'Watch out!',h:'「小心、注意」是 Watch out! 或 Be careful!'},
+  {q:'想問路人「請問洗手間在哪裡？」英文怎麼說？',a:'Where is the restroom?',opts:['Where is the restroom?','What is this?','Who are you?','When is lunch?'],v:'Where is the restroom?',h:'問地點用 Where is ...?'},
+  {q:'想請別人「再說一次」，最有禮貌的說法是？',a:'Pardon me?',opts:['Pardon me?','Shut up!','Go away!','Whatever!'],v:'Pardon me?',h:'沒聽清楚時可以說 Pardon me? 或 Could you say that again?'},
+  {q:'天氣很好，想說「今天天氣真好！」英文怎麼說？',a:"It's a beautiful day!",opts:["It's a beautiful day!","It's raining cats and dogs!","It's freezing cold!","I hate the weather!"],v:"It's a beautiful day!",h:'形容天氣好可以說 It is a beautiful day!'},
+  {q:'在餐廳想點餐，要跟服務生說什麼開頭？',a:'I would like ...',opts:['I would like ...','I am ...','I have ...','I can ...'],v:'I would like a hamburger, please.',h:'點餐用 I would like ... 或 Can I have ...'},
+  {q:'朋友生日時，要跟他說什麼祝福的話？',a:'Happy birthday!',opts:['Happy birthday!','Merry Christmas!','Good luck!','Congratulations!'],v:'Happy birthday!',h:'生日快樂是 Happy birthday!'},
+  {q:'She ______ to school by bus every day.',a:'goes',opts:['goes','go','going','went'],v:'She goes to school by bus every day.',h:'every day 是習慣，第三人稱要加 s → goes'},
+  {q:'There ______ three books on the desk.',a:'are',opts:['are','is','am','be'],v:'There are three books on the desk.',h:'三本書是複數，所以用 are'},
+  {q:'My sister is ______ than me.',a:'taller',opts:['taller','tall','tallest','more tall'],v:'My sister is taller than me.',h:'兩個人比較用比較級：tall → taller'},
+  {q:'He ______ his homework before dinner yesterday.',a:'finished',opts:['finished','finishes','finish','finishing'],v:'He finished his homework before dinner yesterday.',h:'yesterday 表示過去式，finish → finished'},
+  {q:'______ you like some tea?',a:'Would',opts:['Would','Do','Are','Is'],v:'Would you like some tea?',h:'禮貌地詢問「你要不要...」用 Would you like ...?'},
+  {q:'I have ______ been to Japan. I want to go someday.',a:'never',opts:['never','ever','always','often'],v:'I have never been to Japan.',h:'「從來沒有」是 never，用在現在完成式'},
+  {q:'The movie was so ______ that I fell asleep.',a:'boring',opts:['boring','bored','excited','exciting'],v:'The movie was so boring that I fell asleep.',h:'形容「事物」無聊用 boring，形容「人覺得」無聊用 bored'},
+  {q:'We will go hiking ______ it doesn\'t rain tomorrow.',a:'if',opts:['if','but','because','although'],v:"We will go hiking if it doesn't rain tomorrow.",h:'「如果」是 if，表示條件'},
+  {q:'Can you ______ me your pencil? I forgot mine.',a:'lend',opts:['lend','borrow','give back','take'],v:'Can you lend me your pencil?',h:'「借給別人」是 lend，「向別人借」是 borrow'},
+  {q:'She enjoys ______ in the park on weekends.',a:'running',opts:['running','run','to run','runs'],v:'She enjoys running in the park on weekends.',h:'enjoy 後面要接 V-ing 動名詞'},
+  {q:'I\'m looking forward ______ seeing you again.',a:'to',opts:['to','for','at','in'],v:"I'm looking forward to seeing you again.",h:'look forward to + V-ing，「期待...」'},
+  {q:'He is good ______ playing basketball.',a:'at',opts:['at','in','on','of'],v:'He is good at playing basketball.',h:'be good at + V-ing，「擅長...」'},
+  {q:'______ does it take to get to school? About 15 minutes.',a:'How long',opts:['How long','How far','How many','How often'],v:'How long does it take to get to school?',h:'問「花多少時間」用 How long does it take ...?'},
+  {q:'The book ______ by the famous writer last year.',a:'was written',opts:['was written','wrote','is written','writes'],v:'The book was written by the famous writer last year.',h:'被動語態：主詞 + was/were + 過去分詞'},
+  {q:'If I ______ rich, I would travel around the world.',a:'were',opts:['were','am','was','be'],v:'If I were rich, I would travel around the world.',h:'假設語氣（與現在事實相反）：If I were ...，I would ...'},
+  {q:'Not only ______ he smart, but he is also hardworking.',a:'is',opts:['is','does','has','was'],v:'Not only is he smart, but he is also hardworking.',h:'Not only 開頭要倒裝：Not only is he ...'},
+  {q:'She asked me ______ I had finished the report.',a:'whether',opts:['whether','what','who','which'],v:'She asked me whether I had finished the report.',h:'間接問句「是否」用 whether 或 if'},
+  {q:'The harder you study, the ______ grades you will get.',a:'better',opts:['better','best','good','well'],v:'The harder you study, the better grades you will get.',h:'The + 比較級 ..., the + 比較級 ...「越...就越...」'},
+  {q:'I wish I ______ fly like a bird.',a:'could',opts:['could','can','will','am'],v:'I wish I could fly like a bird.',h:'wish 後面用過去式表示「但願...」（與事實相反的願望）'},
+  {q:'想稱讚朋友做得好，英文可以說？',a:'Good job!',opts:['Good job!','Good night!','Good morning!','Goodbye!'],v:'Good job!',h:'「做得好！」是 Good job! 或 Well done!'},
+  {q:'上課想舉手問問題，英文怎麼說？',a:'May I ask a question?',opts:['May I ask a question?','Can I go home?','Where is my seat?','What time is it?'],v:'May I ask a question?',h:'禮貌地請求用 May I ...?'},
+  {q:'想告訴別人「我不知道」，英文怎麼說？',a:"I don't know.",opts:["I don't know.","I don't like it.","I can't swim.","I won't go."],v:"I don't know.",h:'「我不知道」是 I don\'t know.'},
+  {q:'和朋友告別時可以說什麼？',a:'See you later!',opts:['See you later!','Nice to meet you!','How are you?','Come in!'],v:'See you later!',h:'「再見」可以說 See you later! 或 Goodbye!'},
+  {q:'想問現在幾點了，英文怎麼問？',a:'What time is it?',opts:['What time is it?','What day is it?','How old are you?','Where is the clock?'],v:'What time is it?',h:'問時間用 What time is it?'},
+  {q:'想請別人「等一下」，英文怎麼說？',a:'Wait a moment.',opts:['Wait a moment.','Come here.','Go away.','Sit down.'],v:'Wait a moment, please.',h:'「等一下」是 Wait a moment. 或 Just a minute.'},
+  {q:'想告訴別人方向「向右轉」，英文怎麼說？',a:'Turn right.',opts:['Turn right.','Turn left.','Go straight.','Go back.'],v:'Turn right at the corner.',h:'「向右轉」是 Turn right.，「向左轉」是 Turn left.'},
+  {q:'在電話中說「我是小明」，英文應該說？',a:'This is Xiao Ming.',opts:['This is Xiao Ming.','I am Xiao Ming.','My name Xiao Ming.','Me Xiao Ming.'],v:'This is Xiao Ming speaking.',h:'電話中自我介紹用 This is ... speaking.，不用 I am'},
+  {q:'想表達「我同意你的看法」，英文怎麼說？',a:'I agree with you.',opts:['I agree with you.','I am with you.','I like you.','I know you.'],v:'I agree with you.',h:'「同意」是 agree with someone'},
+  {q:'外面下雨了，想提醒朋友「帶把傘」，英文怎麼說？',a:'Bring an umbrella.',opts:['Bring an umbrella.','Bring a cup.','Take a bath.','Open the window.'],v:"It's raining. Bring an umbrella!",h:'「帶傘」是 Bring an umbrella.'},
+  {q:'She ______ math and science at school.',a:'studies',opts:['studies','study','studying','studied'],v:'She studies math and science at school.',h:'第三人稱現在式，study 要去 y 加 ies'},
+  {q:'We ______ a movie last night. It was great!',a:'watched',opts:['watched','watch','watches','watching'],v:'We watched a movie last night.',h:'last night 是過去式，watch → watched'},
+  {q:'They have ______ in Taipei for ten years.',a:'lived',opts:['lived','live','living','lives'],v:'They have lived in Taipei for ten years.',h:'have + 過去分詞 = 現在完成式，表持續到現在'},
+  {q:'You should ______ your teeth before bed.',a:'brush',opts:['brush','brushes','brushing','brushed'],v:'You should brush your teeth before bed.',h:'should 後面接原形動詞'},
+  {q:'The cat is sleeping ______ the table.',a:'under',opts:['under','on','in','at'],v:'The cat is sleeping under the table.',h:'「在桌子下面」是 under the table'},
+  {q:'He usually ______ breakfast at 7 a.m.',a:'has',opts:['has','have','having','had'],v:'He usually has breakfast at 7 a.m.',h:'第三人稱習慣用 has，have 的第三人稱是 has'},
+  {q:'I need to ______ the homework by Friday.',a:'finish',opts:['finish','finished','finishing','finishes'],v:'I need to finish the homework by Friday.',h:'need to + 原形動詞'},
+  {q:'The teacher told us ______ quiet in class.',a:'to be',opts:['to be','be','being','been'],v:'The teacher told us to be quiet in class.',h:'tell someone to + 原形動詞'},
+  {q:'______ you ever visited Japan?',a:'Have',opts:['Have','Did','Are','Do'],v:'Have you ever visited Japan?',h:'現在完成式疑問句：Have you + 過去分詞 ...?'},
+  {q:'It is important ______ exercise regularly.',a:'to',opts:['to','for','at','in'],v:'It is important to exercise regularly.',h:'It is + 形容詞 + to + 原形動詞'},
+  {q:'I don\'t know ______ to solve this problem.',a:'how',opts:['how','what','why','when'],v:"I don't know how to solve this problem.",h:'how to + 原形動詞 = 「如何做...」'},
+  {q:'______ it was raining, we still went hiking.',a:'Although',opts:['Although','Because','So','If'],v:'Although it was raining, we still went hiking.',h:'Although = 雖然...，but 不能同時出現'},
+  {q:'He is the student ______ won the prize.',a:'who',opts:['who','which','what','where'],v:'He is the student who won the prize.',h:'先行詞是人用 who，是物用 which/that'},
+  {q:'想請朋友「不要擔心」，英文怎麼說？',a:"Don't worry.",opts:["Don't worry.","Don't go.","Don't eat.","Don't run."],v:"Don't worry about it.",h:'「不要擔心」是 Don\'t worry.'},
+  {q:'想問朋友「你喜歡什麼運動？」英文怎麼說？',a:'What sport do you like?',opts:['What sport do you like?','Do you like sport?','Can you sport?','How is sport?'],v:'What sport do you like?',h:'問「什麼」用 What 開頭'},
+  {q:'想表達「我肚子好餓」，英文怎麼說？',a:"I'm so hungry.",opts:["I'm so hungry.","I'm so tired.","I'm so happy.","I'm so cold."],v:"I'm so hungry. Let's eat!",h:'hungry 是「餓的」，I am hungry = 我餓了'},
+  {q:'想問「你怎麼來學校的？」英文怎麼說？',a:'How do you come to school?',opts:['How do you come to school?','Why do you come?','When do you come?','Where do you come?'],v:'How do you come to school?',h:'問方式用 How 開頭'}
 ];
 
 function makeEngChoice(catKey,label){
@@ -624,16 +781,16 @@ function makeEngSpell(catKey,label,full=false){
 }
 
 const ENG_QB=[
-  ()=>makeEngChoice('animals','小一英語・可愛動物'),
-  ()=>makeEngChoice('colors','小一英語・繽紛顏色'),
-  ()=>makeEngChoice('food','小二英語・食物飲料'),
-  ()=>makeEngSpell('animals','小二英語・拼字練習',false),
-  ()=>makeEngChoice('transport','小三英語・交通工具'),
-  ()=>{let d=pk(ENG_TALK.slice(0,5));return{mode:'choice',c:'小三/四・實用生活用語',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`正確說法：<b>${d.a}</b>`,v:''}},
-  ()=>makeEngChoice('weather_job','小四英語・天氣職業'),
-  ()=>makeEngSpell('food','小四英語・單字填詞',true),
-  ()=>makeEngSpell('transport','小五英語・交通拼寫',true),
-  ()=>{let d=pk(ENG_TALK.slice(5));return{mode:'choice',c:'小六英語・重點文法',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`解析：${d.h}<br>正確答案：<b>${d.a}</b>`,v:''}}
+  ()=>pk([()=>makeEngChoice('animals','小一英語・可愛動物'),()=>makeEngChoice('colors','小一英語・繽紛顏色'),()=>makeEngChoice('numbers','小一英語・數字'),()=>makeEngChoice('family','小一英語・家人稱呼'),()=>makeEngChoice('shapes','小一英語・形狀'),()=>makeEngChoice('verbs','小一英語・動作')])(),
+  ()=>pk([()=>makeEngChoice('colors','小一英語・繽紛顏色'),()=>makeEngChoice('body','小一英語・身體部位'),()=>makeEngSpell('animals','小一英語・動物拼字',false),()=>makeEngChoice('time_words','小一英語・時間'),()=>makeEngSpell('verbs','小一英語・動作拼字',false)])(),
+  ()=>pk([()=>makeEngChoice('food','小二英語・食物飲料'),()=>makeEngChoice('school','小二英語・學校用品'),()=>makeEngChoice('clothes','小二英語・衣物配件'),()=>makeEngChoice('places','小二英語・地點場所'),()=>makeEngChoice('verbs','小二英語・動作')])(),
+  ()=>pk([()=>makeEngSpell('animals','小二英語・動物拼字',false),()=>makeEngSpell('food','小二英語・食物拼字',false),()=>makeEngSpell('colors','小二英語・顏色拼字',false),()=>makeEngSpell('places','小二英語・地點拼字',false),()=>makeEngSpell('shapes','小二英語・形狀拼字',false)])(),
+  ()=>pk([()=>makeEngChoice('transport','小三英語・交通工具'),()=>makeEngChoice('nature','小三英語・大自然'),()=>makeEngChoice('emotions','小三英語・情緒表達'),()=>makeEngChoice('places','小三英語・地點場所'),()=>makeEngChoice('weather_job','小三英語・天氣職業'),()=>makeEngSpell('verbs','小三英語・動作拼字',false)])(),
+  ()=>{let d=pk(ENG_TALK.slice(0,27));return{mode:'choice',c:'小三/四・實用生活用語',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`正確說法：<b>${d.a}</b>`,v:''}},
+  ()=>pk([()=>makeEngChoice('weather_job','小四英語・天氣職業'),()=>makeEngChoice('emotions','小四英語・情緒'),()=>makeEngSpell('body','小四英語・身體拼字',false),()=>makeEngSpell('nature','小四英語・自然拼字',true),()=>makeEngSpell('places','小四英語・地點拼字',true),()=>makeEngSpell('time_words','小四英語・時間拼字',false)])(),
+  ()=>pk([()=>makeEngSpell('food','小四英語・食物拼寫',true),()=>makeEngSpell('clothes','小四英語・衣物拼寫',true),()=>makeEngSpell('school','小四英語・學用品拼寫',true),()=>makeEngSpell('verbs','小四英語・動作拼寫',true),()=>makeEngSpell('transport','小四英語・交通拼寫',false)])(),
+  ()=>pk([()=>makeEngSpell('transport','小五英語・交通拼寫',true),()=>makeEngSpell('weather_job','小五英語・職業拼寫',true),()=>makeEngSpell('emotions','小五英語・情緒拼寫',true),()=>makeEngSpell('places','小五英語・地點拼寫',true),()=>makeEngSpell('time_words','小五英語・時間拼寫',true),()=>makeEngSpell('nature','小五英語・自然拼寫',true),()=>makeEngSpell('verbs','小五英語・動作拼寫',true)])(),
+  ()=>{let d=pk(ENG_TALK.slice(16));return{mode:'choice',c:'小五/六・文法與句型',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`解析：${d.h}<br>正確答案：<b>${d.a}</b>`,v:''}}
 ];
 
 // ================= 王國 3：國高中聖殿學院六科題庫 =================
@@ -642,39 +799,373 @@ const HS_BANK={
     {lv:1,c:"國一生物・細胞構造",q:"植物細胞具有而動物細胞「沒有」的構造是下列何者？",a:"細胞壁與葉綠體",o:["細胞壁與葉綠體","細胞核與粒線體","細胞膜與細胞質","液胞與核糖體"],h:"植物需要行光合作用並維持固定形狀，因此多了細胞壁與葉綠體。"},
     {lv:1,c:"國一生物・光合作用",q:"植物行光合作用時，主要從大氣中吸收哪一種氣體並釋放出氧氣？",a:"二氧化碳",o:["二氧化碳","氮氣","一氧化碳","氫氣"],h:"光合作用原料為水與二氧化碳，產物為葡萄糖與氧氣。"},
     {lv:1,c:"國一生物・循環系統",q:"人體心臟的四個腔室中，將充氧血打入主動脈、送往全身的腔室是？",a:"左心室",o:["左心室","右心室","左心房","右心房"],h:"心室負責將血打出心臟，左心室壁最厚，負責體循環。"},
+    {lv:1,c:"國一生物・消化系統",q:"人體消化道中，負責吸收大部分營養素的器官是？",a:"小腸",o:["小腸","胃","大腸","食道"],h:"小腸內壁有大量絨毛，增加吸收面積，是營養吸收的主要場所。"},
+    {lv:1,c:"國一生物・呼吸作用",q:"人體細胞進行呼吸作用時，主要在哪個胞器中將葡萄糖分解產生能量？",a:"粒線體",o:["粒線體","葉綠體","細胞核","核糖體"],h:"粒線體是細胞的「發電廠」，將葡萄糖氧化分解產生 ATP 能量。"},
+    {lv:1,c:"國一生物・血液組成",q:"血液中負責攜帶氧氣的成分是？",a:"紅血球（血紅素）",o:["紅血球（血紅素）","白血球","血小板","血漿"],h:"紅血球含有血紅素，能與氧氣結合，負責運輸氧氣到全身。"},
     {lv:2,c:"國二生物・遺傳染色體",q:"人類正常體細胞中含有幾條染色體？",a:"46 條（23 對）",o:["46 條（23 對）","23 條（不成對）","48 條（24 對）","44 條（22 對）"],h:"精子和卵子各有 23 條，受精後的體細胞共有 23 對（46 條）。"},
     {lv:2,c:"國二生物・減數分裂",q:"生物產生配子（精子或卵子）時所進行的細胞分裂方式稱為？",a:"減數分裂",o:["減數分裂","細胞分裂（有絲分裂）","出芽生殖","斷裂生殖"],h:"減數分裂會複製一次、分裂兩次，使染色體套數減半。"},
-    {lv:3,c:"國三生物・演化天擇",q:"達爾文提出「天擇說」解釋生物演化，推動演化的主要動力是？",a:"個體差異與環境篩選（適者生存）",o:["個體差異與環境篩選（適者生存）","用進廢退說","突變全部都是有利的","人工刻意培育"],h:"族群內先有遺傳變異，再經由環境篩選出較適應的個體存活。"}
+    {lv:2,c:"國二生物・顯隱性遺傳",q:"孟德爾的豌豆實驗中，純種高莖（TT）與純種矮莖（tt）雜交，子代（F1）的表現型為？",a:"全部高莖",o:["全部高莖","全部矮莖","高矮各半","3/4 高莖"],h:"高莖為顯性（T），F1 基因型皆為 Tt，表現型全部為高莖。"},
+    {lv:2,c:"國二生物・神經系統",q:"人體的反射動作（如膝跳反射）其神經傳導路徑的中樞是？",a:"脊髓",o:["脊髓","大腦","小腦","腦幹"],h:"反射動作由脊髓直接控制，不經大腦判斷，所以反應非常快速。"},
+    {lv:2,c:"國二生物・內分泌",q:"人體中負責調控血糖濃度，分泌胰島素的器官是？",a:"胰臟",o:["胰臟","肝臟","腎臟","脾臟"],h:"胰臟的蘭氏小島分泌胰島素，促進細胞攝取葡萄糖以降低血糖。"},
+    {lv:3,c:"國三生物・演化天擇",q:"達爾文提出「天擇說」解釋生物演化，推動演化的主要動力是？",a:"個體差異與環境篩選（適者生存）",o:["個體差異與環境篩選（適者生存）","用進廢退說","突變全部都是有利的","人工刻意培育"],h:"族群內先有遺傳變異，再經由環境篩選出較適應的個體存活。"},
+    {lv:3,c:"國三生物・生態系",q:"在一個食物鏈中，能量從生產者到初級消費者大約只傳遞多少比例？",a:"約 10%",o:["約 10%","約 50%","約 90%","約 1%"],h:"能量沿食物鏈傳遞時，每一階層約只有 10% 的能量傳到下一階層。"},
+    {lv:3,c:"國三生物・生態平衡",q:"下列何者屬於「生態系中的分解者」？",a:"細菌與真菌",o:["細菌與真菌","草食動物","綠色植物","肉食動物"],h:"分解者將生物遺體分解為無機物，使養分回歸土壤供植物再利用。"},
+    {lv:3,c:"國三生物・生物多樣性",q:"下列哪一項「不是」造成生物多樣性減少的主要原因？",a:"適度的生態保育",o:["適度的生態保育","棲地破壞","外來種入侵","環境污染"],h:"棲地破壞、外來種入侵和環境污染都會減少生物多樣性，而生態保育是保護措施。"},
+    {lv:1,c:"國一生物・植物構造",q:"植物的根部從土壤中吸收水分和礦物質，主要是透過根的哪個部位？",a:"根毛",o:["根毛","根冠","主根","側根"],h:"根毛大幅增加根部與土壤接觸的表面積，提高吸水效率。"},
+    {lv:2,c:"國二生物・DNA",q:"DNA 的雙股螺旋結構中，腺嘌呤（A）一定與哪一個鹼基配對？",a:"胸腺嘧啶（T）",o:["胸腺嘧啶（T）","鳥嘌呤（G）","胞嘧啶（C）","尿嘧啶（U）"],h:"DNA 鹼基配對規則：A 配 T，G 配 C（查格夫法則）。"}
   ],
   sci:[
     {lv:1,c:"國二理化・光學原理",q:"光線從空氣斜向射入水中時，折射角與入射角的大小關係為何？",a:"折射角小於入射角",o:["折射角小於入射角","折射角大於入射角","折射角等於入射角","不會發生折射"],h:"光在水中傳播速度較慢，因此折射線會偏向法線。"},
     {lv:1,c:"國二理化・密度計算",dyn:()=>{let m=r(2,8)*50,v=r(2,5)*25,d=(m/v).toFixed(1);return{c:"國二理化・密度計算",q:`金屬塊質量 <b>${m} g</b>，體積 <b>${v} cm³</b>，請問密度為多少 g/cm³？`,a:`${d} g/cm³`,o:shuf([`${d} g/cm³`,`${(v/m).toFixed(2)} g/cm³`,`${(d*2).toFixed(1)} g/cm³`,`${m+v} g/cm³`]),h:`密度 D = 質量 M ÷ 體積 V`}}},
+    {lv:1,c:"國二理化・浮力原理",q:"將一個物體放入水中，物體浮起來。這表示物體受到的浮力與重力的關係是？",a:"浮力大於或等於重力",o:["浮力大於或等於重力","浮力小於重力","浮力等於零","重力等於零"],h:"物體浮起代表浮力足以支撐重力；根據阿基米德原理，浮力等於排開液體的重量。"},
+    {lv:1,c:"國二理化・聲音傳播",q:"聲音在下列哪種介質中傳播速度最快？",a:"固體（如鋼鐵）",o:["固體（如鋼鐵）","液體（如水）","氣體（如空氣）","真空"],h:"聲音是靠介質分子振動傳播，分子越密集傳越快：固體 > 液體 > 氣體，真空無法傳聲。"},
+    {lv:1,c:"國二理化・熱傳導",q:"金屬湯匙放入熱湯中，手握的一端很快變燙，這種熱量傳遞方式稱為？",a:"傳導",o:["傳導","對流","輻射","蒸發"],h:"熱傳導是透過物質分子間的振動傳遞能量，金屬導熱效率特別好。"},
     {lv:2,c:"國二理化・酸鹼試紙",q:"將廣用試紙滴入氫氧化鈉（NaOH）水溶液中，試紙會呈現什麼顏色？",a:"藍色或紫色（鹼性）",o:["藍色或紫色（鹼性）","紅色或橙色（酸性）","綠色（中性）","無色透明"],h:"NaOH 為強鹼，pH 值大於 7，廣用試紙呈藍紫色。"},
+    {lv:2,c:"國二理化・化學反應",q:"鐵釘生鏽是鐵與空氣中的氧氣和水反應，生鏽後鐵釘的質量會？",a:"增加（因為結合了氧）",o:["增加（因為結合了氧）","減少","不變","先增後減"],h:"鐵鏽（氧化鐵）= 鐵 + 氧，結合了氧原子所以質量增加（質量守恆定律）。"},
+    {lv:2,c:"國二理化・電解質",q:"下列哪一種水溶液可以導電？",a:"食鹽水",o:["食鹽水","純水","蒸餾水","糖水"],h:"食鹽（NaCl）溶於水會解離出 Na⁺ 和 Cl⁻ 離子，離子可導電。純水和糖水不導電。"},
+    {lv:2,c:"國二理化・原子結構",q:"原子中帶正電的粒子是？",a:"質子",o:["質子","電子","中子","原子核"],h:"質子帶正電，電子帶負電，中子不帶電。原子核由質子和中子組成。"},
     {lv:3,c:"國三理化・歐姆定律",dyn:()=>{let v=r(3,12)*2,res=r(2,6),i=(v/res).toFixed(1);return{c:"國三理化・歐姆定律",q:`電阻 <b>${res} 歐姆</b>的燈泡接在 <b>${v} 伏特</b>電池兩端，流經電流為多少安培？`,a:`${i} 安培`,o:shuf([`${i} 安培`,`${v*res} 安培`,`${(res/v).toFixed(2)} 安培`,`${v+res} 安培`]),h:`電流 I = 電壓 V ÷ 電阻 R`}}},
-    {lv:3,c:"國三理化・慣性定律",q:"公車突然緊急煞車時，乘客身體會向前傾倒，這可以用哪個定律解釋？",a:"牛頓第一運動定律（慣性定律）",o:["牛頓第一運動定律（慣性定律）","牛頓第二運動定律","牛頓第三運動定律","萬有引力定律"],h:"乘客原本隨車向前運動，車停下時人體因慣性仍保持向前運動。"}
+    {lv:3,c:"國三理化・慣性定律",q:"公車突然緊急煞車時，乘客身體會向前傾倒，這可以用哪個定律解釋？",a:"牛頓第一運動定律（慣性定律）",o:["牛頓第一運動定律（慣性定律）","牛頓第二運動定律","牛頓第三運動定律","萬有引力定律"],h:"乘客原本隨車向前運動，車停下時人體因慣性仍保持向前運動。"},
+    {lv:3,c:"國三理化・功與能",dyn:()=>{let f=r(5,20),d=r(2,8),w=f*d;return{c:"國三理化・功與能",q:`施力 <b>${f} 牛頓</b>推動物體移動 <b>${d} 公尺</b>（力與位移同方向），所做的功為多少焦耳？`,a:`${w} 焦耳`,o:shuf([`${w} 焦耳`,`${f+d} 焦耳`,`${f-d} 焦耳`,`${w*2} 焦耳`]),h:`功 W = 力 F × 位移 d（方向相同時）`}}},
+    {lv:3,c:"國三理化・作用力反作用力",q:"游泳時手向後撥水，身體卻向前進，這是哪個定律的展現？",a:"牛頓第三運動定律（作用力與反作用力）",o:["牛頓第三運動定律（作用力與反作用力）","牛頓第一運動定律","牛頓第二運動定律","浮力原理"],h:"手對水施力（作用力），水對手施反作用力將人推向前方。"},
+    {lv:1,c:"國二理化・溫度與熱量",q:"攝氏 0 度等於華氏幾度？",a:"32°F",o:["32°F","0°F","100°F","212°F"],h:"攝氏與華氏的換算：°F = °C × 9/5 + 32，所以 0°C = 32°F。"},
+    {lv:3,c:"國三理化・電功率",dyn:()=>{let v=r(5,12)*10,i=r(2,5),p=v*i;return{c:"國三理化・電功率",q:`電壓 <b>${v} 伏特</b>、電流 <b>${i} 安培</b>的電器，電功率為多少瓦特？`,a:`${p} 瓦特`,o:shuf([`${p} 瓦特`,`${v+i} 瓦特`,`${v/i} 瓦特`,`${p*2} 瓦特`]),h:`電功率 P = 電壓 V × 電流 I`}}}
   ],
   phy:[
     {lv:1,c:"高一物理・克卜勒定律",q:"克卜勒第二定律指出行星繞太陽運行時，在「近日點」與「遠日點」何處速率較快？",a:"近日點速率較快",o:["近日點速率較快","遠日點速率較快","兩處速率完全相同","視行星質量而定"],h:"單位時間掃過面積相等，距離太陽越近，切線速率必須越快。"},
+    {lv:1,c:"高一物理・等加速運動",q:"一個物體從靜止開始做等加速度直線運動，其速度與時間的關係圖為？",a:"通過原點的直線（斜率為加速度）",o:["通過原點的直線（斜率為加速度）","水平直線","拋物線","指數曲線"],h:"v = v₀ + at，v₀ = 0 時，v = at 是通過原點的直線。"},
+    {lv:1,c:"高一物理・自由落體",q:"忽略空氣阻力，在同一高度同時釋放鐵球和羽毛，哪個先落地？",a:"同時落地",o:["同時落地","鐵球先","羽毛先","視天氣而定"],h:"在真空中（忽略空氣阻力），所有物體的自由落體加速度都是 g ≈ 9.8 m/s²，與質量無關。"},
+    {lv:1,c:"高一物理・牛頓第二定律",dyn:()=>{let m=r(2,10),a=r(2,8),f=m*a;return{c:"高一物理・牛頓第二定律",q:`質量 <b>${m} kg</b> 的物體受到淨力 <b>${f} N</b>，加速度為多少 m/s²？`,a:`${a} m/s²`,o:shuf([`${a} m/s²`,`${f+m} m/s²`,`${m/f} m/s²`,`${f*m} m/s²`]),h:`F = ma → a = F/m`}}},
+    {lv:1,c:"高一物理・向心力",q:"汽車過彎時，提供向心力使車輛轉彎的主要來源是？",a:"輪胎與地面的摩擦力",o:["輪胎與地面的摩擦力","引擎推力","重力","空氣阻力"],h:"在平面道路上，靜摩擦力指向圓心，提供車輛轉彎所需的向心力。"},
     {lv:2,c:"高二物理・動能計算",dyn:()=>{let m=r(2,8),v=r(3,10),ek=0.5*m*v*v;return{c:"高二物理・動能計算",q:`質量 <b>${m} kg</b> 的物體以 <b>${v} m/s</b> 等速前進，動能為多少焦耳？`,a:`${ek} 焦耳`,o:shuf([`${ek} 焦耳`,`${m*v} 焦耳`,`${ek*2} 焦耳`,`${0.5*m*v} 焦耳`]),h:`動能公式 Ek = ½ m v²`}}},
-    {lv:3,c:"高三物理・電磁感應",q:"冷次定律指出，線圈中產生的「感應電流」其磁場方向總是傾向於？",a:"反抗原本磁通量的變化",o:["反抗原本磁通量的變化","增強原本磁通量的變化","與外加磁場完全垂直","使線圈溫度下降"],h:"冷次定律展現大自然維持原狀的慣性：磁通量增加就抵制它，減少就挽留它。"}
+    {lv:2,c:"高二物理・動量守恆",q:"兩個物體碰撞時，若無外力作用，則碰撞前後的總動量關係為？",a:"碰撞前後總動量守恆（相等）",o:["碰撞前後總動量守恆（相等）","碰撞後總動量變大","碰撞後總動量變小","無法判斷"],h:"動量守恆定律：在無外力的系統中，碰撞前後總動量不變。"},
+    {lv:2,c:"高二物理・波動",q:"聲波屬於下列哪一種波？",a:"縱波（疏密波）",o:["縱波（疏密波）","橫波","電磁波","表面波"],h:"聲波的振動方向與傳播方向平行，屬於縱波；光波才是橫波。"},
+    {lv:2,c:"高二物理・功能定理",dyn:()=>{let m=r(1,5),h=r(2,10),pe=m*10*h;return{c:"高二物理・位能計算",q:`質量 <b>${m} kg</b> 的物體在高度 <b>${h} m</b> 處（g=10 m/s²），重力位能為多少焦耳？`,a:`${pe} 焦耳`,o:shuf([`${pe} 焦耳`,`${m+h} 焦耳`,`${m*h} 焦耳`,`${pe/2} 焦耳`]),h:`重力位能 Ep = mgh`}}},
+    {lv:3,c:"高三物理・電磁感應",q:"冷次定律指出，線圈中產生的「感應電流」其磁場方向總是傾向於？",a:"反抗原本磁通量的變化",o:["反抗原本磁通量的變化","增強原本磁通量的變化","與外加磁場完全垂直","使線圈溫度下降"],h:"冷次定律展現大自然維持原狀的慣性：磁通量增加就抵制它，減少就挽留它。"},
+    {lv:3,c:"高三物理・電場與庫侖力",q:"兩個帶正電荷的粒子靠近時，彼此間的作用力為？",a:"互相排斥",o:["互相排斥","互相吸引","沒有作用力","先吸引後排斥"],h:"同號電荷互相排斥，異號電荷互相吸引（庫侖定律）。"},
+    {lv:3,c:"高三物理・光電效應",q:"愛因斯坦以「光電效應」解釋光的粒子性，光電效應中電子能否被打出取決於？",a:"光的頻率（而非強度）",o:["光的頻率（而非強度）","光的強度（而非頻率）","照射時間","光源距離"],h:"光的頻率必須超過金屬的臨界頻率才能打出電子；強度只影響電子數量。"},
+    {lv:1,c:"高一物理・拋體運動",q:"水平拋射的物體（忽略空氣阻力），其水平方向的運動為？",a:"等速度運動",o:["等速度運動","等加速度運動","減速運動","先加速後減速"],h:"水平方向不受力（忽略空氣阻力），保持原來的水平速度不變。"},
+    {lv:2,c:"高二物理・都卜勒效應",q:"救護車靠近你時，你聽到的警笛聲音頻率會？",a:"變高（頻率增加）",o:["變高（頻率增加）","變低（頻率減少）","不變","先高後低"],h:"聲源靠近觀察者時，聲波被壓縮，波長變短，頻率變高，這就是都卜勒效應。"},
+    {lv:3,c:"高三物理・質能等價",q:"愛因斯坦的質能等價公式 E = mc² 中的 c 代表什麼？",a:"光速（約 3×10⁸ m/s）",o:["光速（約 3×10⁸ m/s）","聲速","電子質量","普朗克常數"],h:"c 是真空中的光速，約為每秒三十萬公里。"}
   ],
   chem:[
     {lv:1,c:"高一化學・莫耳濃度",dyn:()=>{let mol=(r(1,5)*0.5).toFixed(1),vol=r(1,4),molar=(mol/vol).toFixed(2);return{c:"高一化學・莫耳濃度",q:`將 <b>${mol} 莫耳</b>葡萄糖溶於水配成 <b>${vol} 公升</b>溶液，體積莫耳濃度（M）為何？`,a:`${molar} M`,o:shuf([`${molar} M`,`${(mol*vol).toFixed(1)} M`,`${(vol/mol).toFixed(2)} M`,`${(molar*2).toFixed(2)} M`]),h:`體積莫耳濃度 C_M = 莫耳數 ÷ 公升數`}}},
+    {lv:1,c:"高一化學・週期表",q:"週期表中，同一「族」（直行）的元素具有相似的性質，主要原因是？",a:"最外層電子數相同",o:["最外層電子數相同","原子量相近","質子數相同","電子總數相同"],h:"同族元素的價電子數相同，所以化學性質相似。"},
+    {lv:1,c:"高一化學・原子量",q:"碳-12 被定義為原子量的標準，1 莫耳碳-12 的質量是多少公克？",a:"12 公克",o:["12 公克","1 公克","6 公克","24 公克"],h:"1 莫耳 = 6.02×10²³ 個原子，碳-12 的莫耳質量恰為 12 g/mol。"},
+    {lv:1,c:"高一化學・離子鍵",q:"氯化鈉（NaCl）中，鈉和氯之間的化學鍵屬於？",a:"離子鍵",o:["離子鍵","共價鍵","金屬鍵","氫鍵"],h:"鈉失去電子變 Na⁺，氯得到電子變 Cl⁻，正負離子間的靜電吸引力就是離子鍵。"},
+    {lv:1,c:"高一化學・氧化還原",q:"在氧化還原反應中，失去電子的物質稱為？",a:"被氧化（還原劑）",o:["被氧化（還原劑）","被還原（氧化劑）","催化劑","中間產物"],h:"失去電子 → 氧化數升高 → 被氧化；該物質本身是還原劑。"},
     {lv:2,c:"高二化學・化學平衡",q:"哈伯法製氨 N₂ + 3H₂ ⇌ 2NH₃ 為放熱反應，若要提高氨氣產率，應採取何種條件？",a:"高壓、低溫",o:["高壓、低溫","低壓、高溫","高壓、高溫","加入惰性氣體"],h:"右邊氣體莫耳數較少（4→2），加壓有利向右；正反應放熱，降溫有利向右。"},
-    {lv:3,c:"高三化學・有機官能基",q:"下列哪一種官能基是「羧酸類」（如乙酸）的特徵官能基？",a:"-COOH（羧基）",o:["-COOH（羧基）","-OH（羥基）","-CHO（醛基）","-NH₂（胺基）"],h:"醇類為 -OH，醛類為 -CHO，羧酸類為 -COOH。"}
+    {lv:2,c:"高二化學・酸鹼中和",q:"鹽酸（HCl）與氫氧化鈉（NaOH）完全反應後的產物是？",a:"氯化鈉（NaCl）和水（H₂O）",o:["氯化鈉（NaCl）和水（H₂O）","氯氣和氫氣","鈉和氯","過氧化氫"],h:"酸 + 鹼 → 鹽 + 水，HCl + NaOH → NaCl + H₂O。"},
+    {lv:2,c:"高二化學・勒沙特列原理",q:"在平衡系統中加入反應物，平衡會如何移動？",a:"向生成物方向（正反應方向）移動",o:["向生成物方向（正反應方向）移動","向反應物方向移動","不會移動","無法預測"],h:"勒沙特列原理：系統受到干擾時會朝減少干擾的方向移動平衡。"},
+    {lv:2,c:"高二化學・電池原理",q:"在鋅銅電池中，鋅片是？",a:"負極（陽極），被氧化",o:["負極（陽極），被氧化","正極（陰極），被還原","不參與反應","催化劑"],h:"鋅比銅活性大，鋅失去電子（被氧化）作為負極；銅離子得電子（被還原）在正極析出。"},
+    {lv:3,c:"高三化學・有機官能基",q:"下列哪一種官能基是「羧酸類」（如乙酸）的特徵官能基？",a:"-COOH（羧基）",o:["-COOH（羧基）","-OH（羥基）","-CHO（醛基）","-NH₂（胺基）"],h:"醇類為 -OH，醛類為 -CHO，羧酸類為 -COOH。"},
+    {lv:3,c:"高三化學・酯化反應",q:"乙醇與乙酸在酸性催化劑下反應，產生的酯類名稱是？",a:"乙酸乙酯",o:["乙酸乙酯","乙醛","甲酸甲酯","丙酮"],h:"酸 + 醇 → 酯 + 水（酯化反應），乙酸 + 乙醇 → 乙酸乙酯（有水果香味）。"},
+    {lv:3,c:"高三化學・聚合物",q:"寶特瓶的主要材質 PET 屬於下列哪一種高分子聚合物？",a:"聚酯（聚對苯二甲酸乙二酯）",o:["聚酯（聚對苯二甲酸乙二酯）","聚乙烯（PE）","聚氯乙烯（PVC）","聚丙烯（PP）"],h:"PET = Polyethylene Terephthalate，是由對苯二甲酸和乙二醇縮合聚合而成。"},
+    {lv:1,c:"高一化學・亞佛加厥數",q:"1 莫耳的任何物質含有多少個粒子（亞佛加厥數）？",a:"6.02 × 10²³ 個",o:["6.02 × 10²³ 個","6.02 × 10²⁰ 個","3.14 × 10²³ 個","1.00 × 10²⁴ 個"],h:"亞佛加厥常數 Nₐ = 6.02 × 10²³ mol⁻¹，是化學計量的基本常數。"},
+    {lv:2,c:"高二化學・反應速率",q:"下列哪一項「不會」增加化學反應速率？",a:"降低反應物濃度",o:["降低反應物濃度","升高溫度","加入催化劑","增加反應物濃度"],h:"增加濃度、升溫、加催化劑都能加速反應；降低濃度則減慢反應速率。"},
+    {lv:3,c:"高三化學・同分異構物",q:"分子式同為 C₂H₆O 的兩種化合物是乙醇和什麼？",a:"二甲醚",o:["二甲醚","乙醛","甲酸","丙酮"],h:"乙醇（CH₃CH₂OH）和二甲醚（CH₃OCH₃）分子式相同但結構不同，稱為同分異構物。"}
   ],
   hist_tw_cn:[
     {lv:1,c:"台灣史・荷西時期",q:"1624 年荷蘭東印度公司登陸台灣南部，最初在今日台南安平興建的城堡名稱是？",a:"熱蘭遮城",o:["熱蘭遮城","普羅民遮城","紅毛城","聖薩爾瓦多城"],h:"安平古堡舊稱熱蘭遮城；赤崁樓舊稱普羅民遮城。"},
+    {lv:1,c:"台灣史・鄭氏時期",q:"1661 年率軍驅逐荷蘭人、收復台灣的歷史人物是？",a:"鄭成功",o:["鄭成功","鄭經","施琅","劉銘傳"],h:"鄭成功以「反清復明」為號召，驅逐荷蘭人，在台灣建立明鄭政權。"},
+    {lv:1,c:"台灣史・清領時期",q:"清朝時期台灣最早開港通商的港口包括哪兩個？",a:"淡水與安平（1858年天津條約後）",o:["淡水與安平（1858年天津條約後）","基隆與高雄","台中與花蓮","澎湖與金門"],h:"1858 年天津條約後，台灣開放淡水、安平（台南）等港口對外通商。"},
+    {lv:1,c:"台灣史・日治時期",q:"1895 年清朝因哪一場戰爭戰敗，依《馬關條約》將台灣割讓給日本？",a:"甲午戰爭",o:["甲午戰爭","鴉片戰爭","八國聯軍","中法戰爭"],h:"1894-1895 年甲午戰爭清朝戰敗，簽訂《馬關條約》割讓台灣與澎湖。"},
+    {lv:1,c:"台灣史・原住民",q:"台灣原住民族目前經政府認定的族群約有幾族？",a:"16 族",o:["16 族","9 族","12 族","20 族"],h:"截至目前，台灣官方認定的原住民族共有 16 族（含撒奇萊雅族、卡那卡那富族等）。"},
     {lv:2,c:"中國史・秦漢制度",q:"秦始皇統一六國後，在地方行政制度上全面廢除封建，改採哪一種中央集權制度？",a:"郡縣制",o:["郡縣制","封建制","行省制","猛安謀克制"],h:"郡縣制打破貴族世襲，強化中央集權，影響中國兩千餘年。"},
-    {lv:3,c:"近代史・五四運動",q:"1919 年因巴黎和會山東問題引發北京學生示威並帶動新文化運動高潮的事件是？",a:"五四運動",o:["五四運動","戊戌變法","辛亥革命","洋務運動"],h:"五四運動高舉「外爭主權，內除國賊」與民主、科學大旗。"}
+    {lv:2,c:"中國史・漢朝",q:"漢武帝為加強思想統一，接受董仲舒的建議，採取哪項文化政策？",a:"獨尊儒術",o:["獨尊儒術","焚書坑儒","百家爭鳴","文字獄"],h:"漢武帝「罷黜百家、獨尊儒術」，以儒學作為國家官方思想。"},
+    {lv:2,c:"中國史・唐朝",q:"唐太宗在位期間國力強盛，史稱什麼？",a:"貞觀之治",o:["貞觀之治","開元盛世","文景之治","康乾盛世"],h:"唐太宗年號貞觀，以虛心納諫、政治清明聞名，史稱「貞觀之治」。"},
+    {lv:2,c:"中國史・宋朝",q:"北宋時期發明的活字印刷術是由誰發明的？",a:"畢昇",o:["畢昇","蔡倫","張衡","沈括"],h:"北宋畢昇發明膠泥活字印刷，比歐洲古騰堡早了約四百年。"},
+    {lv:2,c:"中國史・科舉制度",q:"中國歷史上正式實施科舉考試制度始於哪個朝代？",a:"隋朝",o:["隋朝","唐朝","宋朝","漢朝"],h:"隋煬帝設進士科，正式開啟科舉取士制度，唐朝加以完善。"},
+    {lv:3,c:"近代史・五四運動",q:"1919 年因巴黎和會山東問題引發北京學生示威並帶動新文化運動高潮的事件是？",a:"五四運動",o:["五四運動","戊戌變法","辛亥革命","洋務運動"],h:"五四運動高舉「外爭主權，內除國賊」與民主、科學大旗。"},
+    {lv:3,c:"近代史・辛亥革命",q:"1911 年推翻滿清、建立中華民國的革命事件首先在哪裡爆發？",a:"武昌",o:["武昌","北京","南京","廣州"],h:"1911 年 10 月 10 日武昌起義成功，各省響應，最終推翻清朝。"},
+    {lv:3,c:"近代史・洋務運動",q:"清末洋務運動的核心口號是？",a:"自強求富",o:["自強求富","驅除韃虜","民主科學","師夷長技以制夷"],h:"洋務運動主張「自強」（軍事工業）和「求富」（民用企業），學習西方技術。"},
+    {lv:3,c:"近代史・戒嚴與解嚴",q:"台灣從 1949 年開始實施戒嚴，直到哪一年才正式解嚴？",a:"1987 年",o:["1987 年","1979 年","1991 年","1996 年"],h:"1987 年蔣經國總統宣布解除戒嚴，台灣長達 38 年的戒嚴時期結束。"},
+    {lv:1,c:"台灣史・劉銘傳",q:"清朝首任台灣巡撫劉銘傳推動的現代化建設中，最具代表性的是？",a:"修建台灣鐵路（基隆到新竹）",o:["修建台灣鐵路（基隆到新竹）","興建高速公路","設立大學","開鑿日月潭"],h:"劉銘傳在 1887 年開始修建台灣第一條鐵路，從基隆到新竹。"},
+    {lv:3,c:"近代史・二二八事件",q:"1947 年台灣爆發的二二八事件，起因是哪一件事引發民眾不滿？",a:"查緝私菸事件引發衝突",o:["查緝私菸事件引發衝突","日本投降","國共內戰","戒嚴令頒布"],h:"1947 年 2 月 27 日查緝私菸誤傷民眾，隔日群眾抗議演變為全台事件。"}
   ],
-
   hist_world:[
     {lv:1,c:"上古・兩河文明",q:"古巴比倫王國國王漢摩拉比頒布《漢摩拉比法典》，其主要精神展現為？",a:"以眼還眼、以牙還牙的報復原則（階級不平等）",o:["以眼還眼、以牙還牙的報復原則（階級不平等）","人人法律絕對平等","廢除所有死刑","完全由陪審團決定"],h:"該法典刻在玄武岩石柱上，依貴族、平民、奴隸不同階級量刑。"},
+    {lv:1,c:"上古・埃及文明",q:"古埃及人為法老王建造的巨大陵墓稱為？",a:"金字塔",o:["金字塔","萬神殿","鬥獸場","帕德嫩神殿"],h:"金字塔是古埃及法老的陵墓，最著名的是吉薩三大金字塔。"},
+    {lv:1,c:"上古・希臘文明",q:"古希臘的雅典城邦實行的政治制度是？",a:"直接民主制",o:["直接民主制","君主專制","封建制","共和制"],h:"雅典公民可以直接參與政策討論和投票，是西方民主政治的起源。"},
+    {lv:1,c:"上古・羅馬帝國",q:"羅馬帝國的官方語言是？",a:"拉丁語",o:["拉丁語","希臘語","英語","阿拉伯語"],h:"拉丁語是羅馬帝國的官方語言，後來演變成法語、西班牙語、義大利語等。"},
+    {lv:1,c:"上古・印度文明",q:"古印度社會的「種姓制度」中，地位最高的階級是？",a:"婆羅門（祭司）",o:["婆羅門（祭司）","剎帝利（武士）","吠舍（商人）","首陀羅（僕役）"],h:"種姓制度由高到低：婆羅門、剎帝利、吠舍、首陀羅，另有不可接觸者。"},
     {lv:2,c:"近代・大航海時代",q:"1519 年率領船隊從西班牙出發，完成人類史上首次「環球航行」的航海家是？",a:"麥哲倫",o:["麥哲倫","哥倫布","達伽馬","迪亞士"],h:"麥哲倫船隊向西橫渡大西洋與太平洋，證實了地圓說。"},
-    {lv:3,c:"現代・冷戰終結",q:"1989 年哪一項象徵東西方冷戰分裂的建築物倒塌，預示了冷戰的終結？",a:"柏林圍牆",o:["柏林圍牆","馬奇諾防線","凡爾賽宮","鐵幕演說台"],h:"1989 年柏林圍牆倒塌，隔年兩德統一，1991 年蘇聯解體。"}
+    {lv:2,c:"近代・文藝復興",q:"文藝復興運動最早發源於哪個國家？",a:"義大利",o:["義大利","法國","英國","德國"],h:"14 世紀的義大利（佛羅倫斯等城市）是文藝復興的發源地。"},
+    {lv:2,c:"近代・宗教改革",q:"1517 年在德國教堂門口張貼《九十五條論綱》，拉開宗教改革序幕的人是？",a:"馬丁・路德",o:["馬丁・路德","約翰・喀爾文","亨利八世","伊拉斯謨"],h:"馬丁路德批評贖罪券制度，主張「因信稱義」，引發新教運動。"},
+    {lv:2,c:"近代・啟蒙運動",q:"啟蒙運動中，主張「三權分立」（行政、立法、司法）的思想家是？",a:"孟德斯鳩",o:["孟德斯鳩","伏爾泰","盧梭","洛克"],h:"孟德斯鳩在《論法的精神》中提出三權分立學說，影響美國憲法。"},
+    {lv:2,c:"近代・法國大革命",q:"法國大革命爆發的象徵性事件是 1789 年群眾攻佔了哪座建築？",a:"巴士底監獄",o:["巴士底監獄","凡爾賽宮","羅浮宮","聖母院"],h:"1789 年 7 月 14 日巴黎民眾攻陷巴士底監獄，象徵推翻專制。"},
+    {lv:3,c:"現代・冷戰終結",q:"1989 年哪一項象徵東西方冷戰分裂的建築物倒塌，預示了冷戰的終結？",a:"柏林圍牆",o:["柏林圍牆","馬奇諾防線","凡爾賽宮","鐵幕演說台"],h:"1989 年柏林圍牆倒塌，隔年兩德統一，1991 年蘇聯解體。"},
+    {lv:3,c:"現代・第一次世界大戰",q:"引爆第一次世界大戰的導火線事件是？",a:"塞拉耶佛事件（奧匈帝國皇儲被刺殺）",o:["塞拉耶佛事件（奧匈帝國皇儲被刺殺）","珍珠港事件","德國入侵波蘭","美國獨立宣言"],h:"1914 年奧匈帝國皇儲斐迪南大公在塞拉耶佛被刺殺，引發連鎖宣戰。"},
+    {lv:3,c:"現代・第二次世界大戰",q:"第二次世界大戰中，同盟國在歐洲戰場的「諾曼第登陸」發生在哪一年？",a:"1944 年",o:["1944 年","1939 年","1941 年","1945 年"],h:"1944 年 6 月 6 日（D-Day），盟軍在法國諾曼第登陸，開闢第二戰場。"},
+    {lv:3,c:"現代・聯合國",q:"聯合國安全理事會的五個常任理事國不包括下列哪一國？",a:"德國",o:["德國","美國","中國","英國"],h:"五常為美國、英國、法國、中國、俄羅斯，擁有否決權。"},
+    {lv:2,c:"近代・工業革命",q:"18 世紀工業革命最早開始的國家是？",a:"英國",o:["英國","法國","德國","美國"],h:"英國因煤鐵資源豐富、海外市場廣大，率先開展工業革命。"},
+    {lv:3,c:"現代・美蘇冷戰",q:"冷戰期間，以美國為首的西方國家所組成的軍事同盟是？",a:"北大西洋公約組織（NATO）",o:["北大西洋公約組織（NATO）","華沙公約組織","聯合國","歐盟"],h:"NATO 成立於 1949 年，對抗蘇聯為首的華沙公約組織。"}
   ]
 };
+
+// ========== HS 動態題庫擴充：每科每級加到 50+ 題（dyn 算無限） ==========
+(function expandHS(){
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  // --- 理化 dyn 擴充 ---
+  const sciDyn=[
+    {lv:1,c:"國二理化・密度計算",dyn:()=>{let m=r(10,200),v=r(5,50),d=Number((m/v).toFixed(2));return{c:"國二理化・密度計算",q:`物體質量 ${m} g、體積 ${v} cm³，密度是多少 g/cm³？`,a:String(d),o:[String(d),String(Number((m/v+0.5).toFixed(2))),String(Number((v/m).toFixed(2))),String(m+v)],h:`密度 = 質量 ÷ 體積 = ${m}÷${v} = ${d}`}}},
+    {lv:1,c:"國二理化・速率公式",dyn:()=>{let d=r(100,500),t=r(10,60),s=Number((d/t).toFixed(1));return{c:"國二理化・速率公式",q:`汽車行駛 ${d} 公尺花了 ${t} 秒，平均速率是多少 m/s？`,a:String(s),o:[String(s),String(Number((t/d).toFixed(1))),String(d*t),String(d-t)],h:`速率 = 距離 ÷ 時間 = ${d}÷${t} = ${s}`}}},
+    {lv:1,c:"國二理化・壓力公式",dyn:()=>{let f=r(50,500),a=r(5,25),p=Number((f/a).toFixed(1));return{c:"國二理化・壓力公式",q:`對桌面施力 ${f} N，接觸面積 ${a} m²，壓力是多少 Pa？`,a:String(p),o:[String(p),String(f*a),String(f+a),String(Number((a/f).toFixed(1)))],h:`壓力 = 力 ÷ 面積 = ${f}÷${a} = ${p}`}}},
+    {lv:2,c:"國二理化・歐姆定律",dyn:()=>{let v=r(3,24),i=r(1,8),rr=Number((v/i).toFixed(1));return{c:"國二理化・歐姆定律",q:`電路中電壓 ${v} V、電流 ${i} A，電阻是多少 Ω？`,a:String(rr),o:[String(rr),String(v*i),String(v+i),String(v-i)],h:`R = V ÷ I = ${v}÷${i} = ${rr}`}}},
+    {lv:2,c:"國二理化・電功率",dyn:()=>{let v=r(100,240),i=r(1,10),p=v*i;return{c:"國二理化・電功率",q:`家電使用電壓 ${v} V、電流 ${i} A，消耗功率是多少 W？`,a:String(p),o:[String(p),String(Number((v/i).toFixed(1))),String(v+i),String(v-i)],h:`P = V × I = ${v}×${i} = ${p}`}}},
+    {lv:2,c:"國二理化・槓桿原理",dyn:()=>{let f1=r(10,80),d1=r(2,10),d2=r(2,10),f2=Number((f1*d1/d2).toFixed(1));return{c:"國二理化・槓桿原理",q:`施力 ${f1} N，施力臂 ${d1} m，抗力臂 ${d2} m，可抬起多重的物體（N）？`,a:String(f2),o:[String(f2),String(f1+d1),String(f1*d2),String(Number((f1/d1).toFixed(1)))],h:`F₁×d₁ = F₂×d₂，F₂ = ${f1}×${d1}÷${d2} = ${f2}`}}},
+    {lv:3,c:"國三理化・莫耳計算",dyn:()=>{let g=r(10,100),mw=[18,44,40,58,32][r(0,4)],name=['水(H₂O)','CO₂','NaOH','NaCl','O₂'][mw===18?0:mw===44?1:mw===40?2:mw===58?3:4],n=Number((g/mw).toFixed(2));return{c:"國三理化・莫耳計算",q:`${g} 克的${name}（分子量 ${mw}）相當於多少莫耳？`,a:String(n),o:[String(n),String(g*mw),String(Number((mw/g).toFixed(2))),String(g+mw)],h:`莫耳數 = 質量÷分子量 = ${g}÷${mw} = ${n}`}}},
+    {lv:3,c:"國三理化・濃度計算",dyn:()=>{let sol=r(10,80),water=r(100,500),total=sol+water,pct=Number((sol/total*100).toFixed(1));return{c:"國三理化・濃度計算",q:`溶質 ${sol} g 溶於 ${water} g 水中，重量百分濃度是多少%？`,a:String(pct),o:[String(pct),String(Number((sol/water*100).toFixed(1))),String(Number((water/total*100).toFixed(1))),String(sol+water)],h:`濃度 = 溶質÷溶液×100% = ${sol}÷${total}×100 = ${pct}%`}}}
+  ];
+  sciDyn.forEach(q=>HS_BANK.sci.push(q));
+
+  // --- 物理 dyn 擴充 ---
+  const phyDyn=[
+    {lv:1,c:"高一物理・等速運動",dyn:()=>{let v=r(5,30),t=r(2,20),d=v*t;return{c:"高一物理・等速運動",q:`物體以 ${v} m/s 等速運動 ${t} 秒，位移多少公尺？`,a:String(d),o:[String(d),String(Number((v/t).toFixed(1))),String(v+t),String(v*v)],h:`s = v×t = ${v}×${t} = ${d}`}}},
+    {lv:1,c:"高一物理・自由落體",dyn:()=>{let t=r(1,5),d=Number((0.5*9.8*t*t).toFixed(1));return{c:"高一物理・自由落體",q:`物體自由落體 ${t} 秒，下落距離是多少公尺？（g=9.8）`,a:String(d),o:[String(d),String(9.8*t),String(Number((t*t).toFixed(1))),String(Number((4.9*t).toFixed(1)))],h:`h = ½gt² = ½×9.8×${t}² = ${d}`}}},
+    {lv:1,c:"高一物理・動能",dyn:()=>{let m=r(1,20),v=r(2,10),ke=Number((0.5*m*v*v).toFixed(1));return{c:"高一物理・動能",q:`質量 ${m} kg 的物體以 ${v} m/s 運動，動能是多少 J？`,a:String(ke),o:[String(ke),String(m*v),String(m*v*v),String(Number((m*v/2).toFixed(1)))],h:`KE = ½mv² = ½×${m}×${v}² = ${ke}`}}},
+    {lv:2,c:"高二物理・動量",dyn:()=>{let m=r(2,20),v=r(3,15),p=m*v;return{c:"高二物理・動量",q:`質量 ${m} kg 的物體以 ${v} m/s 運動，動量是多少 kg·m/s？`,a:String(p),o:[String(p),String(Number((0.5*m*v*v).toFixed(1))),String(m+v),String(Number((m/v).toFixed(1)))],h:`p = mv = ${m}×${v} = ${p}`}}},
+    {lv:2,c:"高二物理・力矩",dyn:()=>{let f=r(10,100),d=r(1,5),tau=f*d;return{c:"高二物理・力矩",q:`施力 ${f} N，力臂 ${d} m，力矩是多少 N·m？`,a:String(tau),o:[String(tau),String(Number((f/d).toFixed(1))),String(f+d),String(f-d)],h:`τ = F×d = ${f}×${d} = ${tau}`}}},
+    {lv:2,c:"高二物理・功",dyn:()=>{let f=r(20,200),d=r(2,20),w=f*d;return{c:"高二物理・功",q:`水平推力 ${f} N 推動物體 ${d} m，做了多少功（J）？`,a:String(w),o:[String(w),String(Number((f/d).toFixed(1))),String(f+d),String(f*f)],h:`W = F×d = ${f}×${d} = ${w}`}}},
+    {lv:3,c:"高三物理・電場力",dyn:()=>{let q1=r(1,9),q2=r(1,9),d=r(1,5),f=Number((9*q1*q2/(d*d)).toFixed(2));return{c:"高三物理・電場力",q:`兩電荷 ${q1}μC 與 ${q2}μC 相距 ${d} m，庫侖力約為多少（×10⁻³ N）？（k=9×10⁹）`,a:String(f),o:[String(f),String(Number((q1*q2/d).toFixed(2))),String(q1+q2),String(q1*q2)],h:`F = kq₁q₂/r² = 9×${q1}×${q2}/${d}² ×10⁻³ = ${f}`}}},
+    {lv:3,c:"高三物理・波速公式",dyn:()=>{let f=r(100,1000),wl=Number((r(1,10)*0.5).toFixed(1)),v=Number((f*wl).toFixed(1));return{c:"高三物理・波速公式",q:`頻率 ${f} Hz、波長 ${wl} m 的波，波速是多少 m/s？`,a:String(v),o:[String(v),String(Number((f/wl).toFixed(1))),String(f+Number(wl)),String(Number((wl/f).toFixed(4)))],h:`v = fλ = ${f}×${wl} = ${v}`}}}
+  ];
+  phyDyn.forEach(q=>HS_BANK.phy.push(q));
+
+  // --- 化學 dyn 擴充 ---
+  const chemDyn=[
+    {lv:1,c:"高一化學・莫耳數",dyn:()=>{let g=r(5,100),mw=[2,16,18,28,32,44][r(0,5)],names={2:'H₂',16:'O(原子)',18:'H₂O',28:'N₂',32:'O₂',44:'CO₂'},n=Number((g/mw).toFixed(2));return{c:"高一化學・莫耳數",q:`${g} g 的 ${names[mw]}（分子量 ${mw}），莫耳數為？`,a:String(n),o:[String(n),String(g*mw),String(mw-g>0?mw-g:g-mw),String(g+mw)],h:`n = m/M = ${g}/${mw} = ${n}`}}},
+    {lv:1,c:"高一化學・粒子數",dyn:()=>{let n=r(1,5),p=n*6.02;return{c:"高一化學・粒子數",q:`${n} 莫耳的物質含有多少個粒子？（×10²³）`,a:String(Number(p.toFixed(2))),o:[String(Number(p.toFixed(2))),String(n),String(Number((n/6.02).toFixed(2))),String(n*22.4)],h:`N = n × 6.02×10²³ = ${n}×6.02 = ${p.toFixed(2)} ×10²³`}}},
+    {lv:2,c:"高二化學・莫耳濃度",dyn:()=>{let n=r(1,10),v=Number((r(1,10)*0.1).toFixed(1)),cm=Number((n/v).toFixed(2));return{c:"高二化學・莫耳濃度",q:`${n} mol 溶質溶於 ${v} L 溶液，莫耳濃度是多少 M？`,a:String(cm),o:[String(cm),String(n*v),String(Number((v/n).toFixed(2))),String(n+Number(v))],h:`CM = n/V = ${n}/${v} = ${cm}`}}},
+    {lv:2,c:"高二化學・稀釋公式",dyn:()=>{let c1=r(2,12),v1=r(50,200),c2=r(1,c1-1),v2=Number((c1*v1/c2).toFixed(1));return{c:"高二化學・稀釋公式",q:`${c1}M 溶液 ${v1} mL 要稀釋成 ${c2}M，需加水至多少 mL？`,a:String(v2),o:[String(v2),String(c1*v1),String(Number((c2*v1).toFixed(1))),String(v1+c1)],h:`C₁V₁ = C₂V₂，V₂ = ${c1}×${v1}÷${c2} = ${v2}`}}},
+    {lv:3,c:"高三化學・氣體體積",dyn:()=>{let n=r(1,8),v=Number((n*22.4).toFixed(1));return{c:"高三化學・氣體體積",q:`STP 下 ${n} mol 理想氣體的體積是多少 L？`,a:String(v),o:[String(v),String(n*6.02),String(Number((n/22.4).toFixed(2))),String(n)],h:`V = n×22.4 = ${n}×22.4 = ${v} L`}}},
+    {lv:3,c:"高三化學・反應熱",dyn:()=>{let m=r(10,100),c=4.18,dt=r(5,40),q=Number((m*c*dt/1000).toFixed(2));return{c:"高三化學・反應熱",q:`${m} g 水溫度上升 ${dt}°C，吸收熱量是多少 kJ？（c=4.18）`,a:String(q),o:[String(q),String(m*dt),String(Number((m/dt).toFixed(2))),String(Number((dt*4.18).toFixed(2)))],h:`Q = mcΔT = ${m}×4.18×${dt}÷1000 = ${q} kJ`}}}
+  ];
+  chemDyn.forEach(q=>HS_BANK.chem.push(q));
+
+  // --- 生物 靜態擴充 ---
+  const bioMore=[
+    {lv:1,c:"國一生物・分類學",q:"生物分類的最基本單位是？",a:"種",o:["種","屬","科","界"],h:"分類階層由大到小：界、門、綱、目、科、屬、種。"},
+    {lv:1,c:"國一生物・顯微鏡",q:"使用光學顯微鏡時，要先用哪一個物鏡觀察？",a:"低倍物鏡",o:["低倍物鏡","高倍物鏡","油鏡","目鏡"],h:"先用低倍找到目標，再轉高倍放大。"},
+    {lv:1,c:"國一生物・呼吸作用",q:"人體呼吸作用主要在細胞的哪個構造中進行？",a:"粒線體",o:["粒線體","葉綠體","核糖體","高基氏體"],h:"粒線體是「細胞的發電廠」，負責有氧呼吸產生 ATP。"},
+    {lv:1,c:"國一生物・排泄",q:"人體最主要的排泄器官是？",a:"腎臟",o:["腎臟","肝臟","肺臟","皮膚"],h:"腎臟過濾血液產生尿液，排除含氮廢物。"},
+    {lv:1,c:"國一生物・血液",q:"血液中負責攜帶氧氣的成分是？",a:"紅血球",o:["紅血球","白血球","血小板","血漿"],h:"紅血球含血紅素，可與氧結合運送到全身。"},
+    {lv:1,c:"國一生物・酵素",q:"酵素（酶）的化學本質主要是？",a:"蛋白質",o:["蛋白質","脂質","醣類","核酸"],h:"大多數酵素是蛋白質，具有專一性和最適溫度。"},
+    {lv:1,c:"國一生物・維管束",q:"植物莖中負責運輸水分與礦物質的組織是？",a:"木質部",o:["木質部","韌皮部","表皮","皮層"],h:"木質部由下往上運水，韌皮部由上往下運養分。"},
+    {lv:2,c:"國二生物・有絲分裂",q:"有絲分裂後，子細胞的染色體數目與母細胞相比是？",a:"相同",o:["相同","減半","加倍","不一定"],h:"有絲分裂產生兩個與母細胞相同的子細胞。"},
+    {lv:2,c:"國二生物・減數分裂",q:"減數分裂後，子細胞的染色體數目是母細胞的？",a:"一半",o:["一半","相同","兩倍","四分之一"],h:"減數分裂產生的配子（精卵）染色體數為體細胞的一半。"},
+    {lv:2,c:"國二生物・ABO血型",q:"ABO 血型中，O 型的人紅血球表面的抗原為？",a:"無 A 也無 B 抗原",o:["無 A 也無 B 抗原","只有 A 抗原","只有 B 抗原","同時有 A 和 B 抗原"],h:"O 型無抗原，AB 型兩者都有。"},
+    {lv:2,c:"國二生物・反射弧",q:"膝跳反射的反射中樞位於？",a:"脊髓",o:["脊髓","大腦","小腦","腦幹"],h:"膝跳反射是簡單反射，中樞在脊髓，不經大腦。"},
+    {lv:2,c:"國二生物・激素",q:"人體中調節血糖下降的激素是？",a:"胰島素",o:["胰島素","升糖素","甲狀腺素","腎上腺素"],h:"胰島素促進細胞攝取葡萄糖，降低血糖。"},
+    {lv:2,c:"國二生物・演化",q:"提出「物競天擇、適者生存」演化論的科學家是？",a:"達爾文",o:["達爾文","拉馬克","孟德爾","林奈"],h:"達爾文在《物種起源》中提出天擇說。"},
+    {lv:3,c:"國三生物・生態系",q:"在生態系的食物鏈中，能量最多的是哪個營養階層？",a:"生產者",o:["生產者","初級消費者","二級消費者","分解者"],h:"能量沿食物鏈逐級遞減，生產者擁有最多能量。"},
+    {lv:3,c:"國三生物・碳循環",q:"大氣中二氧化碳增加的主要人為原因是？",a:"燃燒化石燃料",o:["燃燒化石燃料","植物行光合作用","海洋蒸發","火山爆發"],h:"工業革命後大量燃燒煤、石油，釋放 CO₂ 造成溫室效應。"},
+    {lv:3,c:"國三生物・遺傳工程",q:"基因工程中用來切割 DNA 的工具是？",a:"限制酶",o:["限制酶","DNA 聚合酶","RNA 聚合酶","解旋酶"],h:"限制酶可在特定序列切割 DNA，是基因工程的「分子剪刀」。"},
+    {lv:3,c:"國三生物・免疫",q:"人體的「後天免疫」中，負責產生抗體的細胞是？",a:"B 淋巴球",o:["B 淋巴球","T 淋巴球","巨噬細胞","自然殺手細胞"],h:"B 細胞活化後分化為漿細胞，分泌特異性抗體。"},
+    {lv:1,c:"國一生物・營養",q:"人體六大營養素中，主要提供能量的三種是？",a:"醣類、脂質、蛋白質",o:["醣類、脂質、蛋白質","維生素、礦物質、水","醣類、維生素、水","蛋白質、礦物質、脂質"],h:"三大產能營養素：醣類（4 kcal/g）、蛋白質（4 kcal/g）、脂質（9 kcal/g）。"},
+    {lv:2,c:"國二生物・神經",q:"人體中枢神經系統包括？",a:"腦和脊髓",o:["腦和脊髓","腦和心臟","脊髓和周邊神經","大腦和小腦"],h:"中樞神經系統 = 腦（大腦、小腦、腦幹）+ 脊髓。"},
+    {lv:3,c:"國三生物・水循環",q:"地球上水量最多的存在形式是？",a:"海洋鹹水",o:["海洋鹹水","冰川淡水","地下水","湖泊河川"],h:"海洋約佔地球總水量的 97.5%，淡水僅 2.5%。"}
+  ];
+  bioMore.forEach(q=>HS_BANK.bio.push(q));
+
+  // --- 台灣中國史 擴充 ---
+  const histTWMore=[
+    {lv:1,c:"台灣史・原住民",q:"台灣原住民族目前經政府認定的族群有幾族？（至2024年）",a:"16 族",o:["16 族","9 族","12 族","20 族"],h:"從最初的 9 族陸續增加認定，目前為 16 個官方認定族群。"},
+    {lv:1,c:"台灣史・荷西時期",q:"1624 年荷蘭人在台灣南部建立的城堡名為？",a:"熱蘭遮城",o:["熱蘭遮城","聖薩爾瓦多城","赤崁樓","安平古堡"],h:"荷蘭人在大員（今安平）建熱蘭遮城，作為統治中心。"},
+    {lv:1,c:"台灣史・鄭氏",q:"鄭成功擊退荷蘭人後，將台灣改名為？",a:"東都明京",o:["東都明京","福爾摩沙","台灣府","承天府"],h:"鄭成功設承天府，以台南為政治中心。"},
+    {lv:1,c:"台灣史・清代開港",q:"1860 年清朝被迫開放台灣哪些港口通商？",a:"淡水、安平",o:["淡水、安平","基隆、高雄","台中、花蓮","澎湖、鹿港"],h:"天津條約後開放淡水與安平（台南）為通商口岸。"},
+    {lv:1,c:"台灣史・日治",q:"日本統治台灣時期，第一任總督是？",a:"樺山資紀",o:["樺山資紀","兒玉源太郎","後藤新平","佐久間左馬太"],h:"1895 年樺山資紀就任第一任台灣總督。"},
+    {lv:1,c:"台灣史・戰後",q:"1949 年中華民國政府遷台後，實施了哪項土地改革政策？",a:"三七五減租",o:["三七五減租","土地國有化","集體農場","均田制"],h:"三七五減租（地租不超過收穫的 37.5%）→公地放領→耕者有其田。"},
+    {lv:1,c:"台灣史・民主化",q:"台灣在哪一年首次舉行總統直選？",a:"1996 年",o:["1996 年","1988 年","2000 年","1991 年"],h:"1996 年第一次總統直選，李登輝當選。"},
+    {lv:2,c:"中國史・秦朝",q:"秦始皇統一六國後，推行的文字統一標準是？",a:"小篆",o:["小篆","甲骨文","隸書","楷書"],h:"書同文，以小篆為標準；實務上隸書也逐漸通行。"},
+    {lv:2,c:"中國史・漢朝",q:"漢武帝「罷黜百家，獨尊儒術」的建議者是？",a:"董仲舒",o:["董仲舒","張騫","衛青","司馬遷"],h:"董仲舒提出獨尊儒術，使儒學成為官方正統。"},
+    {lv:2,c:"中國史・三國",q:"赤壁之戰中，孫劉聯軍擊敗了哪一方？",a:"曹操",o:["曹操","劉備","孫權","袁紹"],h:"208 年赤壁之戰，周瑜火攻曹軍，奠定三國鼎立。"},
+    {lv:2,c:"中國史・隋朝",q:"隋朝開鑿的大運河，連接了哪兩大水系？",a:"黃河與長江",o:["黃河與長江","長江與珠江","黃河與珠江","淮河與海河"],h:"隋煬帝開通大運河，以洛陽為中心，連結南北。"},
+    {lv:2,c:"中國史・宋朝",q:"北宋時期發明的活字印刷術，發明者是？",a:"畢昇",o:["畢昇","蔡倫","張衡","沈括"],h:"畢昇約在 1040 年發明泥活字印刷，早於歐洲古騰堡。"},
+    {lv:2,c:"中國史・元朝",q:"元朝的建立者是？",a:"忽必烈",o:["忽必烈","成吉思汗","窩闊台","拖雷"],h:"忽必烈 1271 年改國號為「大元」，建都大都（北京）。"},
+    {lv:2,c:"中國史・明朝",q:"明朝永樂年間，七次下西洋的航海家是？",a:"鄭和",o:["鄭和","哥倫布","張騫","玄奘"],h:"鄭和 1405-1433 年七下西洋，最遠到達非洲東岸。"},
+    {lv:3,c:"近代史・太平天國",q:"太平天國的領導者是？",a:"洪秀全",o:["洪秀全","曾國藩","李鴻章","左宗棠"],h:"洪秀全建立太平天國（1851-1864），定都天京（南京）。"},
+    {lv:3,c:"近代史・甲午戰爭",q:"甲午戰爭後簽訂的不平等條約是？",a:"馬關條約",o:["馬關條約","南京條約","天津條約","辛丑條約"],h:"1895 年馬關條約割讓台灣、澎湖給日本。"},
+    {lv:3,c:"近代史・五四運動",q:"1919 年五四運動的直接導火線是？",a:"巴黎和會中國外交失敗",o:["巴黎和會中國外交失敗","日本提出二十一條","袁世凱稱帝","軍閥混戰"],h:"巴黎和會將德國在山東權益轉讓日本，引發學生示威。"},
+    {lv:3,c:"近代史・國共內戰",q:"1949 年國共內戰結束後，中華民國政府遷往？",a:"台灣",o:["台灣","海南島","香港","菲律賓"],h:"1949 年 12 月中華民國政府遷台，以台北為臨時首都。"},
+    {lv:3,c:"近代史・文化大革命",q:"中國文化大革命發生的時間約在？",a:"1966-1976 年",o:["1966-1976 年","1949-1959 年","1956-1966 年","1976-1986 年"],h:"文革由毛澤東發動，造成十年社會動盪。"},
+    {lv:1,c:"台灣史・經濟奇蹟",q:"1960-1990 年代台灣經濟高速成長，被稱為？",a:"亞洲四小龍",o:["亞洲四小龍","金磚四國","G7","東協十國"],h:"台灣、韓國、香港、新加坡合稱「亞洲四小龍」。"}
+  ];
+  histTWMore.forEach(q=>HS_BANK.hist_tw_cn.push(q));
+
+  // --- 世界歷史 擴充 ---
+  const histWMore=[
+    {lv:1,c:"上古・美索不達米亞",q:"世界最早的文字「楔形文字」出現在哪個文明？",a:"蘇美文明",o:["蘇美文明","埃及文明","印度文明","中國文明"],h:"蘇美人在美索不達米亞發明楔形文字，約公元前3400年。"},
+    {lv:1,c:"上古・埃及",q:"古埃及人用來書寫的植物纖維紙是？",a:"莎草紙",o:["莎草紙","羊皮紙","竹簡","宣紙"],h:"莎草紙由尼羅河畔的莎草製成，是最早的書寫材料之一。"},
+    {lv:1,c:"上古・希臘",q:"古希臘城邦中，以軍事紀律聞名的是？",a:"斯巴達",o:["斯巴達","雅典","科林斯","底比斯"],h:"斯巴達以嚴格的軍事訓練聞名，全民皆兵。"},
+    {lv:1,c:"上古・羅馬",q:"羅馬共和國的最高行政官員稱為？",a:"執政官",o:["執政官","國王","皇帝","元老"],h:"羅馬共和國設兩名執政官，任期一年，互相牽制。"},
+    {lv:1,c:"上古・波斯",q:"波斯帝國的創建者是？",a:"居魯士大帝",o:["居魯士大帝","大流士","亞歷山大","漢摩拉比"],h:"居魯士二世約在公元前550年建立阿契美尼德王朝。"},
+    {lv:1,c:"上古・中國",q:"中國最早的朝代夏朝之後的王朝是？",a:"商朝",o:["商朝","周朝","秦朝","漢朝"],h:"中國古代朝代順序：夏→商→周。"},
+    {lv:1,c:"上古・佛教",q:"佛教的創始人是？",a:"釋迦牟尼（悉達多）",o:["釋迦牟尼（悉達多）","穆罕默德","耶穌","孔子"],h:"釋迦牟尼約公元前563年出生於今尼泊爾。"},
+    {lv:2,c:"近代・美國獨立",q:"美國獨立宣言發表於哪一年？",a:"1776 年",o:["1776 年","1789 年","1812 年","1865 年"],h:"1776 年 7 月 4 日發表獨立宣言，脫離英國統治。"},
+    {lv:2,c:"近代・拿破崙",q:"拿破崙最終戰敗的戰役是？",a:"滑鐵盧戰役",o:["滑鐵盧戰役","奧斯特里茨戰役","特拉法加海戰","萊比錫戰役"],h:"1815 年滑鐵盧戰役，拿破崙敗於英普聯軍，被流放。"},
+    {lv:2,c:"近代・殖民",q:"哥倫布於 1492 年受哪國資助航行發現美洲？",a:"西班牙",o:["西班牙","葡萄牙","英國","法國"],h:"西班牙女王伊莎貝拉資助哥倫布西航。"},
+    {lv:2,c:"近代・科學革命",q:"提出「日心說」的天文學家是？",a:"哥白尼",o:["哥白尼","伽利略","牛頓","克卜勒"],h:"哥白尼提出太陽為中心的宇宙模型，挑戰地心說。"},
+    {lv:2,c:"近代・蒸汽機",q:"改良蒸汽機使工業革命加速的發明家是？",a:"瓦特",o:["瓦特","史蒂芬生","愛迪生","富蘭克林"],h:"瓦特改良紐科門蒸汽機，大幅提高效率。"},
+    {lv:3,c:"現代・俄國革命",q:"1917 年俄國十月革命的領導者是？",a:"列寧",o:["列寧","史達林","托洛茨基","沙皇尼古拉二世"],h:"列寧領導布爾什維克黨推翻臨時政府，建立蘇維埃政權。"},
+    {lv:3,c:"現代・經濟大蕭條",q:"1929 年經濟大蕭條始於哪國？",a:"美國",o:["美國","英國","德國","法國"],h:"1929 年美國股市崩盤引發全球經濟大蕭條。"},
+    {lv:3,c:"現代・太空競賽",q:"1969 年首次登陸月球的太空人是？",a:"阿姆斯壯",o:["阿姆斯壯","乘組奧德林","乘組柯林斯","加加林"],h:"阿波羅11號任務，阿姆斯壯成為第一個踏上月球的人。"},
+    {lv:3,c:"現代・歐盟",q:"歐洲聯盟（EU）的前身是？",a:"歐洲經濟共同體（EEC）",o:["歐洲經濟共同體（EEC）","北約（NATO）","華沙公約","國際聯盟"],h:"1957 年羅馬條約成立 EEC，1993 年改為歐盟。"},
+    {lv:3,c:"現代・全球化",q:"世界貿易組織（WTO）成立於哪一年？",a:"1995 年",o:["1995 年","1945 年","1980 年","2001 年"],h:"WTO 於 1995 年取代 GATT，總部設在日內瓦。"},
+    {lv:1,c:"上古・亞歷山大",q:"亞歷山大大帝是哪個國家的國王？",a:"馬其頓",o:["馬其頓","希臘","波斯","埃及"],h:"亞歷山大是馬其頓國王，征服了波斯帝國。"},
+    {lv:2,c:"近代・明治維新",q:"日本明治維新始於哪一年？",a:"1868 年",o:["1868 年","1853 年","1895 年","1912 年"],h:"1868 年明治天皇即位，推動全面西化改革。"},
+    {lv:3,c:"現代・中東衝突",q:"以色列建國的年份是？",a:"1948 年",o:["1948 年","1967 年","1956 年","1979 年"],h:"1948 年 5 月 14 日以色列宣布獨立建國。"}
+  ];
+  histWMore.forEach(q=>HS_BANK.hist_world.push(q));
+
+  // --- 第二波：生物繼續擴充到每級 30+ ---
+  const bioMore2=[
+    {lv:1,c:"國一生物・細胞",q:"動物細胞和植物細胞都具有的構造是？",a:"細胞膜",o:["細胞膜","細胞壁","葉綠體","液胞"],h:"細胞膜是所有細胞都有的構造，細胞壁和葉綠體只有植物有。"},
+    {lv:1,c:"國一生物・消化",q:"人體消化澱粉的第一個器官是？",a:"口腔",o:["口腔","胃","小腸","大腸"],h:"唾液中含有澱粉酶，在口腔就開始分解澱粉。"},
+    {lv:1,c:"國一生物・循環",q:"人體的血液循環中，將血液從心臟送出的血管是？",a:"動脈",o:["動脈","靜脈","微血管","淋巴管"],h:"動脈管壁厚、彈性大，負責將血液送離心臟。"},
+    {lv:1,c:"國一生物・生殖",q:"被子植物靠什麼構造吸引昆蟲來幫助授粉？",a:"花瓣（花冠）",o:["花瓣（花冠）","根","莖","葉"],h:"鮮豔的花瓣和花蜜吸引昆蟲，促進異花授粉。"},
+    {lv:1,c:"國一生物・動物分類",q:"下列哪一種動物是無脊椎動物？",a:"蝴蝶",o:["蝴蝶","鯊魚","青蛙","麻雀"],h:"昆蟲（如蝴蝶）屬於節肢動物門，沒有脊椎骨。"},
+    {lv:1,c:"國一生物・光合作用",q:"光合作用的場所是細胞中的哪個構造？",a:"葉綠體",o:["葉綠體","粒線體","核糖體","細胞核"],h:"葉綠體含有葉綠素，能吸收光能進行光合作用。"},
+    {lv:1,c:"國一生物・五界",q:"細菌屬於生物分類五界中的哪一界？",a:"原核生物界",o:["原核生物界","原生生物界","植物界","真菌界"],h:"細菌沒有核膜包覆的細胞核，屬於原核生物。"},
+    {lv:1,c:"國一生物・蒸散作用",q:"植物葉片表面的氣孔主要負責什麼功能？",a:"氣體交換與蒸散",o:["氣體交換與蒸散","吸收養分","進行光合作用","儲存水分"],h:"氣孔開閉控制 CO₂ 進入與水蒸氣散出。"},
+    {lv:2,c:"國二生物・DNA",q:"DNA 的全名是？",a:"去氧核糖核酸",o:["去氧核糖核酸","核糖核酸","胺基酸","脂肪酸"],h:"DNA = Deoxyribonucleic acid，攜帶遺傳訊息。"},
+    {lv:2,c:"國二生物・孟德爾",q:"孟德爾遺傳實驗使用的植物是？",a:"豌豆",o:["豌豆","玉米","果蠅","小麥"],h:"孟德爾用豌豆做雜交實驗，發現遺傳的基本定律。"},
+    {lv:2,c:"國二生物・顯隱性",q:"Aa 基因型的個體，其表現型為？",a:"顯性性狀",o:["顯性性狀","隱性性狀","中間型","無法判斷"],h:"只要有一個顯性基因 A，就表現顯性性狀。"},
+    {lv:2,c:"國二生物・內分泌",q:"人體中控制新陳代謝速率的激素是？",a:"甲狀腺素",o:["甲狀腺素","胰島素","腎上腺素","生長激素"],h:"甲狀腺素促進新陳代謝，分泌過多會甲亢。"},
+    {lv:2,c:"國二生物・消化酵素",q:"胃液中的酵素主要分解哪種營養素？",a:"蛋白質",o:["蛋白質","醣類","脂質","維生素"],h:"胃蛋白酶（pepsin）在酸性環境下分解蛋白質。"},
+    {lv:2,c:"國二生物・循環系統",q:"人體心臟有幾個腔室？",a:"四個",o:["四個","兩個","三個","一個"],h:"左心房、右心房、左心室、右心室，共四個腔室。"},
+    {lv:2,c:"國二生物・適應",q:"北極熊的白色毛皮屬於哪種適應？",a:"保護色",o:["保護色","警戒色","擬態","共生"],h:"白色毛皮與雪地融合，是保護色的例子。"},
+    {lv:3,c:"國三生物・生態平衡",q:"在生態系中，分解者的主要角色是？",a:"分解有機物回歸無機環境",o:["分解有機物回歸無機環境","製造氧氣","捕食其他生物","提供遮蔽"],h:"細菌、真菌等分解者將死亡的有機物分解為無機養分。"},
+    {lv:3,c:"國三生物・溫室效應",q:"下列哪種氣體不是主要的溫室氣體？",a:"氧氣",o:["氧氣","二氧化碳","甲烷","水蒸氣"],h:"主要溫室氣體有 CO₂、CH₄、N₂O、水蒸氣。O₂ 不是。"},
+    {lv:3,c:"國三生物・生物多樣性",q:"保護生物多樣性最有效的方法是？",a:"棲地保育",o:["棲地保育","大量圈養","引進外來種","增加獵捕"],h:"保護原始棲地才能維持整個生態系的完整性。"},
+    {lv:3,c:"國三生物・演化證據",q:"不同物種具有相似的骨骼構造（如人手與蝙蝠翅膀），這稱為？",a:"同源器官",o:["同源器官","同功器官","痕跡器官","適應器官"],h:"同源器官結構相似但功能不同，證明共同祖先。"},
+    {lv:3,c:"國三生物・PCR",q:"PCR 技術的主要功能是？",a:"大量複製特定 DNA 片段",o:["大量複製特定 DNA 片段","測量蛋白質","分離細胞","觀察細菌"],h:"PCR = 聚合酶連鎖反應，可快速增幅少量 DNA。"},
+    {lv:3,c:"國三生物・抗藥性",q:"濫用抗生素可能造成什麼後果？",a:"細菌產生抗藥性",o:["細菌產生抗藥性","病毒消失","免疫力增強","紅血球增加"],h:"抗藥性細菌因天擇存活下來並繁殖，使抗生素失效。"},
+    {lv:1,c:"國一生物・食物鏈",q:"在食物鏈中，草→兔子→老鷹，兔子屬於？",a:"初級消費者",o:["初級消費者","生產者","二級消費者","分解者"],h:"直接吃植物（生產者）的動物是初級消費者。"},
+    {lv:2,c:"國二生物・性染色體",q:"人類男性的性染色體組合是？",a:"XY",o:["XY","XX","XXY","YY"],h:"女性 XX，男性 XY。Y 染色體決定男性性別。"},
+    {lv:3,c:"國三生物・外來種",q:"外來入侵種對生態系的主要威脅是？",a:"競爭或捕食原生物種",o:["競爭或捕食原生物種","增加生物多樣性","改善土壤品質","促進授粉"],h:"外來種沒有天敵，會排擠原生物種甚至導致滅絕。"}
+  ];
+  bioMore2.forEach(q=>HS_BANK.bio.push(q));
+
+  // --- 歷史繼續擴充 ---
+  const histTW2=[
+    {lv:1,c:"台灣史・清代",q:"清代台灣最大的民變事件是？",a:"林爽文事件",o:["林爽文事件","朱一貴事件","戴潮春事件","霧社事件"],h:"1786-1788 年林爽文事件是清代台灣規模最大的民變。"},
+    {lv:1,c:"台灣史・日治建設",q:"日治時期建造的嘉南大圳，主要灌溉哪個平原？",a:"嘉南平原",o:["嘉南平原","台北盆地","花東縱谷","屏東平原"],h:"八田與一設計嘉南大圳，1930 年完工，灌溉面積全台最大。"},
+    {lv:1,c:"台灣史・戒嚴",q:"台灣戒嚴時期從 1949 年到哪一年解嚴？",a:"1987 年",o:["1987 年","1996 年","1979 年","2000 年"],h:"蔣經國於 1987 年 7 月 15 日宣布解嚴。"},
+    {lv:1,c:"台灣史・二二八",q:"二二八事件發生在哪一年？",a:"1947 年",o:["1947 年","1949 年","1945 年","1950 年"],h:"1947 年 2 月 28 日因查緝私菸引發全島性衝突。"},
+    {lv:2,c:"中國史・科舉",q:"中國的科舉制度從哪個朝代正式開始？",a:"隋朝",o:["隋朝","唐朝","宋朝","漢朝"],h:"隋煬帝開設進士科，唐朝時制度完善。"},
+    {lv:2,c:"中國史・唐朝",q:"唐朝的第二位皇帝，以「貞觀之治」聞名的是？",a:"唐太宗",o:["唐太宗","唐高祖","唐玄宗","武則天"],h:"李世民（唐太宗）開創貞觀之治，被稱為明君。"},
+    {lv:2,c:"中國史・清朝",q:"清朝時期的「百日維新」由哪位皇帝主導？",a:"光緒帝",o:["光緒帝","康熙帝","雍正帝","宣統帝"],h:"1898 年光緒帝推動戊戌變法，僅維持 103 天。"},
+    {lv:2,c:"中國史・春秋戰國",q:"「百家爭鳴」主要發生在哪個時期？",a:"春秋戰國",o:["春秋戰國","秦漢","魏晉南北朝","隋唐"],h:"諸子百家（儒、道、墨、法等）在春秋戰國時期活躍。"},
+    {lv:3,c:"近代史・洋務運動",q:"「師夷長技以制夷」代表的是哪個自強運動？",a:"洋務運動",o:["洋務運動","戊戌變法","辛亥革命","新文化運動"],h:"洋務運動（1861-1894）主張學習西方技術來強國。"},
+    {lv:3,c:"近代史・辛亥革命",q:"辛亥革命推翻了哪一個朝代？",a:"清朝",o:["清朝","明朝","元朝","宋朝"],h:"1911 年辛亥革命推翻清朝，建立中華民國。"},
+    {lv:3,c:"近代史・抗日",q:"1937 年全面抗戰爆發的導火線事件是？",a:"盧溝橋事件",o:["盧溝橋事件","九一八事變","珍珠港事件","西安事變"],h:"1937 年 7 月 7 日盧溝橋事件引發中日全面戰爭。"},
+    {lv:1,c:"台灣史・原住民文化",q:"台灣原住民中，以「飛魚祭」聞名的是？",a:"達悟族",o:["達悟族","阿美族","排灣族","泰雅族"],h:"蘭嶼的達悟族有獨特的飛魚文化和地下屋。"},
+    {lv:2,c:"中國史・造紙",q:"中國四大發明之一的造紙術，改良者是？",a:"蔡倫",o:["蔡倫","畢昇","張衡","華佗"],h:"東漢蔡倫改良造紙術，使紙張普及。"},
+    {lv:3,c:"近代史・經濟改革",q:"1978 年中國推行改革開放政策的領導人是？",a:"鄧小平",o:["鄧小平","毛澤東","周恩來","江澤民"],h:"鄧小平提出「改革開放」，設立經濟特區。"}
+  ];
+  histTW2.forEach(q=>HS_BANK.hist_tw_cn.push(q));
+
+  const histW2=[
+    {lv:1,c:"上古・漢摩拉比",q:"人類史上最早的成文法典之一是？",a:"漢摩拉比法典",o:["漢摩拉比法典","十二銅表法","拿破崙法典","大憲章"],h:"古巴比倫的漢摩拉比法典約公元前1750年。"},
+    {lv:1,c:"上古・基督教",q:"基督教的經典是？",a:"聖經",o:["聖經","古蘭經","佛經","吠陀經"],h:"聖經分為舊約和新約，是基督教的核心經典。"},
+    {lv:1,c:"上古・奧運",q:"古代奧林匹克運動會起源於哪個文明？",a:"古希臘",o:["古希臘","古羅馬","古埃及","古印度"],h:"公元前776年在希臘奧林匹亞舉辦第一屆。"},
+    {lv:2,c:"近代・三十年戰爭",q:"1648 年結束三十年戰爭的和約是？",a:"西發里亞和約",o:["西發里亞和約","凡爾賽條約","維也納會議","巴黎和約"],h:"西發里亞和約確立了主權國家體系。"},
+    {lv:2,c:"近代・維也納會議",q:"拿破崙戰爭後恢復歐洲秩序的會議是？",a:"維也納會議",o:["維也納會議","巴黎和會","雅爾達會議","波茨坦會議"],h:"1814-1815 年維也納會議重建歐洲均勢。"},
+    {lv:2,c:"近代・美國南北戰爭",q:"美國南北戰爭期間，發表《解放奴隸宣言》的總統是？",a:"林肯",o:["林肯","華盛頓","傑佛遜","羅斯福"],h:"1863 年林肯簽署《解放奴隸宣言》。"},
+    {lv:3,c:"現代・馬歇爾計畫",q:"二戰後美國援助歐洲復興的計畫稱為？",a:"馬歇爾計畫",o:["馬歇爾計畫","門羅主義","杜魯門主義","新政"],h:"1948-1952 年馬歇爾計畫大量援助西歐重建。"},
+    {lv:3,c:"現代・古巴飛彈危機",q:"1962 年古巴飛彈危機的兩個對峙國家是？",a:"美國與蘇聯",o:["美國與蘇聯","美國與中國","英國與德國","法國與俄國"],h:"蘇聯在古巴部署核彈，美蘇對峙 13 天後蘇聯撤走。"},
+    {lv:3,c:"現代・蘇聯解體",q:"蘇聯正式解體的年份是？",a:"1991 年",o:["1991 年","1989 年","1985 年","1993 年"],h:"1991 年 12 月 25 日戈巴契夫辭職，蘇聯正式解體。"},
+    {lv:1,c:"上古・中國周朝",q:"周朝的政治制度以什麼為核心？",a:"封建制度",o:["封建制度","科舉制度","郡縣制","內閣制"],h:"周天子分封諸侯，建立封建（分封）制度。"},
+    {lv:2,c:"近代・鴉片戰爭",q:"第一次鴉片戰爭後簽訂的條約是？",a:"南京條約",o:["南京條約","馬關條約","辛丑條約","天津條約"],h:"1842 年南京條約割讓香港島給英國。"},
+    {lv:3,c:"現代・聯合國",q:"聯合國成立的年份是？",a:"1945 年",o:["1945 年","1918 年","1950 年","1939 年"],h:"1945 年 10 月 24 日聯合國正式成立。"}
+  ];
+  histW2.forEach(q=>HS_BANK.hist_world.push(q));
+
+  // --- 理化/物理/化學 再加 dyn ---
+  const sciDyn2=[
+    {lv:1,c:"國二理化・溫度換算",dyn:()=>{let c=r(0,100),f=Number((c*9/5+32).toFixed(1));return{c:"國二理化・溫度換算",q:`攝氏 ${c}°C 換算成華氏是多少°F？`,a:String(f),o:[String(f),String(c+32),String(Number((c*5/9+32).toFixed(1))),String(c*2)],h:`°F = °C × 9/5 + 32 = ${c}×9/5+32 = ${f}`}}},
+    {lv:2,c:"國二理化・功的計算",dyn:()=>{let f=r(10,100),d=r(1,20),w=f*d;return{c:"國二理化・功的計算",q:`水平施力 ${f} N 推動物體 ${d} m，做了多少功（J）？`,a:String(w),o:[String(w),String(f+d),String(Number((f/d).toFixed(1))),String(f*f)],h:`W = F×d = ${f}×${d} = ${w} J`}}},
+    {lv:3,c:"國三理化・質量守恆",dyn:()=>{let a=r(10,50),b=r(10,50),tot=a+b;return{c:"國三理化・質量守恆",q:`反應前兩物質質量分別為 ${a}g 和 ${b}g，反應後生成物總質量是？`,a:`${tot}g`,o:[`${tot}g`,`${a}g`,`${b}g`,`${a*b}g`],h:`質量守恆：反應前後總質量不變 = ${a}+${b} = ${tot}g`}}}
+  ];
+  sciDyn2.forEach(q=>HS_BANK.sci.push(q));
+
+  const phyDyn2=[
+    {lv:1,c:"高一物理・位能",dyn:()=>{let m=r(1,20),h=r(1,30),pe=Number((m*9.8*h).toFixed(1));return{c:"高一物理・位能",q:`質量 ${m} kg 的物體在 ${h} m 高處的重力位能是多少 J？（g=9.8）`,a:String(pe),o:[String(pe),String(m*h),String(Number((0.5*m*h).toFixed(1))),String(m+h)],h:`PE = mgh = ${m}×9.8×${h} = ${pe}`}}},
+    {lv:2,c:"高二物理・電功率",dyn:()=>{let p=r(50,2000),t=r(1,10),e=Number((p*t/1000).toFixed(2));return{c:"高二物理・電功率",q:`${p}W 的電器使用 ${t} 小時，消耗多少度電（kWh）？`,a:String(e),o:[String(e),String(p*t),String(Number((p/t).toFixed(2))),String(p+t)],h:`度 = P×t/1000 = ${p}×${t}/1000 = ${e} kWh`}}},
+    {lv:3,c:"高三物理・加速度",dyn:()=>{let v1=r(0,20),v2=r(v1+5,50),t=r(2,10),a=Number(((v2-v1)/t).toFixed(2));return{c:"高三物理・加速度",q:`物體從 ${v1} m/s 加速到 ${v2} m/s，花了 ${t} 秒，加速度是？`,a:`${a} m/s²`,o:[`${a} m/s²`,`${v2-v1} m/s²`,`${v1+v2} m/s²`,`${Number((v2/t).toFixed(2))} m/s²`],h:`a = Δv/Δt = (${v2}-${v1})/${t} = ${a} m/s²`}}}
+  ];
+  phyDyn2.forEach(q=>HS_BANK.phy.push(q));
+
+  const chemDyn2=[
+    {lv:1,c:"高一化學・密度",dyn:()=>{let m=r(10,200),v=r(5,50),d=Number((m/v).toFixed(2));return{c:"高一化學・密度",q:`物質質量 ${m}g、體積 ${v}mL，密度是多少 g/mL？`,a:String(d),o:[String(d),String(m+v),String(Number((v/m).toFixed(2))),String(m*v)],h:`ρ = m/V = ${m}/${v} = ${d} g/mL`}}},
+    {lv:2,c:"高二化學・pH值",dyn:()=>{let h=r(1,6),ph=h;return{c:"高二化學・pH值",q:`[H⁺]=10⁻${h} M 的溶液，pH 值是多少？`,a:String(ph),o:[String(ph),String(14-ph),String(ph*2),String(ph+7)],h:`pH = -log[H⁺] = -log(10⁻${h}) = ${h}`}}},
+    {lv:3,c:"高三化學・理想氣體",dyn:()=>{let n=r(1,5),t=r(273,373),p=1,v=Number((n*0.082*t/p).toFixed(1));return{c:"高三化學・理想氣體",q:`${n} mol 氣體在 ${t}K、${p} atm 下體積約多少 L？(R=0.082)`,a:String(v),o:[String(v),String(n*22.4),String(Number((n*t).toFixed(1))),String(Number((v/2).toFixed(1)))],h:`PV=nRT → V=${n}×0.082×${t}/${p} = ${v} L`}}}
+  ];
+  chemDyn2.forEach(q=>HS_BANK.chem.push(q));
+
+  // --- 生物 dyn 生成器（計算型題目） ---
+  const bioDyn=[
+    {lv:1,c:"國一生物・細胞分裂",dyn:()=>{let n=r(1,6),cells=Math.pow(2,n);return{c:"國一生物・細胞分裂",q:`一個細胞經過 ${n} 次有絲分裂後，共有多少個細胞？`,a:String(cells),o:[String(cells),String(n*2),String(n+1),String(cells*2)],h:`每次分裂數目加倍：2^${n} = ${cells}`}}},
+    {lv:1,c:"國一生物・心跳計算",dyn:()=>{let bpm=r(60,100),min=r(2,30),total=bpm*min;return{c:"國一生物・心跳計算",q:`心跳速率每分鐘 ${bpm} 下，${min} 分鐘共跳幾下？`,a:String(total),o:[String(total),String(bpm+min),String(Number((bpm/min).toFixed(1))),String(bpm*2)],h:`${bpm} × ${min} = ${total} 下`}}},
+    {lv:2,c:"國二生物・遺傳比例",dyn:()=>{let p1='Aa',p2='Aa',q_text='兩個 Aa 基因型的親代雜交';return{c:"國二生物・遺傳比例",q:`${q_text}，子代出現隱性性狀（aa）的機率是？`,a:'1/4（25%）',o:['1/4（25%）','1/2（50%）','3/4（75%）','0%'],h:'Aa × Aa → AA:Aa:aa = 1:2:1，aa 佔 1/4'}}},
+    {lv:2,c:"國二生物・呼吸頻率",dyn:()=>{let rate=r(12,20),min=r(5,30),total=rate*min;return{c:"國二生物・呼吸頻率",q:`安靜時呼吸每分鐘 ${rate} 次，${min} 分鐘共呼吸幾次？`,a:String(total),o:[String(total),String(rate+min),String(rate*2),String(total+rate)],h:`${rate} × ${min} = ${total} 次`}}},
+    {lv:3,c:"國三生物・族群成長",dyn:()=>{let n0=r(100,500),rate=r(2,5),gen=r(1,4),nf=n0*Math.pow(rate,gen);return{c:"國三生物・族群成長",q:`某族群初始 ${n0} 隻，每代增為 ${rate} 倍，${gen} 代後有多少隻？`,a:String(nf),o:[String(nf),String(n0*rate),String(n0+rate*gen),String(n0*gen)],h:`${n0} × ${rate}^${gen} = ${nf}`}}},
+    {lv:3,c:"國三生物・能量金字塔",dyn:()=>{let base=r(5000,20000),eff=10;let l1=base,l2=l1*eff/100,l3=l2*eff/100;return{c:"國三生物・能量金字塔",q:`生產者能量 ${l1} kcal，能量傳遞效率 10%，二級消費者可獲得多少 kcal？`,a:String(l3),o:[String(l3),String(l2),String(l1),String(l3*10)],h:`${l1}→${l2}→${l3}，每級只傳 10%`}}},
+    {lv:1,c:"國一生物・光合作用",dyn:()=>{let items=['二氧化碳','水','光能'],need=pk(items),products=['葡萄糖','氧氣'];return{c:"國一生物・光合作用",q:`光合作用需要的原料不包括下列哪一項？`,a:'氧氣',o:['氧氣','二氧化碳','水','光能'],h:'光合作用：CO₂ + H₂O + 光能 → 葡萄糖 + O₂，氧氣是產物不是原料'}}},
+    {lv:2,c:"國二生物・血型遺傳",dyn:()=>{let types=['A型(I^Ai)','B型(I^Bi)','AB型(I^AI^B)','O型(ii)'];return{c:"國二生物・血型遺傳",q:`父親 O 型（ii）母親 AB 型（I^AI^B），子女可能的血型是？`,a:'A型或B型',o:['A型或B型','只有AB型','只有O型','A、B、AB、O都有可能'],h:'ii × I^AI^B → I^Ai 或 I^Bi，子女為 A 型或 B 型'}}}
+  ];
+  bioDyn.forEach(q=>HS_BANK.bio.push(q));
+
+  // --- 歷史 dyn（年代排序題） ---
+  const histEvents={
+    tw:[
+      {e:'荷蘭人佔領台灣',y:1624},{e:'鄭成功收復台灣',y:1661},{e:'清朝將台灣納入版圖',y:1683},
+      {e:'牡丹社事件',y:1874},{e:'台灣建省',y:1885},{e:'馬關條約割讓台灣',y:1895},
+      {e:'霧社事件',y:1930},{e:'台灣光復',y:1945},{e:'二二八事件',y:1947},
+      {e:'三七五減租',y:1949},{e:'韓戰爆發',y:1950},{e:'台灣解嚴',y:1987},{e:'總統直選',y:1996},
+      {e:'政黨輪替',y:2000}
+    ],
+    cn:[
+      {e:'秦始皇統一六國',y:-221},{e:'漢武帝獨尊儒術',y:-134},{e:'三國鼎立',y:220},
+      {e:'隋朝建立',y:581},{e:'唐朝建立',y:618},{e:'宋朝建立',y:960},{e:'元朝建立',y:1271},
+      {e:'明朝建立',y:1368},{e:'清朝建立',y:1644},{e:'鴉片戰爭',y:1840},
+      {e:'太平天國',y:1851},{e:'甲午戰爭',y:1894},{e:'辛亥革命',y:1911},{e:'五四運動',y:1919},
+      {e:'中華人民共和國成立',y:1949}
+    ],
+    world:[
+      {e:'古希臘奧運會',y:-776},{e:'羅馬共和國建立',y:-509},{e:'西羅馬帝國滅亡',y:476},
+      {e:'十字軍東征開始',y:1096},{e:'文藝復興開始',y:1350},{e:'哥倫布發現美洲',y:1492},
+      {e:'宗教改革',y:1517},{e:'英國光榮革命',y:1688},{e:'法國大革命',y:1789},
+      {e:'工業革命',y:1760},{e:'美國獨立宣言',y:1776},{e:'一戰爆發',y:1914},
+      {e:'二戰爆發',y:1939},{e:'聯合國成立',y:1945},{e:'柏林圍牆倒塌',y:1989}
+    ]
+  };
+
+  function makeHistDynQ(lv,pool,label){
+    return{lv,c:label,dyn:()=>{
+      const items=pool.slice().sort(()=>Math.random()-0.5);
+      const a=items[0],b=items[1];
+      const earlier=a.y<b.y?a:b, later=a.y>b.y?a:b;
+      if(Math.random()>0.5){
+        return{c:label,q:`「${earlier.e}」和「${later.e}」哪個比較早發生？`,a:earlier.e,o:[earlier.e,later.e,items[2]?items[2].e:'以上皆非',items[3]?items[3].e:'無法判斷'],h:`${earlier.e}（${earlier.y>0?earlier.y+'年':'公元前'+(-earlier.y)+'年'}）早於 ${later.e}（${later.y>0?later.y+'年':'公元前'+(-later.y)+'年'}）`};
+      }else{
+        const yr=earlier.y>0?earlier.y+'年':'公元前'+(-earlier.y)+'年';
+        const decade=earlier.y>0?Math.floor(earlier.y/100)+1+'世紀':'公元前'+Math.floor((-earlier.y)/100+1)+'世紀';
+        const fakeYrs=[earlier.y+(Math.random()>0.5?100:-100),earlier.y+50,earlier.y-50].map(y=>y>0?y+'年':'公元前'+(-y)+'年');
+        return{c:label,q:`「${earlier.e}」大約發生在哪一年？`,a:yr,o:shuf([yr,...fakeYrs.slice(0,3)]),h:`${earlier.e}發生在 ${yr}`};
+      }
+    }};
+  }
+
+  // 每個歷史科目每個 level 加 5 個 dyn
+  for(let i=0;i<5;i++) HS_BANK.hist_tw_cn.push(makeHistDynQ(1,histEvents.tw,'台灣史・年代排序'));
+  for(let i=0;i<5;i++) HS_BANK.hist_tw_cn.push(makeHistDynQ(2,histEvents.cn,'中國史・年代排序'));
+  for(let i=0;i<5;i++) HS_BANK.hist_tw_cn.push(makeHistDynQ(3,histEvents.cn.concat(histEvents.tw),'近代史・年代排序'));
+  for(let i=0;i<5;i++) HS_BANK.hist_world.push(makeHistDynQ(1,histEvents.world.filter(e=>e.y<500),'上古史・年代排序'));
+  for(let i=0;i<5;i++) HS_BANK.hist_world.push(makeHistDynQ(2,histEvents.world.filter(e=>e.y>=1350&&e.y<1900),'近代史・年代排序'));
+  for(let i=0;i<5;i++) HS_BANK.hist_world.push(makeHistDynQ(3,histEvents.world.filter(e=>e.y>=1900),'現代史・年代排序'));
+})();
 
 
 
@@ -682,7 +1173,7 @@ const HS_BANK={
 // ================= IndexedDB 瀏覽器永久資料庫引擎 (專治本機 file:// 重開消失問題) =================
 let rpgSave={
   created:false,
-  hero:{name:'知識見習生',gender:'boy',height:150,weight:3},
+  hero:{name:'知識見習生',gender:'boy',height:150,weight:3,job:'villager'},
   exp:0,
   score:0,
   progress:{}
@@ -733,6 +1224,11 @@ async function initAndLoadRPG(){
   if(rpgSave.created){
     showHub();
   }else{
+    tempHero={...rpgSave.hero};
+    if(tempHero.hairColor===undefined) tempHero.hairColor=0;
+    if(tempHero.eyeColor===undefined) tempHero.eyeColor=0;
+    buildColorPicks('hair-picks',HAIR_OPTS,'hairColor');
+    buildColorPicks('eye-picks',EYE_OPTS,'eyeColor');
     updatePreview();
   }
 }
@@ -811,6 +1307,59 @@ function saveRPG(){
 const WEIGHT_LABELS=['','纖細體型','輕盈體型','標準體型','健壯體型','重裝體型'];
 const TITLES=['知識見習生','青銅解題者','白銀學者','黃金賢者','白金大法師','鑽石大宗師','傳說知識王'];
 
+// ================= 職業轉職系統 =================
+const JOB_LIST=[
+  {id:'villager',name:'村民',icon:'🧑‍🌾',desc:'尚未轉職的冒險新手',color:'#94A3B8',req:0},
+  {id:'swordsman',name:'劍士',icon:'⚔️',desc:'近戰物理攻擊型，答對加成 +5 分',color:'#EF4444',req:10},
+  {id:'archer',name:'弓箭手',icon:'🏹',desc:'遠程精準型，提示更清晰',color:'#22C55E',req:10},
+  {id:'mage',name:'法師',icon:'🔮',desc:'魔法智慧型，經驗值加成 +20%',color:'#8B5CF6',req:10},
+  {id:'paladin',name:'聖騎士',icon:'🛡️',desc:'防禦型，答錯少扣一顆心',color:'#F59E0B',req:25},
+  {id:'assassin',name:'刺客',icon:'🗡️',desc:'暗殺型，限時內答對雙倍分數',color:'#6366F1',req:25},
+  {id:'healer',name:'牧師',icon:'💚',desc:'治癒型，每關開始多一顆心',color:'#10B981',req:25},
+  {id:'sage',name:'大賢者',icon:'📖',desc:'終極智者，所有加成合一',color:'#FBBF24',req:50}
+];
+
+function getTotalStars(){
+  let s=0;
+  Object.values(rpgSave.progress).forEach(p=>{s+=Object.values(p.stars||{}).reduce((a,b)=>a+b,0);});
+  return s;
+}
+
+function getJobInfo(){
+  const jid=rpgSave.hero.job||'villager';
+  return JOB_LIST.find(j=>j.id===jid)||JOB_LIST[0];
+}
+
+function openJobChange(){
+  const totalStars=getTotalStars();
+  let html='<div style="text-align:center;margin-bottom:12px"><button class="btn-top" onclick="showHub()">⬅️ 返回大廳</button> <span style="font-size:20px;font-weight:900;color:#FBBF24;margin-left:12px">🎖️ 轉職神殿</span> <span class="bg" style="margin-left:8px">⭐ 累計星數: '+totalStars+'</span></div>';
+  html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">';
+  JOB_LIST.forEach(j=>{
+    const isActive=(rpgSave.hero.job||'villager')===j.id;
+    const canUse=totalStars>=j.req;
+    const bd=isActive?'#10B981':(canUse?j.color:'#334155');
+    const bg=isActive?'#064E3B':(canUse?'#1E293B':'#0F172A');
+    html+='<div style="background:'+bg+';border:2.5px solid '+bd+';border-radius:14px;padding:14px;text-align:center;'+(canUse?'cursor:pointer':'opacity:0.5')+'" '+(canUse&&!isActive?'onclick="selectJob(\''+j.id+'\')"':'')+'>';
+    html+='<div style="font-size:36px">'+j.icon+'</div>';
+    html+='<div style="font-size:15px;font-weight:900;color:'+j.color+';margin:6px 0">'+j.name+'</div>';
+    html+='<div style="font-size:12px;color:#94A3B8;min-height:32px">'+j.desc+'</div>';
+    html+='<div style="font-size:11px;color:'+(canUse?'#10B981':'#EF4444')+';margin-top:6px;font-weight:bold">'+(isActive?'✔ 目前職業':(canUse?'可轉職':'需要 '+j.req+' ⭐'))+'</div>';
+    html+='</div>';
+  });
+  html+='</div>';
+  document.getElementById('hub-view').innerHTML=html;
+  switchView('hub-view');
+}
+
+function selectJob(jid){
+  rpgSave.hero.job=jid;
+  playTone('win');
+  saveRPG();
+  const j=getJobInfo();
+  alert('🎉 成功轉職為「'+j.name+'」！\n'+j.desc);
+  showHub();
+}
+
 
 function getLevelInfo(){
   const lv=Math.floor(rpgSave.exp/100)+1;
@@ -828,7 +1377,8 @@ function updateHUD(){
   });
   document.getElementById('hud-avatar').innerHTML=renderHeroSVG(h,0.48);
   document.getElementById('hud-name').innerText=h.name;
-  document.getElementById('hud-lv').innerText=`Lv.${info.lv} ${info.title} (EXP ${info.curExp}/100)`;
+  const jobInfo=getJobInfo();
+  document.getElementById('hud-lv').innerText=`Lv.${info.lv} ${info.title} ｜ ${jobInfo.icon} ${jobInfo.name} (EXP ${info.curExp}/100)`;
   document.getElementById('exp-fill').style.width=`${info.curExp}%`;
   document.getElementById('tot-stars').innerText=totalStars;
   document.getElementById('tot-score').innerText=rpgSave.score;
@@ -852,12 +1402,32 @@ function updatePreview(){
   document.getElementById('preview-tag').innerText=`${tempHero.name} ・ ${tempHero.height} cm ・ ${WEIGHT_LABELS[tempHero.weight]}`;
   document.getElementById('preview-avatar').innerHTML=renderHeroSVG(tempHero,1.35);
 }
+const HAIR_OPTS=[['#1E293B','黑髮'],['#7C2D12','棕髮'],['#FACC15','金髮'],['#DC2626','紅髮'],['#6D28D9','紫髮'],['#F472B6','粉髮']];
+const EYE_OPTS=[['#0284C7','藍瞳'],['#9333EA','紫瞳'],['#059669','綠瞳'],['#D97706','琥珀'],['#DC2626','紅瞳'],['#1E293B','黑瞳']];
+
+function buildColorPicks(containerId, opts, heroKey){
+  const box=document.getElementById(containerId);
+  if(!box)return;
+  box.innerHTML='';
+  opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.style.cssText=`width:32px;height:32px;border-radius:50%;border:3px solid ${(tempHero[heroKey]||0)===i?'#FBBF24':'#475569'};background:${o[0]};cursor:pointer;transition:border-color .2s`;
+    btn.title=o[1];
+    btn.onclick=()=>{tempHero[heroKey]=i;buildColorPicks(containerId,opts,heroKey);updatePreview();};
+    box.appendChild(btn);
+  });
+}
+
 function openCreator(){
   tempHero={...rpgSave.hero};
+  if(tempHero.hairColor===undefined) tempHero.hairColor=0;
+  if(tempHero.eyeColor===undefined) tempHero.eyeColor=0;
   document.getElementById('inp-name').value=tempHero.name==='知識見習生'?'':tempHero.name;
   document.getElementById('rng-h').value=tempHero.height;
   document.getElementById('rng-w').value=tempHero.weight;
   setGender(tempHero.gender);
+  buildColorPicks('hair-picks',HAIR_OPTS,'hairColor');
+  buildColorPicks('eye-picks',EYE_OPTS,'eyeColor');
   switchView('create-view');
   document.getElementById('rpg-hud').style.display='none';
 }
@@ -881,20 +1451,48 @@ function switchView(vid){
 
 // ================= 榮譽分裝備商店系統 (含自動防呆建立畫面) =================
 const SHOP_ITEMS=[
+  // 武器 (7)
   {id:'flame_sword',slot:'wpn',name:'烈焰魔劍',icon:'🔥',price:150,desc:'燃燒烈火的紅蓮巨劍'},
   {id:'thunder_axe',slot:'wpn',name:'雷霆雙刃斧',icon:'⚡',price:250,desc:'蘊含閃電之力的重戰斧'},
   {id:'star_staff',slot:'wpn',name:'星辰魔法杖',icon:'🌟',price:200,desc:'凝聚星光的傳說魔杖'},
+  {id:'ice_bow',slot:'wpn',name:'冰霜弓',icon:'🏹',price:180,desc:'射出的箭矢帶有寒冰之力'},
+  {id:'shadow_dagger',slot:'wpn',name:'暗影雙匕',icon:'🗡️',price:160,desc:'刺客專用的暗夜利刃'},
+  {id:'holy_hammer',slot:'wpn',name:'聖光戰鎚',icon:'🔨',price:320,desc:'神殿騎士團鍛造的聖戰武器'},
+  {id:'dragon_lance',slot:'wpn',name:'屠龍長槍',icon:'🐉',price:450,desc:'傳說中唯一能貫穿龍鱗的神槍'},
+  // 頭飾 (7)
   {id:'catears',slot:'hat',name:'暗夜貓耳箍',icon:'🐱',price:120,desc:'超人氣萌系戰鬥頭飾'},
   {id:'wizard',slot:'hat',name:'大賢者尖帽',icon:'🧙',price:220,desc:'智慧滿點的紫金魔法帽'},
   {id:'crown',slot:'hat',name:'王者黃金冠',icon:'👑',price:400,desc:'象徵學霸巔峰的皇冠'},
+  {id:'bunny_ears',slot:'hat',name:'兔耳毛帽',icon:'🐰',price:100,desc:'萌度爆表的兔耳頭飾'},
+  {id:'pirate_hat',slot:'hat',name:'海盜船長帽',icon:'🏴‍☠️',price:180,desc:'征服七大海的霸氣三角帽'},
+  {id:'halo',slot:'hat',name:'天使光環',icon:'😇',price:350,desc:'聖潔光芒環繞頭頂的神聖飾品'},
+  {id:'ninja_mask',slot:'hat',name:'忍者面罩',icon:'🥷',price:200,desc:'隱匿氣息的暗夜忍者面具'},
+  // 披風 (6)
   {id:'crimson',slot:'cape',name:'赤紅戰神披風',icon:'🧣',price:180,desc:'熱血沸騰的深紅披風'},
   {id:'star_cape',slot:'cape',name:'星空幻彩披風',icon:'🌌',price:300,desc:'閃耀點點星光的神秘披風'},
-  {id:'wings',slot:'cape',name:'精靈翡翠光翼',icon:'🦋',price:500,desc:'背上長出夢幻精靈翅膀'}
+  {id:'wings',slot:'cape',name:'精靈翡翠光翼',icon:'🦋',price:500,desc:'背上長出夢幻精靈翅膀'},
+  {id:'ice_cape',slot:'cape',name:'冰晶斗篷',icon:'❄️',price:220,desc:'北境冰原的永凍斗篷'},
+  {id:'fire_wings',slot:'cape',name:'鳳凰烈焰翼',icon:'🔥',price:600,desc:'浴火重生的不死鳥之翼'},
+  {id:'rainbow_cape',slot:'cape',name:'彩虹織夢披風',icon:'🌈',price:380,desc:'七色光芒交織的夢幻披風'},
+  // 盔甲 (5)
+  {id:'iron_armor',slot:'armor',name:'鐵騎士甲',icon:'🛡️',price:200,desc:'堅固耐用的入門騎士盔甲'},
+  {id:'gold_armor',slot:'armor',name:'黃金聖甲',icon:'⚜️',price:400,desc:'鑲嵌金飾的華麗重裝鎧甲'},
+  {id:'mage_robe',slot:'armor',name:'魔導師長袍',icon:'🔮',price:280,desc:'增強法力的紫色魔法師長袍'},
+  {id:'ninja_suit',slot:'armor',name:'暗影忍裝',icon:'🥷',price:250,desc:'輕盈靈活的暗殺者套裝'},
+  {id:'dragon_mail',slot:'armor',name:'龍鱗戰甲',icon:'🐲',price:700,desc:'以真龍鱗片鍛造的傳說級鎧甲'},
+  // 坐騎 (5)
+  {id:'horse',slot:'mount',name:'白色戰馬',icon:'🐴',price:300,desc:'忠誠可靠的騎士座騎'},
+  {id:'wolf_mount',slot:'mount',name:'銀月巨狼',icon:'🐺',price:450,desc:'在月光下奔馳的魔狼座騎'},
+  {id:'dragon_mount',slot:'mount',name:'幼龍座騎',icon:'🐉',price:800,desc:'還在成長中的小飛龍'},
+  {id:'unicorn',slot:'mount',name:'獨角獸',icon:'🦄',price:650,desc:'夢幻般的純白聖獸'},
+  {id:'phoenix_mount',slot:'mount',name:'鳳凰座騎',icon:'🔥',price:999,desc:'傳說中最強飛行座騎'}
 ];
 
 function ensureEquipData(){
   if(!rpgSave.owned) rpgSave.owned=['default'];
-  if(!rpgSave.hero.equip) rpgSave.hero.equip={wpn:'default',hat:'default',cape:'default'};
+  if(!rpgSave.hero.equip) rpgSave.hero.equip={wpn:'default',hat:'default',cape:'default',armor:'default',mount:'default'};
+  if(!rpgSave.hero.equip.armor) rpgSave.hero.equip.armor='default';
+  if(!rpgSave.hero.equip.mount) rpgSave.hero.equip.mount='default';
 }
 
 function ensureShopDOM(){
@@ -993,21 +1591,31 @@ function unequipItem(slot){
 
 
 
+const HUB_HTML=`<div class="hub-title">🏰 選擇你要挑戰的知識王國</div>
+    <div style="font-size:14px;color:#94A3B8">每個王國都有獨立的年級/科目分類與 180 道關卡，打贏可獲得經驗值升級！</div>
+    <div class="realm-grid">
+      <div class="realm-card" onclick="openRealm('math')"><div class="rm-icon">🧮</div><div class="rm-name">幾何算術王國</div><div class="rm-desc">國小一～六年級數學<br>幾何面積、體積、速率與雞兔同籠</div><div class="rm-stat" id="rm-stat-math">已獲得 0 ⭐</div></div>
+      <div class="realm-card" onclick="openRealm('eng')"><div class="rm-icon">🔤</div><div class="rm-name">快來ABC 魔法島</div><div class="rm-desc">國小一～六年級英語<br>真人發音、自然發音、拼字與會話</div><div class="rm-stat" id="rm-stat-eng">已獲得 0 ⭐</div></div>
+      <div class="realm-card" onclick="openRealm('hs')"><div class="rm-icon">🔬</div><div class="rm-name">國高中聖殿學院</div><div class="rm-desc">生物、理化、物理、化學、歷史<br>分年級觀念與公式計算大挑戰</div><div class="rm-stat" id="rm-stat-hs">已獲得 0 ⭐</div></div>
+    </div>`;
+
 function showHub(){
   clearInterval(tmr);
   if('speechSynthesis' in window)window.speechSynthesis.cancel();
   document.body.classList.remove('boss-mode');
   document.getElementById('rpg-hud').style.display='flex';
+  document.getElementById('hub-view').innerHTML=HUB_HTML;
   updateHUD();
-  // 統計三大王國各自獲得的星星數
   ['math','eng','hs'].forEach(rm=>{
     let s=0;
     Object.keys(rpgSave.progress).forEach(k=>{
       if(k.startsWith(rm+'_')) s+=Object.values(rpgSave.progress[k].stars||{}).reduce((a,b)=>a+b,0);
     });
-    document.getElementById('rm-stat-'+rm).innerText=`已獲得 ${s} ⭐`;
+    const el=document.getElementById('rm-stat-'+rm);
+    if(el) el.innerText=`已獲得 ${s} ⭐`;
   });
   switchView('hub-view');
+  stopBGM();startBGM('hub');
 }
 
 
@@ -1018,12 +1626,12 @@ const REALM_CFG={
   math:{
     title:"🧮 幾何算術王國",
     subs:[
-      {key:'g1',name:'🌱 一年級',pool:[0,1],places:['數字村','加法灘','減法林','硬幣庫','計算鎮','零錢市','算術橋','進位坡','試煉場','算術魔王殿']},
-      {key:'g2',name:'🌿 二年級',pool:[2,3],places:['刻度原','長尺谷','乘法場','點心屋','時鐘塔','分秒站','連加庫','積木堡','時間霧','乘法魔王殿']},
-      {key:'g3',name:'🍀 三年級',pool:[4,5],places:['烘焙屋','禮盒坊','正方場','邊長牆','披薩島','分數瀑','餅乾園','周長廊','等分廟','分數魔王殿']},
-      {key:'g4',name:'🌲 四年級',pool:[6,7],places:['海報室','花圃迷宮','角度殿','三角遺跡','馬拉松道','公里站','水壺綠洲','小數溪谷','幾何要塞','幾何魔王殿']},
-      {key:'g5',name:'⛰️ 五年級',pool:[8,9],places:['秤重台','裁縫鋪','旗幟谷','梯形田','積木倉','包裝廠','百貨慶','多邊峽谷','立體高塔','立體魔王殿']},
-      {key:'g6',name:'👑 六年級',pool:[10,11,12,13,14],places:['果汁站','摩天輪','扇形灣','圓柱廠','實驗室','高鐵道','倍數天平','雞兔屋','林蔭道','終極算術魔王']}
+      {key:'g1',name:'🌱 一年級',pool:[0,1,15],places:['數字村','加法灘','減法林','硬幣庫','計算鎮','零錢市','算術橋','進位坡','試煉場','算術魔王殿']},
+      {key:'g2',name:'🌿 二年級',pool:[2,3,16,17],places:['刻度原','長尺谷','乘法場','點心屋','時鐘塔','分秒站','連加庫','積木堡','時間霧','乘法魔王殿']},
+      {key:'g3',name:'🍀 三年級',pool:[4,5,18,19],places:['烘焙屋','禮盒坊','正方場','邊長牆','披薩島','分數瀑','餅乾園','周長廊','等分廟','分數魔王殿']},
+      {key:'g4',name:'🌲 四年級',pool:[6,7,20],places:['海報室','花圃迷宮','角度殿','三角遺跡','馬拉松道','公里站','水壺綠洲','小數溪谷','幾何要塞','幾何魔王殿']},
+      {key:'g5',name:'⛰️ 五年級',pool:[8,9,21,24],places:['秤重台','裁縫鋪','旗幟谷','梯形田','積木倉','包裝廠','百貨慶','多邊峽谷','立體高塔','立體魔王殿']},
+      {key:'g6',name:'👑 六年級',pool:[10,11,12,13,14,22,23],places:['果汁站','摩天輪','扇形灣','圓柱廠','實驗室','高鐵道','倍數天平','雞兔屋','林蔭道','終極算術魔王']}
     ]
   },
   eng:{
