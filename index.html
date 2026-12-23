@@ -339,6 +339,10 @@ body.boss-mode .ct{background:#DC2626}
             <button class="g-btn" id="g-girl" onclick="setGender('girl')">👧 女生勇者</button>
           </div>
         </div>
+        <!-- 以下外觀微調先隱藏：角色改用 images/ 下的手繪立繪，立繪是固定的圖，
+             調了也不會變。元素保留著（程式仍會讀取預設值），之後若要改回程式繪製的
+             捏臉角色，把這個 div 的 display:none 拿掉、並解除 renderHero 裡那行註解即可。 -->
+        <div id="avatar-tuning" style="display:none">
         <div class="ctrl-row">
           <label>📏 調整身高：<span id="lbl-h" style="color:#FBBF24">150</span> cm</label>
           <input type="range" id="rng-h" min="110" max="190" value="150" oninput="updatePreview()">
@@ -378,6 +382,7 @@ body.boss-mode .ct{background:#DC2626}
         <div class="ctrl-row">
           <label>🧑 膚色</label>
           <div id="pick-skin" class="pick-row"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -1194,9 +1199,10 @@ const EQ_BADGE={
 };
 function renderHero(hero,scale=1){
   const j=jobById(hero.job||'villager');
-  // 村民階段用程式繪製的角色，這樣髮型、髮色、瞳色、身高、體態才真的會跟著變；
-  // 轉職之後換成手繪立繪（那是固定的圖，捏臉參數在那邊沒有作用）
-  if(j.id==='villager') return renderVillagerCard(hero,scale,j);
+  // 全程都用 images/ 下的手繪立繪（含村民）。
+  // 程式繪製的捏臉角色 renderVillager / renderVillagerCard 先保留不用，
+  // 之後若要改回可自由捏臉的版本，把下面這行解除註解即可：
+  // if(j.id==='villager') return renderVillagerCard(hero,scale,j);
   const eq=hero.equip||{};
   const W=Math.round(170*scale), H=Math.round(226*scale);
   // 有裝備時外框發光，顏色跟著職業走
@@ -1213,13 +1219,9 @@ function renderHero(hero,scale=1){
   const tierMark=j.tier===2
     ? `<div style="position:absolute;top:${Math.round(3*scale)}px;right:${Math.round(4*scale)}px;background:${j.color};color:#0F172A;font-size:${Math.round(10*scale)}px;font-weight:900;padding:1px ${Math.round(5*scale)}px;border-radius:${Math.round(8*scale)}px">二轉</div>`
     : '';
-  // 身高：立繪在框內等比縮放並貼齊底部，矮的角色小一點、高的角色填滿整個框。
-  // 立繪本身是固定的手繪圖，沒辦法改裡面的身材比例，但這樣至少拉滑桿看得出差別。
-  const hgt=Math.min(190,Math.max(110,hero.height||150));
-  const pct=Math.round(78+(hgt-110)/80*22);   // 110cm → 78%、190cm → 100%
   return `<div style="position:relative;display:inline-block;width:${W}px;height:${H}px;border-radius:${Math.round(14*scale)}px;overflow:hidden;background:linear-gradient(160deg,#1E293B,#0F172A);border:${Math.max(1,Math.round(2*scale))}px solid ${j.color}99;${glow}">
     <img src="${heroImgSrc(hero)}" alt="${j.name}" loading="lazy"
-         style="position:absolute;left:0;right:0;bottom:0;width:100%;height:${pct}%;object-fit:contain;object-position:bottom;display:block"
+         style="width:100%;height:100%;object-fit:contain;display:block"
          onerror="this.style.display='none';this.parentNode.querySelector('.hero-fb').style.display='flex'">
     <div class="hero-fb" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;color:${j.color};font-size:${Math.round(34*scale)}px">${j.icon}
       <div style="font-size:${Math.round(12*scale)}px;color:#94A3B8;margin-top:4px">${j.name}</div></div>
@@ -4568,7 +4570,11 @@ function updatePreview(){
   if(bustRow) bustRow.style.display=(tempHero.gender==='girl')?'':'none';
 
   buildAvatarPicks();
-  document.getElementById('preview-tag').innerText=`${tempHero.name} ・ ${tempHero.height} cm ・ ${WEIGHT_LABELS[tempHero.weight]}`;
+  const tuning=document.getElementById('avatar-tuning');
+  const tuningOn=tuning&&tuning.style.display!=='none';
+  document.getElementById('preview-tag').innerText=tuningOn
+    ? `${tempHero.name} ・ ${tempHero.height} cm ・ ${WEIGHT_LABELS[tempHero.weight]}`
+    : `${tempHero.name} ・ ${tempHero.gender==='girl'?'女生':'男生'}勇者`;
   document.getElementById('preview-avatar').innerHTML=renderHero(tempHero,1.0);
 }
 
