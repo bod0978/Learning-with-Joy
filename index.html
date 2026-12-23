@@ -1213,13 +1213,40 @@ function renderVillagerCard(hero,scale,j){
 
 // ================= 角色立繪（使用 images/ 下的手繪圖） =================
 // 裝備不畫在人物身上（立繪已含武器），改用外框光暈＋角落徽章呈現
-const EQ_BADGE={
-  wpn:{flame_sword:'🔥',thunder_axe:'⚡',star_staff:'✨'},
-  hat:{crown:'👑',wizard:'🧙',catears:'🐱'},
-  cape:{wings:'🪽',royal:'🧣',shadow:'🌑'},
-  armor:{gold:'🛡️',crystal:'💎',dragon:'🐉'},
-  mount:{horse:'🐎',dragon:'🐲',unicorn:'🦄'}
+// 這份對照表在 SHOP_ITEMS 定義完之後由 buildEqBadge() 自動填滿，
+// 直接用每件裝備自己的 icon。以前是手寫的，商店加了新裝備卻忘了補這裡，
+// 結果 30 件裝備有 21 件買了之後人物身上完全沒反應，看起來就像「裝不上去」。
+let EQ_BADGE={wpn:{},hat:{},cape:{},armor:{},mount:{}};
+
+// 裝備疊在立繪上的位置。所有職業立繪都是「全身、置中、站姿」同一種構圖，
+// 所以一組百分比座標就能通用；數值是相對於立繪外框的百分比，縮放時會自動跟著變。
+//   back:true  → 畫在立繪底下（披風從身後露出來）
+//   back:false → 畫在立繪上面（武器、頭飾、盔甲、坐騎）
+const EQ_LAYER={
+  cape :{left:50,top:44,size:58,rot:  0,back:true ,opacity:.80},  // 身後，從肩膀兩側露出來
+  mount:{left:20,top:86,size:24,rot:  0,back:false,opacity:.97},  // 腳邊左側
+  armor:{left:50,top:49,size:17,rot:  0,back:false,opacity:.80},  // 胸前
+  wpn  :{left:78,top:45,size:30,rot:-25,back:false,opacity:1},    // 右手邊
+  hat  :{left:50,top:  7,size:16,rot:  0,back:false,opacity:1}    // 頭頂上方，不要蓋到臉
 };
+// 產生疊在立繪上的裝備圖層。where='back' 畫在人物後面，'front' 畫在前面。
+function equipLayerHTML(eq,W,where){
+  const wantBack=(where==='back');
+  return Object.keys(EQ_LAYER).map(function(slot){
+    const cfg=EQ_LAYER[slot];
+    if(cfg.back!==wantBack) return '';
+    const id=eq[slot];
+    if(!id||id==='default') return '';
+    const icon=(EQ_BADGE[slot]||{})[id];
+    if(!icon) return '';
+    const fs=Math.max(7,Math.round(W*cfg.size/100));
+    return '<div style="position:absolute;left:'+cfg.left+'%;top:'+cfg.top+'%;'
+      +'transform:translate(-50%,-50%) rotate('+cfg.rot+'deg);'
+      +'font-size:'+fs+'px;line-height:1;opacity:'+cfg.opacity+';'
+      +'text-shadow:0 '+Math.max(1,Math.round(fs*0.06))+'px '+Math.max(2,Math.round(fs*0.18))+'px rgba(0,0,0,.7);'
+      +'pointer-events:none">'+icon+'</div>';
+  }).join('');
+}
 function renderHero(hero,scale=1){
   const j=jobById(hero.job||'villager');
   // 全程都用 images/ 下的手繪立繪（含村民）。
@@ -1236,19 +1263,20 @@ function renderHero(hero,scale=1){
   const glow=badges.length
     ? `box-shadow:0 0 ${Math.round(10*scale)}px ${j.color},0 0 ${Math.round(26*scale)}px ${j.color}55;`
     : '';
-  const badgeRow=badges.length
-    ? `<div style="position:absolute;left:0;right:0;bottom:${Math.round(3*scale)}px;display:flex;justify-content:center;gap:${Math.round(2*scale)}px;font-size:${Math.round(15*scale)}px;line-height:1;text-shadow:0 1px 3px #000">${badges.join('')}</div>`
-    : '';
+  // 裝備直接畫在人物身上（披風在後、武器頭飾盔甲坐騎在前），不再用底部那排小徽章
+  const layerBack=equipLayerHTML(eq,W,'back');
+  const layerFront=equipLayerHTML(eq,W,'front');
   const tierMark=j.tier===2
     ? `<div style="position:absolute;top:${Math.round(3*scale)}px;right:${Math.round(4*scale)}px;background:${j.color};color:#0F172A;font-size:${Math.round(10*scale)}px;font-weight:900;padding:1px ${Math.round(5*scale)}px;border-radius:${Math.round(8*scale)}px">二轉</div>`
     : '';
   return `<div style="position:relative;display:inline-block;width:${W}px;height:${H}px;border-radius:${Math.round(14*scale)}px;overflow:hidden;background:linear-gradient(160deg,#1E293B,#0F172A);border:${Math.max(1,Math.round(2*scale))}px solid ${j.color}99;${glow}">
+    ${layerBack}
     <img src="${heroImgSrc(hero)}" alt="${j.name}" loading="lazy"
-         style="width:100%;height:100%;object-fit:contain;display:block"
+         style="width:100%;height:100%;object-fit:contain;display:block;position:relative"
          onerror="this.style.display='none';this.parentNode.querySelector('.hero-fb').style.display='flex'">
     <div class="hero-fb" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;color:${j.color};font-size:${Math.round(34*scale)}px">${j.icon}
       <div style="font-size:${Math.round(12*scale)}px;color:#94A3B8;margin-top:4px">${j.name}</div></div>
-    ${tierMark}${badgeRow}
+    ${layerFront}${tierMark}
   </div>`;
 }
 // 舊的 SVG 版本保留備用（圖片載入失敗時不會用到，但避免其他地方呼叫出錯）
@@ -4420,6 +4448,14 @@ const SHOP_ITEMS=[
   {id:'phoenix_mount',slot:'mount',name:'鳳凰座騎',icon:'🔥',price:999,desc:'傳說中最強飛行座騎'}
 ];
 
+// 用商店清單自動建出裝備徽章對照表，以後新增裝備不用再改第二個地方
+(function buildEqBadge(){
+  SHOP_ITEMS.forEach(it=>{
+    if(!EQ_BADGE[it.slot]) EQ_BADGE[it.slot]={};
+    EQ_BADGE[it.slot][it.id]=it.icon;
+  });
+})();
+
 function ensureEquipData(){
   if(!rpgSave.owned) rpgSave.owned=['default'];
   if(!rpgSave.hero.equip) rpgSave.hero.equip={wpn:'default',hat:'default',cape:'default',armor:'default',mount:'default'};
@@ -4536,7 +4572,7 @@ const HUB_CARDS=[
   {rm:'hell',  icon:'🔥', name:'地獄試煉場',  desc:'全科混合惡魔題・最高難度<br>明星考題、模擬考、跨科統整', special:'hell'}
 ];
 // 版本號：改版後請一併更新這裡的日期，手機上才看得出裝到的是哪一版
-const APP_VERSION='v1.4.20261224';
+const APP_VERSION='v1.6.20261224';
 const HUB_HTML=`<div class="hub-title">🏰 選擇你要挑戰的知識王國</div>
     <div style="font-size:14px;color:#94A3B8;margin-bottom:4px">每個王國都有獨立的年級／科目分類，關卡數依題庫深度而定，打贏可獲得經驗值升級！</div>
     <div class="realm-grid">`+
