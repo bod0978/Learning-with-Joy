@@ -66,6 +66,17 @@ body.boss-mode .box{border-color:#EF4444;box-shadow:0 0 45px rgba(239,68,68,.5)}
 
 /* 1. 首頁：勇者創建捏臉畫面 */
 #create-view{text-align:center;padding:6px 0}
+.pick-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.pick-btn{background:#1E293B;border:2px solid #334155;border-radius:9px;padding:4px 7px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.15s;line-height:1}
+.pick-btn:hover{border-color:#64748B;transform:translateY(-1px)}
+.pick-btn.act{border-color:#FBBF24;box-shadow:0 0 8px #FBBF2466;background:#292524}
+.pick-txt{font-size:12px;color:#E2E8F0;white-space:nowrap}
+.pick-btn.act .pick-txt{color:#FBBF24;font-weight:700}
+.pick-dot{display:block;width:19px;height:19px;border-radius:50%;border:1.5px solid #0F172A33}
+body.mobile-mode .pick-txt{font-size:11px}
+body.mobile-mode .pick-dot{width:22px;height:22px}
+body.mobile-mode .pick-btn{padding:5px 7px}
 .game-logo{font-size:30px;font-weight:900;background:linear-gradient(90deg,#FDE047,#F59E0B,#FB7185);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0 0 6px}
 .sub-logo{font-size:14px;color:#94A3B8;margin-bottom:18px}
 .create-grid{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center;background:#0F172A;border:2px solid #334155;border-radius:20px;padding:20px;margin-bottom:18px}
@@ -333,16 +344,40 @@ body.boss-mode .ct{background:#DC2626}
           <input type="range" id="rng-h" min="110" max="190" value="150" oninput="updatePreview()">
         </div>
         <div class="ctrl-row">
-          <label>💪 調整身形：<span id="lbl-w" style="color:#38BDF8">標準</span></label>
+          <label>💪 胖瘦：<span id="lbl-w" style="color:#38BDF8">標準</span></label>
           <input type="range" id="rng-w" min="1" max="5" value="3" oninput="updatePreview()">
         </div>
         <div class="ctrl-row">
-          <label>💇 髮色選擇</label>
-          <div id="hair-picks" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"></div>
+          <label>🫱 上半身寬度：<span id="lbl-sh" style="color:#38BDF8">標準</span></label>
+          <input type="range" id="rng-sh" min="1" max="5" value="3" oninput="updatePreview()">
         </div>
         <div class="ctrl-row">
-          <label>👁️ 瞳色選擇</label>
-          <div id="eye-picks" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"></div>
+          <label>🦵 下半身寬度：<span id="lbl-hp" style="color:#38BDF8">標準</span></label>
+          <input type="range" id="rng-hp" min="1" max="5" value="3" oninput="updatePreview()">
+        </div>
+        <div class="ctrl-row" id="row-bust" style="display:none">
+          <label>👚 體型曲線：<span id="lbl-bust" style="color:#38BDF8">標準</span></label>
+          <input type="range" id="rng-bust" min="0" max="4" value="2" oninput="updatePreview()">
+        </div>
+        <div class="ctrl-row">
+          <label>💇 髮型</label>
+          <div id="pick-hairstyle" class="pick-row"></div>
+        </div>
+        <div class="ctrl-row">
+          <label>🎨 髮色</label>
+          <div id="pick-haircolor" class="pick-row"></div>
+        </div>
+        <div class="ctrl-row">
+          <label>👁️ 眼睛形狀</label>
+          <div id="pick-eyestyle" class="pick-row"></div>
+        </div>
+        <div class="ctrl-row">
+          <label>🌈 瞳色</label>
+          <div id="pick-eyecolor" class="pick-row"></div>
+        </div>
+        <div class="ctrl-row">
+          <label>🧑 膚色</label>
+          <div id="pick-skin" class="pick-row"></div>
         </div>
       </div>
     </div>
@@ -689,6 +724,84 @@ MFIG.force=()=>gWrap(380,180,
    <text x="190" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}"></text>
    <text x="330" y="60" text-anchor="end" font-size="10" fill="${G.hint}">淨力 = F − f</text>
    <text x="330" y="76" text-anchor="end" font-size="10" fill="${G.hint}">a = 淨力 ÷ m</text>`);
+// 透鏡成像：近五年會考的高頻考點，純文字最難懂，一定要配圖
+MFIG.lens=()=>gWrap(430,250,
+  `<text x="215" y="14" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">凸透鏡成像（物體在兩倍焦距外）</text>
+   <line x1="20" y1="120" x2="410" y2="120" stroke="${G.hint}" stroke-width="1.2" stroke-dasharray="4,3"/>
+   <text x="402" y="133" font-size="9" fill="${G.hint}">主軸</text>
+   <ellipse cx="215" cy="120" rx="13" ry="62" fill="rgba(56,189,248,.22)" stroke="${G.line}" stroke-width="2"/>
+   <text x="215" y="46" text-anchor="middle" font-size="9" fill="${G.line}">凸透鏡</text>
+   ${[[155,'F'],[95,'2F'],[275,'F&#8242;'],[335,'2F&#8242;']].map(p=>
+     `<circle cx="${p[0]}" cy="120" r="2.6" fill="#FBBF24"/><text x="${p[0]}" y="136" text-anchor="middle" font-size="9" fill="#FBBF24">${p[1]}</text>`).join('')}
+   <line x1="65" y1="120" x2="65" y2="72" stroke="#A3E635" stroke-width="2.6" marker-end="url(#ar)"/>
+   <text x="65" y="64" text-anchor="middle" font-size="9.5" fill="#A3E635">物體</text>
+   <line x1="65" y1="72" x2="215" y2="72" stroke="#F87171" stroke-width="1.5"/>
+   <line x1="215" y1="72" x2="355" y2="156" stroke="#F87171" stroke-width="1.5"/>
+   <line x1="65" y1="72" x2="215" y2="120" stroke="#60A5FA" stroke-width="1.5"/>
+   <line x1="215" y1="120" x2="355" y2="156" stroke="#60A5FA" stroke-width="1.5"/>
+   <line x1="355" y1="120" x2="355" y2="156" stroke="#C084FC" stroke-width="2.6" marker-end="url(#ar)"/>
+   <text x="372" y="152" font-size="9.5" fill="#C084FC">倒立實像</text>
+   <text x="238" y="60" font-size="8" fill="#F87171">① 平行主軸入射 → 折射後通過焦點 F&#8242;</text>
+   <text x="238" y="74" font-size="8" fill="#60A5FA">② 通過透鏡中心 → 方向不變直線前進</text>
+   <text x="238" y="88" font-size="8" fill="${G.hint}">兩線交會處就是像的位置</text>
+   <text x="20" y="178" font-size="9" font-weight="bold" fill="${G.txt}">物距與成像的關係（凸透鏡）</text>
+   <text x="20" y="193" font-size="8.5" fill="${G.hint}">物距 &gt; 2F：倒立、縮小、實像（照相機）</text>
+   <text x="20" y="206" font-size="8.5" fill="${G.hint}">物距 = 2F：倒立、等大、實像</text>
+   <text x="20" y="219" font-size="8.5" fill="${G.hint}">F &lt; 物距 &lt; 2F：倒立、放大、實像（投影機）</text>
+   <text x="20" y="232" font-size="8.5" fill="${G.hint}">物距 = F：不成像（折射後平行射出）</text>
+   <text x="20" y="245" font-size="8.5" fill="${G.hint}">物距 &lt; F：正立、放大、虛像（放大鏡）</text>
+   <text x="250" y="193" font-size="8.5" fill="#FBBF24">實像：光線真的會聚，可以用屏幕接到</text>
+   <text x="250" y="206" font-size="8.5" fill="#FBBF24">虛像：光線的延長線交會，接不到</text>
+   <text x="250" y="222" font-size="8.5" fill="#A3E635">凹透鏡：永遠成正立、縮小的虛像</text>
+   <text x="250" y="235" font-size="8.5" fill="#A3E635">平面鏡：正立、等大、左右相反的虛像</text>`);
+
+// 三個右手定則：國中到高中「電與磁」最常被搞混的地方
+MFIG.righthand=()=>gWrap(430,250,
+  `<text x="215" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">電與磁的三個右手定則</text>
+
+   <text x="72" y="40" text-anchor="middle" font-size="10" font-weight="bold" fill="#60A5FA">①安培右手定則</text>
+   <text x="72" y="53" text-anchor="middle" font-size="8" fill="${G.hint}">直導線：電流→磁場</text>
+   <line x1="72" y1="66" x2="72" y2="170" stroke="#FBBF24" stroke-width="3" marker-end="url(#ar)"/>
+   <text x="86" y="72" font-size="9" fill="#FBBF24">I 電流</text>
+   ${[92,118,144].map(y=>`<ellipse cx="72" cy="${y}" rx="30" ry="9" fill="none" stroke="#60A5FA" stroke-width="1.8"/>
+      <polygon points="102,${y} 97,${y-4} 97,${y+4}" fill="#60A5FA"/>`).join('')}
+   <text x="72" y="192" text-anchor="middle" font-size="8.5" fill="${G.txt}">大拇指 = 電流 I</text>
+   <text x="72" y="204" text-anchor="middle" font-size="8.5" fill="${G.txt}">四指環繞 = 磁場 B</text>
+   <text x="72" y="222" text-anchor="middle" font-size="8" fill="${G.hint}">螺線管則相反：</text>
+   <text x="72" y="233" text-anchor="middle" font-size="8" fill="${G.hint}">四指繞電流、拇指指 N 極</text>
+
+   <line x1="145" y1="34" x2="145" y2="240" stroke="${G.hint}" stroke-width="1" stroke-dasharray="3,3"/>
+
+   <text x="215" y="40" text-anchor="middle" font-size="10" font-weight="bold" fill="#F87171">②右手開掌定則</text>
+   <text x="215" y="53" text-anchor="middle" font-size="8" fill="${G.hint}">載流導線在磁場中受力</text>
+   ${[0,1,2,3].map(i=>`<line x1="${172+i*22}" y1="70" x2="${172+i*22}" y2="150" stroke="#60A5FA" stroke-width="1.6" marker-end="url(#ar)"/>`).join('')}
+   <text x="166" y="66" font-size="8.5" fill="#60A5FA">B</text>
+   <circle cx="215" cy="112" r="11" fill="none" stroke="#FBBF24" stroke-width="2"/>
+   <circle cx="215" cy="112" r="3" fill="#FBBF24"/>
+   <text x="215" y="141" text-anchor="middle" font-size="8.5" fill="#FBBF24">I 電流（出紙面）</text>
+   <line x1="228" y1="112" x2="276" y2="112" stroke="#F87171" stroke-width="2.6" marker-end="url(#ar)"/>
+   <text x="254" y="104" text-anchor="middle" font-size="9" fill="#F87171">F 磁力</text>
+   <text x="215" y="178" text-anchor="middle" font-size="8.5" fill="${G.txt}">四指 = 磁場 B</text>
+   <text x="215" y="190" text-anchor="middle" font-size="8.5" fill="${G.txt}">大拇指 = 電流 I</text>
+   <text x="215" y="202" text-anchor="middle" font-size="8.5" fill="${G.txt}">手掌推出 = 磁力 F</text>
+   <text x="215" y="220" text-anchor="middle" font-size="8" fill="${G.hint}">三者互相垂直</text>
+   <text x="215" y="233" text-anchor="middle" font-size="8" fill="${G.hint}">（馬達轉動的原理）</text>
+
+   <line x1="285" y1="34" x2="285" y2="240" stroke="${G.hint}" stroke-width="1" stroke-dasharray="3,3"/>
+
+   <text x="357" y="40" text-anchor="middle" font-size="10" font-weight="bold" fill="#A3E635">③冷次定律</text>
+   <text x="357" y="53" text-anchor="middle" font-size="8" fill="${G.hint}">判斷感應電流方向</text>
+   <rect x="320" y="72" width="26" height="54" rx="4" fill="rgba(248,113,113,.3)" stroke="#F87171" stroke-width="1.6"/>
+   <text x="333" y="92" text-anchor="middle" font-size="9" fill="#FECACA">N</text>
+   <text x="333" y="116" text-anchor="middle" font-size="9" fill="#FECACA">S</text>
+   <line x1="333" y1="132" x2="333" y2="152" stroke="#F87171" stroke-width="2.2" marker-end="url(#ar)"/>
+   <text x="300" y="146" font-size="8" fill="#F87171">靠近</text>
+   <ellipse cx="357" cy="170" rx="34" ry="11" fill="none" stroke="#A3E635" stroke-width="2"/>
+   <polygon points="391,170 386,166 386,174" fill="#A3E635"/>
+   <text x="357" y="192" text-anchor="middle" font-size="8.5" fill="${G.txt}">磁鐵靠近 → 磁通量增加</text>
+   <text x="357" y="204" text-anchor="middle" font-size="8.5" fill="${G.txt}">感應電流「反抗」它</text>
+   <text x="357" y="222" text-anchor="middle" font-size="8" fill="${G.hint}">線圈這一面也變 N 極</text>
+   <text x="357" y="233" text-anchor="middle" font-size="8" fill="${G.hint}">把磁鐵推回去（同極相斥）</text>`);
 // 動物與植物細胞對照
 MFIG.cell=()=>gWrap(420,210,
   `<text x="210" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">動物細胞 vs 植物細胞</text>
@@ -809,6 +922,267 @@ const JOB_STYLE={
   healer:{main:'#047857',sub:'#064E3B',trim:'#A7F3D0',crest:'cross',aura:'holy'},
   sage:{main:'#A16207',sub:'#713F12',trim:'#FDE047',crest:'hood',aura:'rainbow'}
 };
+// ================= 可自由捏臉的村民角色（程式繪製，所有參數都真的會變） =================
+const AV_HAIR=[['#1E293B','#475569','黑'],['#7C2D12','#A16207','棕'],['#FACC15','#FDE68A','金'],
+  ['#DC2626','#F87171','紅'],['#6D28D9','#A78BFA','紫'],['#F472B6','#FBCFE8','粉'],
+  ['#0891B2','#67E8F9','藍'],['#E2E8F0','#F8FAFC','銀']];
+const AV_EYE=[['#0284C7','藍'],['#7C3AED','紫'],['#059669','綠'],['#B45309','琥珀'],['#DC2626','紅'],['#1E293B','黑']];
+const AV_SKIN=[['#FFE4C4','#F5C99B','白皙'],['#FED7AA','#FDBA74','健康'],['#D9A066','#B97A4A','小麥'],['#8D5524','#6B3E1A','深色']];
+const AV_HAIRSTYLE_NAME={boy:['短髮','刺蝟頭','中分','包頭巾','捲毛','平頭'],girl:['長直髮','雙馬尾','丸子頭','短鮑伯','單邊辮','波浪捲']};
+const AV_EYESTYLE_NAME=['圓眼','杏眼','瞇瞇眼','大眼'];
+
+function avClamp(v,lo,hi,d){v=Number(v);return isNaN(v)?d:Math.min(hi,Math.max(lo,v));}
+
+let __avId=0;
+function renderVillager(hero,scale=1){
+  const uid='v'+(++__avId);
+  const isBoy=(hero.gender!=='girl');
+  const hc=AV_HAIR[avClamp(hero.hairColor,0,AV_HAIR.length-1,0)];
+  const ec=AV_EYE[avClamp(hero.eyeColor,0,AV_EYE.length-1,0)];
+  const sk=AV_SKIN[avClamp(hero.skin,0,AV_SKIN.length-1,1)];
+  const hs=avClamp(hero.hairStyle,0,5,0);
+  const es=avClamp(hero.eyeStyle,0,3,0);
+  const hgt=avClamp(hero.height,110,190,150);
+  const bld=avClamp(hero.bodyType,1,5,3);
+  const shd=avClamp(hero.shoulder,1,5,3);
+  const hip=avClamp(hero.hip,1,5,3);
+  const bust=isBoy?0:avClamp(hero.bust,0,4,2);
+
+  // ── 比例：約 3.6 頭身，比娃娃風修長 ──
+  const cx=50;
+  const grow=(hgt-110)/80;
+  const hw=15, hh=17.5;                     // 臉的半寬／半高
+  const headCy=32;
+  const chinY=headCy+hh+2;
+  const neckH=Math.round(3+grow*1.5);
+  const torsoTop=chinY+neckH;
+  const torsoH=Math.round(38+grow*14);
+  const legH=Math.round(30+grow*30);
+  const torsoBot=torsoTop+torsoH;
+  const footY=torsoBot+legH;
+  const VB_H=footY+12;
+
+  const fat=(bld-3)*1.9;
+  const shW=Math.round((isBoy?26:22)+(shd-3)*4.2+fat);
+  const hpW=Math.round((isBoy?23:25)+(hip-3)*4.2+fat);
+  const waistW=Math.round((shW+hpW)/2-(isBoy?3.5:5.5)+fat*0.6);
+
+  const cloth=isBoy?'#8C6239':'#A86F4C', clothLo=isBoy?'#5E3F22':'#78492F', clothHi=isBoy?'#B08A5C':'#C79570';
+  const pants=isBoy?'#4B5563':'#5B6472', pantsLo='#374151';
+
+  const defs=`<defs>
+    <linearGradient id="${uid}sk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient>
+    <linearGradient id="${uid}hr" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="${hc[1]}"/><stop offset="0.45" stop-color="${hc[0]}"/><stop offset="1" stop-color="${hc[0]}"/></linearGradient>
+    <linearGradient id="${uid}cl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${clothHi}"/><stop offset="0.5" stop-color="${cloth}"/><stop offset="1" stop-color="${clothLo}"/></linearGradient>
+    <linearGradient id="${uid}pt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${pants}"/><stop offset="1" stop-color="${pantsLo}"/></linearGradient>
+    <radialGradient id="${uid}ir" cx="0.5" cy="0.35" r="0.72">
+      <stop offset="0" stop-color="${ec[1]||ec[0]}"/><stop offset="0.55" stop-color="${ec[0]}"/><stop offset="1" stop-color="${ec[2]||ec[0]}"/></radialGradient>
+  </defs>`;
+
+  // ── 臉型：額頭圓、下巴收 ──
+  const face=`<path d="M${cx-hw},${headCy-3}
+      C${cx-hw},${headCy-hh-3} ${cx+hw},${headCy-hh-3} ${cx+hw},${headCy-3}
+      C${cx+hw},${headCy+8} ${cx+hw*0.62},${chinY} ${cx},${chinY}
+      C${cx-hw*0.62},${chinY} ${cx-hw},${headCy+8} ${cx-hw},${headCy-3} Z"
+      fill="url(#${uid}sk)" stroke="${sk[1]}" stroke-width="0.9"/>
+    <ellipse cx="${cx-hw+0.5}" cy="${headCy+3}" rx="2.2" ry="3.4" fill="${sk[0]}" stroke="${sk[1]}" stroke-width="0.7"/>
+    <ellipse cx="${cx+hw-0.5}" cy="${headCy+3}" rx="2.2" ry="3.4" fill="${sk[0]}" stroke="${sk[1]}" stroke-width="0.7"/>
+    <path d="M${cx-hw*0.78},${headCy-hh+1} C${cx-hw*0.3},${headCy-hh-1.5} ${cx+hw*0.3},${headCy-hh-1.5} ${cx+hw*0.78},${headCy-hh+1}" fill="#fff" opacity=".18"/>`;
+
+  // ── 後髮 ──
+  const hairLen=torsoTop+Math.round(torsoH*0.5);
+  let hairBack='';
+  if(!isBoy){
+    if(hs===0) hairBack=`<path d="M${cx-hw-1},${headCy-6} C${cx-hw-5},${hairLen-14} ${cx-hw-3},${hairLen} ${cx-hw+2},${hairLen+3}
+        L${cx+hw-2},${hairLen+3} C${cx+hw+3},${hairLen} ${cx+hw+5},${hairLen-14} ${cx+hw+1},${headCy-6} Z" fill="url(#${uid}hr)"/>
+      <path d="M${cx-hw+1},${headCy+2} C${cx-hw-2},${hairLen-16} ${cx-hw},${hairLen-4} ${cx-hw+3},${hairLen}" stroke="${hc[1]}" stroke-width="1.4" fill="none" opacity=".55"/>`;
+    else if(hs===1) hairBack=`<path d="M${cx-hw-1},${headCy+1} C${cx-hw-9},${headCy+18} ${cx-hw-6},${headCy+30} ${cx-hw-2},${headCy+36}
+        C${cx-hw+3},${headCy+28} ${cx-hw+4},${headCy+14} ${cx-hw+3},${headCy+6} Z" fill="url(#${uid}hr)"/>
+      <path d="M${cx+hw+1},${headCy+1} C${cx+hw+9},${headCy+18} ${cx+hw+6},${headCy+30} ${cx+hw+2},${headCy+36}
+        C${cx+hw-3},${headCy+28} ${cx+hw-4},${headCy+14} ${cx+hw-3},${headCy+6} Z" fill="url(#${uid}hr)"/>
+      <ellipse cx="${cx-hw-1}" cy="${headCy+2}" rx="3.6" ry="2.8" fill="#F43F5E"/><ellipse cx="${cx+hw+1}" cy="${headCy+2}" rx="3.6" ry="2.8" fill="#F43F5E"/>`;
+    else if(hs===2) hairBack=`<ellipse cx="${cx}" cy="${headCy-hh-5}" rx="8.5" ry="7.5" fill="url(#${uid}hr)" stroke="${hc[0]}" stroke-width="0.6"/>
+      <path d="M${cx-5},${headCy-hh-8} C${cx-2},${headCy-hh-10} ${cx+3},${headCy-hh-9} ${cx+5},${headCy-hh-6}" stroke="${hc[1]}" stroke-width="1.6" fill="none" opacity=".7"/>`;
+    else if(hs===4) hairBack=`<path d="M${cx+hw-2},${headCy-2} C${cx+hw+7},${headCy+16} ${cx+hw+4},${headCy+28} ${cx+hw},${headCy+34}
+        C${cx+hw-5},${headCy+26} ${cx+hw-5},${headCy+12} ${cx+hw-5},${headCy+4} Z" fill="url(#${uid}hr)"/>
+      ${[0,1,2].map(i=>`<path d="M${cx+hw-3+i},${headCy+8+i*8} q4,3 7,1" stroke="${hc[1]}" stroke-width="1.1" fill="none" opacity=".6"/>`).join('')}
+      <ellipse cx="${cx+hw}" cy="${headCy+36}" rx="3" ry="2.4" fill="#F43F5E"/>`;
+    else if(hs===5) hairBack=`<path d="M${cx-hw-1},${headCy-4} C${cx-hw-7},${headCy+10} ${cx-hw-2},${headCy+16} ${cx-hw-6},${headCy+24}
+        C${cx-hw-9},${headCy+31} ${cx-hw-2},${headCy+34} ${cx-hw+2},${headCy+36}
+        L${cx+hw-2},${headCy+36} C${cx+hw+2},${headCy+34} ${cx+hw+9},${headCy+31} ${cx+hw+6},${headCy+24}
+        C${cx+hw+2},${headCy+16} ${cx+hw+7},${headCy+10} ${cx+hw+1},${headCy-4} Z" fill="url(#${uid}hr)"/>`;
+  }else if(hs===3){
+    hairBack=`<path d="M${cx-hw-1},${headCy-7} C${cx-8},${headCy-hh-4} ${cx+8},${headCy-hh-4} ${cx+hw+1},${headCy-7}
+      L${cx+hw},${headCy-1} L${cx-hw},${headCy-1} Z" fill="#C2410C"/>
+      <path d="M${cx+hw-2},${headCy-3} q5,5 2,10" stroke="#C2410C" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  }
+
+  // ── 前髮 ──
+  // 先鋪一層完整蓋住頭頂的底，再疊上各種髮型的輪廓，
+  // 否則瀏海會變成額頭上孤零零的一條（看起來像戴了頂帽子）
+  const hairCap=`<path d="M${cx-hw-1},${headCy-1}
+      C${cx-hw-2},${headCy-hh-11} ${cx+hw+2},${headCy-hh-11} ${cx+hw+1},${headCy-1}
+      L${cx+hw-1},${headCy-3} C${cx+hw-1},${headCy-hh-5} ${cx-hw+1},${headCy-hh-5} ${cx-hw+1},${headCy-3} Z"
+      fill="url(#${uid}hr)"/>`;
+  const sheen=`<path d="M${cx-9},${headCy-hh-2} C${cx-4},${headCy-hh-5} ${cx+2},${headCy-hh-4.5} ${cx+6},${headCy-hh-1.5}"
+      stroke="${hc[1]}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  let hairFront=hairCap;
+  if(isBoy){
+    if(hs===0) hairFront+=`<path d="M${cx-hw-0.5},${headCy-2} C${cx-hw-1},${headCy-hh-5} ${cx+hw+1},${headCy-hh-5} ${cx+hw+0.5},${headCy-2}
+        C${cx+hw-3},${headCy-9} ${cx+5},${headCy-12} ${cx-1},${headCy-9}
+        C${cx-8},${headCy-7} ${cx-hw+3},${headCy-6} ${cx-hw-0.5},${headCy-2} Z" fill="url(#${uid}hr)"/>${sheen}`;
+    else if(hs===1) hairFront+=`<path d="M${cx-hw-1},${headCy-4}
+        Q${cx-14},${headCy-hh-9} ${cx-10},${headCy-hh-4}
+        Q${cx-9},${headCy-hh-11} ${cx-4.5},${headCy-hh-5}
+        Q${cx-2},${headCy-hh-13} ${cx+2},${headCy-hh-6}
+        Q${cx+5},${headCy-hh-11} ${cx+8},${headCy-hh-4.5}
+        Q${cx+12},${headCy-hh-9} ${cx+hw+1},${headCy-4}
+        C${cx+6},${headCy-11} ${cx-6},${headCy-11} ${cx-hw-1},${headCy-4} Z" fill="url(#${uid}hr)"/>
+        <path d="M${cx-3},${headCy-hh-8} q2,4 1,7" stroke="${hc[1]}" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".75"/>`;
+    else if(hs===2) hairFront+=`<path d="M${cx-hw-0.5},${headCy-2} C${cx-hw-1},${headCy-hh-5} ${cx+hw+1},${headCy-hh-5} ${cx+hw+0.5},${headCy-2}
+        L${cx+hw-2},${headCy-6} C${cx+6},${headCy-14} ${cx},${headCy-6} ${cx},${headCy-5}
+        C${cx},${headCy-6} ${cx-6},${headCy-14} ${cx-hw+2},${headCy-6} Z" fill="url(#${uid}hr)"/>${sheen}`;
+    else if(hs===3) hairFront+=`<path d="M${cx-hw+1},${headCy-5} C${cx-6},${headCy-14} ${cx+6},${headCy-14} ${cx+hw-1},${headCy-5}
+        L${cx+hw-2},${headCy-2} L${cx-hw+2},${headCy-2} Z" fill="url(#${uid}hr)"/>`;
+    else if(hs===4) hairFront+=`${[[-15,-10,7],[-8,-18,7.5],[0,-22,8],[8,-18,7.5],[15,-10,7],[-12,-16,6],[12,-16,6]]
+          .map(c=>`<circle cx="${cx+c[0]}" cy="${headCy+c[1]}" r="${c[2]}" fill="url(#${uid}hr)"/>`).join('')}
+        <circle cx="${cx-5}" cy="${headCy-20}" r="3" fill="${hc[1]}" opacity=".75"/>
+        <circle cx="${cx+7}" cy="${headCy-16}" r="2.2" fill="${hc[1]}" opacity=".55"/>`;
+    else hairFront+=`<path d="M${cx-hw},${headCy-4} C${cx-8},${headCy-hh-2} ${cx+8},${headCy-hh-2} ${cx+hw},${headCy-4}
+        L${cx+hw},${headCy-2.5} L${cx-hw},${headCy-2.5} Z" fill="url(#${uid}hr)"/>`;
+  }else{
+    if(hs===2) hairFront+=`<path d="M${cx-hw-0.5},${headCy-2} C${cx-hw-1},${headCy-hh-5} ${cx+hw+1},${headCy-hh-5} ${cx+hw+0.5},${headCy-2}
+        C${cx+hw-4},${headCy-10} ${cx+3},${headCy-12} ${cx-2},${headCy-10}
+        C${cx-9},${headCy-8} ${cx-hw+3},${headCy-6} ${cx-hw-0.5},${headCy-2} Z" fill="url(#${uid}hr)"/>${sheen}`;
+    else if(hs===3) hairFront+=`<path d="M${cx-hw-1.5},${headCy+7} C${cx-hw-2},${headCy-hh-5} ${cx+hw+2},${headCy-hh-5} ${cx+hw+1.5},${headCy+7}
+        L${cx+hw-1},${headCy+5} C${cx+hw},${headCy-7} ${cx+2},${headCy-9} ${cx-1},${headCy-9}
+        C${cx-hw+1},${headCy-8} ${cx-hw},${headCy-6} ${cx-hw+1},${headCy+5} Z" fill="url(#${uid}hr)"/>${sheen}`;
+    else hairFront+=`<path d="M${cx-hw-0.5},${headCy-1} C${cx-hw-1},${headCy-hh-5} ${cx+hw+1},${headCy-hh-5} ${cx+hw+0.5},${headCy-1}
+        C${cx+hw-3},${headCy-9} ${cx+4},${headCy-11} ${cx},${headCy-9}
+        C${cx-7},${headCy-7} ${cx-hw+2},${headCy-5} ${cx-hw-0.5},${headCy-1} Z" fill="url(#${uid}hr)"/>${sheen}`;
+  }
+
+  // ── 眼睛：上眼線 + 漸層虹膜 + 雙高光 + 睫毛 ──
+  const ex=6.4, ey=headCy+3.2;
+  const lash=s=>isBoy?'':`<path d="M${cx+s*ex-4.6},${ey-3.6} l${s*-1.6},-1.8" stroke="#1F2937" stroke-width="1.1" stroke-linecap="round"/>`;
+  let eyes='';
+  if(es===2){
+    eyes=[-1,1].map(s=>`<path d="M${cx+s*ex-4.4},${ey+0.6} Q${cx+s*ex},${ey-3.4} ${cx+s*ex+4.4},${ey+0.6}"
+      stroke="#1F2937" stroke-width="2" fill="none" stroke-linecap="round"/>${lash(s)}`).join('');
+  }else{
+    const rx=es===3?5.2:(es===1?4.8:4.4), ry=es===3?5.6:(es===1?4.2:4.8);
+    eyes=[-1,1].map(s=>`
+      <ellipse cx="${cx+s*ex}" cy="${ey}" rx="${rx}" ry="${ry}" fill="#FDFDFF"/>
+      <ellipse cx="${cx+s*ex}" cy="${ey+0.3}" rx="${rx*0.78}" ry="${ry*0.86}" fill="url(#${uid}ir)"/>
+      <ellipse cx="${cx+s*ex}" cy="${ey+0.5}" rx="${rx*0.36}" ry="${ry*0.42}" fill="#111827"/>
+      <ellipse cx="${cx+s*ex-rx*0.34}" cy="${ey-ry*0.38}" rx="${rx*0.3}" ry="${ry*0.26}" fill="#fff"/>
+      <circle cx="${cx+s*ex+rx*0.32}" cy="${ey+ry*0.4}" r="${rx*0.15}" fill="#fff" opacity=".85"/>
+      <path d="M${cx+s*ex-rx},${ey-ry*0.55} Q${cx+s*ex},${ey-ry*1.22} ${cx+s*ex+rx},${ey-ry*0.55}"
+        stroke="#1F2937" stroke-width="${isBoy?1.5:1.9}" fill="none" stroke-linecap="round"/>
+      ${lash(s)}`).join('');
+  }
+  const brows=[-1,1].map(s=>`<path d="M${cx+s*ex-4.2},${ey-7.6} Q${cx+s*ex+s*0.4},${ey-9.4} ${cx+s*ex+4},${ey-7.2}"
+    stroke="${hc[0]}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".92"/>`).join('');
+  const nose=`<path d="M${cx-0.6},${headCy+7.6} q1.4,1.4 2.2,0.2" stroke="${sk[1]}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  const mouth=`<path d="M${cx-3},${headCy+11.6} Q${cx},${headCy+14.4} ${cx+3},${headCy+11.6}" stroke="#A1543B" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+  const blush=`<ellipse cx="${cx-10.5}" cy="${headCy+8}" rx="3.4" ry="1.9" fill="#FB7185" opacity=".38"/>
+    <ellipse cx="${cx+10.5}" cy="${headCy+8}" rx="3.4" ry="1.9" fill="#FB7185" opacity=".38"/>`;
+
+  // ── 脖子與身體 ──
+  const neck=`<path d="M${cx-4.6},${chinY-4} L${cx-4.6},${torsoTop+2} L${cx+4.6},${torsoTop+2} L${cx+4.6},${chinY-4} Z" fill="${sk[1]}"/>
+    <path d="M${cx-5},${chinY-3.5} Q${cx},${chinY+1} ${cx+5},${chinY-3.5}" fill="#000" opacity=".18"/>`;
+
+  const body=`<path d="M${cx-shW/2},${torsoTop+3}
+      C${cx-waistW/2-1},${torsoTop+torsoH*0.42} ${cx-waistW/2-1},${torsoTop+torsoH*0.6} ${cx-hpW/2},${torsoBot}
+      L${cx+hpW/2},${torsoBot}
+      C${cx+waistW/2+1},${torsoTop+torsoH*0.6} ${cx+waistW/2+1},${torsoTop+torsoH*0.42} ${cx+shW/2},${torsoTop+3}
+      C${cx+shW*0.22},${torsoTop-2.5} ${cx-shW*0.22},${torsoTop-2.5} ${cx-shW/2},${torsoTop+3} Z"
+      fill="url(#${uid}cl)" stroke="${clothLo}" stroke-width="1"/>
+    <path d="M${cx-5.5},${torsoTop+1} Q${cx},${torsoTop+8} ${cx+5.5},${torsoTop+1}" fill="${sk[1]}" opacity=".85"/>
+    <path d="M${cx-5.5},${torsoTop+1} Q${cx},${torsoTop+8} ${cx+5.5},${torsoTop+1}" fill="none" stroke="${clothLo}" stroke-width="0.9"/>`;
+
+  const bustSvg=(!isBoy&&bust>0)
+    ? `<path d="M${cx-bust*2.4-4},${torsoTop+10}
+         Q${cx-bust*1.8},${torsoTop+10+bust*2.3} ${cx-0.8},${torsoTop+10.5}
+         Q${cx+bust*1.8},${torsoTop+10+bust*2.3} ${cx+bust*2.4+4},${torsoTop+10}"
+         stroke="${clothLo}" stroke-width="1.2" fill="none" opacity=".8"/>` : '';
+
+  const belt=`<rect x="${cx-waistW/2-1.5}" y="${torsoTop+torsoH*0.58}" width="${waistW+3}" height="4" rx="1.4" fill="#5B3A1E"/>
+    <rect x="${cx-2}" y="${torsoTop+torsoH*0.58}" width="4" height="4" rx="1" fill="#D4A017"/>`;
+  const apron=`<path d="M${cx-hpW/2+2.5},${torsoTop+torsoH*0.62} L${cx+hpW/2-2.5},${torsoTop+torsoH*0.62}
+      L${cx+hpW/2-4},${torsoBot-1} L${cx-hpW/2+4},${torsoBot-1} Z" fill="#EADBB8" opacity=".92" stroke="${clothLo}" stroke-width="0.8"/>
+    <path d="M${cx},${torsoTop+torsoH*0.66} L${cx},${torsoBot-3}" stroke="#C9B48A" stroke-width="0.8" opacity=".8"/>`;
+  // 左側加一道暗面、右側一道亮面，讓身體有厚度而不是一塊平的色塊
+  const folds=`<path d="M${cx-shW/2+1},${torsoTop+4} C${cx-waistW/2+1},${torsoTop+torsoH*0.45} ${cx-waistW/2+1},${torsoTop+torsoH*0.62} ${cx-hpW/2+2},${torsoBot-1}
+      L${cx-hpW/2+5.5},${torsoBot-1} C${cx-waistW/2+4.5},${torsoTop+torsoH*0.6} ${cx-waistW/2+4.5},${torsoTop+torsoH*0.45} ${cx-shW/2+4.5},${torsoTop+4} Z"
+      fill="#000" opacity=".13"/>
+    <path d="M${cx+shW/2-4},${torsoTop+6} C${cx+waistW/2-3},${torsoTop+torsoH*0.45} ${cx+waistW/2-3},${torsoTop+torsoH*0.55} ${cx+hpW/2-3},${torsoTop+torsoH*0.5}"
+      stroke="#fff" stroke-width="2" fill="none" opacity=".12" stroke-linecap="round"/>
+    <path d="M${cx-shW*0.22},${torsoTop+12} q1.4,6 0.4,11" stroke="${clothLo}" stroke-width="0.8" fill="none" opacity=".45"/>
+    <path d="M${cx+shW*0.22},${torsoTop+12} q-1.4,6 -0.4,11" stroke="${clothLo}" stroke-width="0.8" fill="none" opacity=".45"/>`;
+
+  // ── 手臂 ──
+  const armLen=Math.round(torsoH*0.76);
+  const armW=Math.max(5,Math.round(5.6+fat*0.45));
+  // 手臂用封閉路徑畫（不能用 stroke 搭漸層：垂直細線的 bounding box 寬度為 0，漸層會失效）
+  const arms=[-1,1].map(s=>{
+    const ax=cx+s*(shW/2-1);
+    const bx=ax+s*2.2, by=torsoTop+3+armLen;
+    return `<path d="M${ax-s*armW/2},${torsoTop+2}
+        C${ax-s*armW/2+s*2.4},${torsoTop+armLen*0.55} ${bx-s*armW/2},${by-armLen*0.3} ${bx-s*armW/2},${by}
+        L${bx+s*armW/2},${by}
+        C${bx+s*armW/2},${by-armLen*0.3} ${ax+s*armW/2+s*2.4},${torsoTop+armLen*0.55} ${ax+s*armW/2},${torsoTop+2} Z"
+        fill="url(#${uid}cl)" stroke="${clothLo}" stroke-width="1.1"/>
+      <path d="M${ax-s*armW/2},${torsoTop+2} C${ax-s*armW/2+s*2.4},${torsoTop+armLen*0.55} ${bx-s*armW/2},${by-armLen*0.3} ${bx-s*armW/2},${by}"
+        stroke="${clothLo}" stroke-width="0.9" fill="none" opacity=".55"/>
+      <path d="M${bx-s*armW/2},${by-5} L${bx+s*armW/2},${by-5}" stroke="${clothLo}" stroke-width="1.1" opacity=".7"/>
+      <circle cx="${bx}" cy="${by+armW*0.42}" r="${armW*0.52}" fill="${sk[0]}" stroke="${sk[1]}" stroke-width="0.8"/>`;
+  }).join('');
+
+  // ── 腿與鞋 ──
+  const legW=Math.max(6,Math.round(hpW*0.34));
+  const legGap=hpW*0.22;
+  const legs=[-1,1].map(s=>`
+    <rect x="${cx+s*legGap-legW/2}" y="${torsoBot-4}" width="${legW}" height="${legH+1}" rx="${legW*0.35}"
+      fill="url(#${uid}pt)" stroke="${pantsLo}" stroke-width="0.8"/>
+    <path d="M${cx+s*legGap},${torsoBot+2} L${cx+s*legGap},${footY-4}" stroke="${pantsLo}" stroke-width="0.7" opacity=".4"/>
+    <path d="M${cx+s*legGap-legW/2-0.5},${footY-3} L${cx+s*legGap+legW/2+0.5},${footY-3}
+      Q${cx+s*legGap+s*(legW/2+3.5)},${footY-2} ${cx+s*legGap+s*(legW/2+3.5)},${footY+2}
+      Q${cx+s*legGap+s*(legW/2+3)},${footY+4} ${cx+s*legGap-s*(legW/2+1)},${footY+4}
+      Q${cx+s*legGap-s*(legW/2+1.5)},${footY+1} ${cx+s*legGap-legW/2-0.5},${footY-3} Z"
+      fill="#7A4C24" stroke="#4A2E17" stroke-width="0.8"/>`).join('');
+
+  const W=Math.round(100*scale*0.95), H=Math.round(VB_H*scale*0.95);
+  return `<svg viewBox="0 0 100 ${VB_H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" style="display:block">
+    ${defs}
+    <ellipse cx="${cx}" cy="${footY+5}" rx="${hpW*0.72}" ry="3.6" fill="#000" opacity=".28"/>
+    ${hairBack}${legs}${arms}${body}${bustSvg}${folds}${isBoy?belt:apron}${neck}${face}${hairFront}${brows}${eyes}${nose}${blush}${mouth}
+  </svg>`;
+}
+
+// 把捏臉角色裝進跟立繪一樣的外框裡（含裝備光暈與徽章），兩種角色在畫面上才一致
+function renderVillagerCard(hero,scale,j){
+  const eq=hero.equip||{};
+  const W=Math.round(170*scale), H=Math.round(226*scale);
+  const badges=Object.keys(EQ_BADGE).map(slot=>{
+    const v=eq[slot];
+    return (v&&v!=='default'&&EQ_BADGE[slot]&&EQ_BADGE[slot][v])?EQ_BADGE[slot][v]:'';
+  }).filter(Boolean);
+  const glow=badges.length?`box-shadow:0 0 ${Math.round(10*scale)}px ${j.color},0 0 ${Math.round(26*scale)}px ${j.color}55;`:'';
+  const badgeRow=badges.length
+    ? `<div style="position:absolute;left:0;right:0;bottom:${Math.round(3*scale)}px;display:flex;justify-content:center;gap:${Math.round(2*scale)}px;font-size:${Math.round(15*scale)}px;line-height:1;text-shadow:0 1px 3px #000">${badges.join('')}</div>`
+    : '';
+  return `<div style="position:relative;display:inline-block;width:${W}px;height:${H}px;border-radius:${Math.round(14*scale)}px;overflow:hidden;background:linear-gradient(160deg,#1E293B,#0F172A);border:${Math.max(1,Math.round(2*scale))}px solid ${j.color}99;${glow}">
+    <div style="position:absolute;left:0;right:0;bottom:${Math.round(6*scale)}px;display:flex;justify-content:center;align-items:flex-end">
+      ${renderVillager(hero,scale*1.58)}
+    </div>${badgeRow}
+  </div>`;
+}
+
 // ================= 角色立繪（使用 images/ 下的手繪圖） =================
 // 裝備不畫在人物身上（立繪已含武器），改用外框光暈＋角落徽章呈現
 const EQ_BADGE={
@@ -820,6 +1194,9 @@ const EQ_BADGE={
 };
 function renderHero(hero,scale=1){
   const j=jobById(hero.job||'villager');
+  // 村民階段用程式繪製的角色，這樣髮型、髮色、瞳色、身高、體態才真的會跟著變；
+  // 轉職之後換成手繪立繪（那是固定的圖，捏臉參數在那邊沒有作用）
+  if(j.id==='villager') return renderVillagerCard(hero,scale,j);
   const eq=hero.equip||{};
   const W=Math.round(170*scale), H=Math.round(226*scale);
   // 有裝備時外框發光，顏色跟著職業走
@@ -836,9 +1213,13 @@ function renderHero(hero,scale=1){
   const tierMark=j.tier===2
     ? `<div style="position:absolute;top:${Math.round(3*scale)}px;right:${Math.round(4*scale)}px;background:${j.color};color:#0F172A;font-size:${Math.round(10*scale)}px;font-weight:900;padding:1px ${Math.round(5*scale)}px;border-radius:${Math.round(8*scale)}px">二轉</div>`
     : '';
+  // 身高：立繪在框內等比縮放並貼齊底部，矮的角色小一點、高的角色填滿整個框。
+  // 立繪本身是固定的手繪圖，沒辦法改裡面的身材比例，但這樣至少拉滑桿看得出差別。
+  const hgt=Math.min(190,Math.max(110,hero.height||150));
+  const pct=Math.round(78+(hgt-110)/80*22);   // 110cm → 78%、190cm → 100%
   return `<div style="position:relative;display:inline-block;width:${W}px;height:${H}px;border-radius:${Math.round(14*scale)}px;overflow:hidden;background:linear-gradient(160deg,#1E293B,#0F172A);border:${Math.max(1,Math.round(2*scale))}px solid ${j.color}99;${glow}">
     <img src="${heroImgSrc(hero)}" alt="${j.name}" loading="lazy"
-         style="width:100%;height:100%;object-fit:contain;display:block"
+         style="position:absolute;left:0;right:0;bottom:0;width:100%;height:${pct}%;object-fit:contain;object-position:bottom;display:block"
          onerror="this.style.display='none';this.parentNode.querySelector('.hero-fb').style.display='flex'">
     <div class="hero-fb" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;color:${j.color};font-size:${Math.round(34*scale)}px">${j.icon}
       <div style="font-size:${Math.round(12*scale)}px;color:#94A3B8;margin-top:4px">${j.name}</div></div>
@@ -1515,7 +1896,39 @@ const HS_ENG={
     {q:'Hardly ___ I sat down when the phone rang.',a:'had',o:['had','have','did','was'],h:'Hardly had + 主詞 + p.p. … when …（一…就…），否定副詞置首要倒裝'},
     {q:'The number of students ___ increasing every year.',a:'is',o:['is','are','were','have been'],h:'the number of + 複數名詞 視為單數；a number of 才當複數'},
     {q:'Each of the boys ___ a different opinion.',a:'has',o:['has','have','having','are having'],h:'each of + 複數名詞，動詞用單數'},
-    {q:'It is important that he ___ on time.',a:'be',o:['be','is','was','will be'],h:'important/necessary/essential 後的 that 子句用 (should) + 原形動詞'}
+    {q:'It is important that he ___ on time.',a:'be',o:['be','is','was','will be'],h:'important/necessary/essential 後的 that 子句用 (should) + 原形動詞'},
+    {q:'He suggested that she ___ a doctor immediately.',a:'see',o:['see','sees','saw','seeing'],h:'suggest / insist / demand / require 後的 that 子句用 (should) + 原形動詞'},
+    {q:'I look forward to ___ from you soon.',a:'hearing',o:['hearing','hear','heard','be heard'],h:'look forward to 的 to 是介系詞，後面接動名詞'},
+    {q:'She objected to ___ treated like a child.',a:'being',o:['being','be','been','is'],h:'object to + V-ing；被動的動名詞是 being + p.p.'},
+    {q:'He is accustomed to ___ late at night.',a:'working',o:['working','work','worked','be working'],h:'be accustomed to + V-ing（習慣於）'},
+    {q:'The teacher kept the students ___ for an hour.',a:'waiting',o:['waiting','wait','to wait','waited'],h:'keep + 受詞 + V-ing，表示讓受詞持續處於某狀態'},
+    {q:'I remember ___ him somewhere before.',a:'meeting',o:['meeting','to meet','met','meet'],h:'remember + V-ing 記得做過；remember + to V 記得要去做'},
+    {q:'Don\'t forget ___ the door when you leave.',a:'to lock',o:['to lock','locking','locked','lock'],h:'forget + to V 忘記要去做（還沒做）；forget + V-ing 忘記做過'},
+    {q:'He stopped ___ because the doctor warned him.',a:'smoking',o:['smoking','to smoke','smoke','smoked'],h:'stop + V-ing 停止做某事；stop + to V 停下來去做另一件事'},
+    {q:'The book is worth ___ twice.',a:'reading',o:['reading','to read','read','being read'],h:'be worth + V-ing，主動形式表被動意義'},
+    {q:'There is no point in ___ about it now.',a:'complaining',o:['complaining','complain','to complain','complained'],h:'There is no point in + V-ing（做…沒有意義）'},
+    {q:'Neither of the answers ___ correct.',a:'is',o:['is','are','were','have been'],h:'neither of / either of 接複數名詞時，正式用法動詞用單數'},
+    {q:'A number of students ___ absent today.',a:'are',o:['are','is','was','has been'],h:'a number of + 複數名詞當複數；the number of 才當單數'},
+    {q:'Mathematics ___ my favorite subject.',a:'is',o:['is','are','were','have been'],h:'字尾 -ics 的學科名稱視為單數'},
+    {q:'The police ___ still looking for the suspect.',a:'are',o:['are','is','was','has been'],h:'police 是集合名詞，恆作複數'},
+    {q:'Two hours ___ enough to finish the task.',a:'is',o:['is','are','were','have been'],h:'時間、金錢、距離當作一個整體時，動詞用單數'},
+    {q:'He speaks English as ___ as a native speaker.',a:'fluently',o:['fluently','fluent','more fluent','most fluently'],h:'as … as 之間用原級；修飾動詞 speaks 要用副詞'},
+    {q:'The more you practice, ___ you will become.',a:'the better',o:['the better','better','the best','the more good'],h:'The + 比較級 …, the + 比較級 …（越…就越…）'},
+    {q:'This is by far ___ movie I have ever seen.',a:'the best',o:['the best','better','the better','best'],h:'by far 修飾最高級，最高級前要加 the'},
+    {q:'No other city in Taiwan is ___ Taipei.',a:'as big as',o:['as big as','as bigger as','so bigger than','the biggest'],h:'No other + 單數名詞 + is as + 原級 + as，等於最高級的意思'},
+    {q:'She is taller than ___ girl in her class.',a:'any other',o:['any other','any','all','other'],h:'比較級 + than any other + 單數名詞（同一群體比較時要用 other 排除自己）'},
+    {q:'It took me three hours ___ the report.',a:'to finish',o:['to finish','finishing','finish','finished'],h:'It takes + 人 + 時間 + to V'},
+    {q:'He is too young ___ to school.',a:'to go',o:['to go','going','for going','that he goes'],h:'too + 形容詞 + to V（太…以致於不能…）'},
+    {q:'She is old enough ___ by herself.',a:'to travel',o:['to travel','traveling','for travel','that she travels'],h:'形容詞 + enough + to V（夠…足以…）'},
+    {q:'The weather was ___ cold for us to go swimming.',a:'too',o:['too','very','so','enough'],h:'too … for 人 to V；very 不能用在這個句型'},
+    {q:'He was seen ___ the building at 9 p.m.',a:'to enter',o:['to enter','enter','entering to','entered'],h:'感官動詞改被動時，原形動詞要還原成 to V'},
+    {q:'The children were made ___ their homework first.',a:'to do',o:['to do','do','doing','done'],h:'使役動詞 make 改被動時，原形動詞要還原成 to V'},
+    {q:'My car needs ___.',a:'washing',o:['washing','to wash','wash','washed'],h:'need + V-ing 等於 need to be + p.p.（需要被…）'},
+    {q:'This kind of problem ___ easily.',a:'can be solved',o:['can be solved','can solve','is solving','solves'],h:'問題是「被解決」，要用被動語態'},
+    {q:'The meeting ___ off because of the typhoon.',a:'was called',o:['was called','called','has called','is calling'],h:'call off（取消）的被動：be called off'},
+    {q:'A new hospital ___ in this area next year.',a:'will be built',o:['will be built','will build','is building','builds'],h:'未來式的被動：will be + p.p.'},
+    {q:'The homework ___ by the time the bell rang.',a:'had been finished',o:['had been finished','had finished','was finishing','has finished'],h:'過去完成式的被動：had been + p.p.'},
+    {q:'___ you need any help, please let me know.',a:'Should',o:['Should','Would','Will','Must'],h:'Should 置句首＝If you should（萬一），是條件句的倒裝'}
   ],
   // ---- 高二：假設語氣、倒裝、分詞構句、名詞子句 ----
   h2_grammar:[
@@ -1538,7 +1951,38 @@ const HS_ENG={
     {q:'It was not until midnight ___ he came home.',a:'that',o:['that','when','which','then'],h:'It was not until … that … 為強調句型'},
     {q:'Had it not been for your help, I ___ failed.',a:'would have',o:['would have','will have','would','had'],h:'Had it not been for = If it had not been for（若非）'},
     {q:'So tired ___ that he fell asleep instantly.',a:'was he',o:['was he','he was','did he','he did'],h:'So + 形容詞置句首時要倒裝'},
-    {q:'No sooner had he arrived ___ it started to rain.',a:'than',o:['than','when','then','that'],h:'No sooner … than …；Hardly … when …（一…就…）'}
+    {q:'No sooner had he arrived ___ it started to rain.',a:'than',o:['than','when','then','that'],h:'No sooner … than …；Hardly … when …（一…就…）'},
+    {q:'If I ___ harder last year, I would be in college now.',a:'had studied',o:['had studied','studied','have studied','would study'],h:'混合條件句：過去的假設（had p.p.）＋現在的結果（would + 原形）'},
+    {q:'But for your advice, I ___ the wrong decision.',a:'would have made',o:['would have made','will make','made','would make'],h:'But for = If it were not for / If it had not been for（若非）'},
+    {q:'It is time you ___ to bed.',a:'went',o:['went','go','will go','have gone'],h:'It is time + 主詞 + 過去式（該是…的時候了，但還沒做）'},
+    {q:'He would rather she ___ not tell anyone.',a:'did',o:['did','does','will','would'],h:'would rather + 主詞 + 過去式，表示對現在或未來的期望'},
+    {q:'___ the heavy rain, the game was canceled.',a:'Because of',o:['Because of','Because','Although','Though'],h:'Because of + 名詞片語；Because + 完整子句'},
+    {q:'___ hard he tried, he could not solve it.',a:'However',o:['However','Whatever','Whenever','Whoever'],h:'However + 形容詞/副詞 + 主詞 + 動詞（無論多麼…）'},
+    {q:'___ happens, I will always support you.',a:'Whatever',o:['Whatever','Whoever','However','Wherever'],h:'Whatever 當主詞引導讓步子句（無論發生什麼事）'},
+    {q:'Little ___ that he was being watched.',a:'did he know',o:['did he know','he knew','he did know','knew he'],h:'Little 等否定意味的副詞置句首要倒裝'},
+    {q:'Seldom ___ such kindness from a stranger.',a:'have I received',o:['have I received','I have received','I received','did I received'],h:'Seldom / Rarely / Never 置句首，助動詞提前'},
+    {q:'Scarcely had the show begun ___ the power went out.',a:'when',o:['when','than','then','that'],h:'Scarcely / Hardly … when …；No sooner … than …'},
+    {q:'___ from the top of the mountain, the city looks tiny.',a:'Seen',o:['Seen','Seeing','To see','See'],h:'城市是「被看」，分詞構句用過去分詞 Seen'},
+    {q:'___ no bus, we had to walk home.',a:'There being',o:['There being','There is','There was','Being there'],h:'There is 的分詞構句形式是 There being'},
+    {q:'The typhoon ___, the flight was canceled.',a:'approaching',o:['approaching','approached','to approach','approach'],h:'獨立分詞構句：分詞有自己的主詞時，主詞保留在分詞前'},
+    {q:'___ all things considered, the plan is feasible.',a:'With',o:['With','By','For','In'],h:'With + 受詞 + 分詞，表示附帶狀況'},
+    {q:'He sat there, ___ his eyes closed.',a:'with',o:['with','by','in','on'],h:'with + 受詞 + p.p.，描述伴隨的狀態'},
+    {q:'It is ___ that matters, not the result.',a:'the effort',o:['the effort','effort','an effort','efforts'],h:'It is … that … 強調句型，被強調的部分要完整'},
+    {q:'What I need ___ a good night\'s sleep.',a:'is',o:['is','are','were','have been'],h:'What 引導的名詞子句當主詞時，動詞視後面的補語而定，此處為單數'},
+    {q:'That he passed the exam ___ surprising.',a:'is',o:['is','are','were','have been'],h:'That 子句當主詞時視為單數'},
+    {q:'The problem is ___ we should start.',a:'where',o:['where','that','which','what'],h:'疑問詞引導名詞子句當主詞補語'},
+    {q:'I have no idea ___ he will arrive.',a:'when',o:['when','that','which','what'],h:'have no idea 後接疑問詞引導的名詞子句'},
+    {q:'___ she will come is still uncertain.',a:'Whether',o:['Whether','If','That','What'],h:'Whether 可引導名詞子句當主詞，If 不行'},
+    {q:'He insisted on ___ the bill.',a:'paying',o:['paying','pay','to pay','paid'],h:'insist on + V-ing'},
+    {q:'She denied ___ anything about it.',a:'knowing',o:['knowing','to know','know','known'],h:'deny / admit / avoid / mind / enjoy 後面只接動名詞'},
+    {q:'They decided ___ the project.',a:'to continue',o:['to continue','continuing','continue','continued'],h:'decide / agree / promise / hope / refuse 後面只接不定詞'},
+    {q:'___ many times, he still could not remember it.',a:'Having been told',o:['Having been told','Having told','Telling','Told'],h:'他「被告知」且動作在先，用完成式被動分詞'},
+    {q:'So well ___ that everyone applauded.',a:'did she sing',o:['did she sing','she sang','she did sing','sang she'],h:'So + 副詞置句首，主要子句倒裝'},
+    {q:'Such ___ his anger that he could not speak.',a:'was',o:['was','is','were','had'],h:'Such + be 動詞 + 主詞 + that …（如此…以致於）'},
+    {q:'Not a single word ___ he say during the meeting.',a:'did',o:['did','does','was','had'],h:'Not a single … 置句首，要倒裝'},
+    {q:'Only when we lose our health ___ its value.',a:'do we realize',o:['do we realize','we realize','we do realize','realize we'],h:'Only when + 子句置句首，主要子句倒裝'},
+    {q:'He is said ___ abroad last year.',a:'to have gone',o:['to have gone','to go','going','to be gone'],h:'主要動詞是現在式而從屬動作在過去，用完成式不定詞 to have + p.p.'},
+    {q:'The house appears ___ for years.',a:'to have been empty',o:['to have been empty','to be empty','being empty','to empty'],h:'for years 表示持續到現在，用完成式不定詞'}
   ],
   // ---- 高三：進階字彙辨析、片語、慣用語 ----
   h3_vocab:[
@@ -1663,6 +2107,133 @@ function hsEngReading(cat){
     a:it.a,opts:shuf(it.o),h:it.h,s:`${it.h}<br>正確答案：<b>${it.a}</b>`,v:''};
 }
 
+// ===== 可生成的英語文法題 =====
+// 這些題型用「表格 × 問法」組合出題，一支就抵得上好幾十題靜態題，
+// 國中到高中的文法練習核心（動詞三態、比較級、單複數、時態、介系詞）都在這裡。
+// 三態格式：[原形, 過去式, 過去分詞, 中文]
+const EN_VERBS=[
+  ['go','went','gone','去'],['come','came','come','來'],['do','did','done','做'],
+  ['say','said','said','說'],['see','saw','seen','看見'],['make','made','made','製作'],
+  ['take','took','taken','拿'],['give','gave','given','給'],['know','knew','known','知道'],
+  ['think','thought','thought','想'],['find','found','found','找到'],['tell','told','told','告訴'],
+  ['become','became','become','變成'],['leave','left','left','離開'],['feel','felt','felt','感覺'],
+  ['bring','brought','brought','帶來'],['begin','began','begun','開始'],['keep','kept','kept','保持'],
+  ['hold','held','held','握住'],['write','wrote','written','寫'],['stand','stood','stood','站'],
+  ['hear','heard','heard','聽見'],['mean','meant','meant','意思是'],['meet','met','met','遇見'],
+  ['run','ran','run','跑'],['pay','paid','paid','付錢'],['sit','sat','sat','坐'],
+  ['speak','spoke','spoken','說話'],['lead','led','led','帶領'],['grow','grew','grown','成長'],
+  ['lose','lost','lost','失去'],['fall','fell','fallen','落下'],['send','sent','sent','寄送'],
+  ['build','built','built','建造'],['understand','understood','understood','了解'],
+  ['draw','drew','drawn','畫'],['break','broke','broken','打破'],['spend','spent','spent','花費'],
+  ['rise','rose','risen','上升'],['drive','drove','driven','駕駛'],['buy','bought','bought','買'],
+  ['wear','wore','worn','穿'],['choose','chose','chosen','選擇'],['eat','ate','eaten','吃'],
+  ['drink','drank','drunk','喝'],['sleep','slept','slept','睡'],['teach','taught','taught','教'],
+  ['catch','caught','caught','抓住'],['fly','flew','flown','飛'],['swim','swam','swum','游泳'],
+  ['sing','sang','sung','唱歌'],['ring','rang','rung','響'],['forget','forgot','forgotten','忘記'],
+  ['win','won','won','贏'],['steal','stole','stolen','偷'],['ride','rode','ridden','騎'],
+  ['throw','threw','thrown','丟'],['wake','woke','woken','醒來'],['hide','hid','hidden','躲藏'],
+  ['shake','shook','shaken','搖動'],['freeze','froze','frozen','結冰'],['forgive','forgave','forgiven','原諒']
+];
+// 三態同形與不變化的，答案若只看字形會誤判，單獨列出來當作「陷阱題」
+const EN_SAME=[['put','放'],['cut','切'],['let','讓'],['set','設定'],['hurt','傷害'],['cost','花費'],['read','讀（發音不同）'],['hit','打']];
+
+function engVerbForm(cat){
+  const v=pk(EN_VERBS);
+  const ask=pk(['past','pp','sent_past','sent_pp']);
+  // 干擾選項從別的動詞借，確保不會跟正解同字
+  const noise=(correct)=>{
+    const out=[];
+    while(out.length<3){
+      const o=pk(EN_VERBS), f=pk([o[1],o[2]]);
+      if(f!==correct&&!out.includes(f)) out.push(f);
+    }
+    return out;
+  };
+  if(ask==='past')
+    return{mode:'choice',c:cat,t:`動詞 <b>${v[0]}</b>（${v[3]}）的<b>過去式</b>是？`,a:v[1],opts:shuf([v[1]].concat(noise(v[1]))),h:`${v[0]} — ${v[1]} — ${v[2]}`,s:`三態：<b>${v[0]} — ${v[1]} — ${v[2]}</b>（${v[3]}）`,v:''};
+  if(ask==='pp')
+    return{mode:'choice',c:cat,t:`動詞 <b>${v[0]}</b>（${v[3]}）的<b>過去分詞</b>是？`,a:v[2],opts:shuf([v[2]].concat(noise(v[2]))),h:`${v[0]} — ${v[1]} — ${v[2]}`,s:`三態：<b>${v[0]} — ${v[1]} — ${v[2]}</b>（${v[3]}）`,v:''};
+  if(ask==='sent_past')
+    return{mode:'choice',c:cat,t:`They ___ it yesterday.　（括號內動詞：<b>${v[0]}</b>）`,a:v[1],opts:shuf([v[1],v[0],v[2],v[0]+'ing']),h:`yesterday 代表過去，要用過去式`,s:`過去式是 <b>${v[1]}</b>；三態：${v[0]} — ${v[1]} — ${v[2]}`,v:''};
+  return{mode:'choice',c:cat,t:`She has ___ it already.　（括號內動詞：<b>${v[0]}</b>）`,a:v[2],opts:shuf([v[2],v[0],v[1],v[0]+'ing']),h:`has/have + 過去分詞 = 現在完成式`,s:`過去分詞是 <b>${v[2]}</b>；三態：${v[0]} — ${v[1]} — ${v[2]}`,v:''};
+}
+
+// 比較級與最高級
+const EN_ADJ=[
+  ['tall','taller','tallest','高'],['short','shorter','shortest','矮'],['long','longer','longest','長'],
+  ['fast','faster','fastest','快'],['slow','slower','slowest','慢'],['small','smaller','smallest','小'],
+  ['young','younger','youngest','年輕'],['old','older','oldest','老'],['cold','colder','coldest','冷'],
+  ['warm','warmer','warmest','溫暖'],['cheap','cheaper','cheapest','便宜'],['clean','cleaner','cleanest','乾淨'],
+  ['strong','stronger','strongest','強壯'],['high','higher','highest','高（高度）'],['light','lighter','lightest','輕'],
+  ['big','bigger','biggest','大'],['hot','hotter','hottest','熱'],['thin','thinner','thinnest','瘦'],
+  ['fat','fatter','fattest','胖'],['sad','sadder','saddest','難過'],
+  ['happy','happier','happiest','快樂'],['easy','easier','easiest','容易'],['busy','busier','busiest','忙碌'],
+  ['heavy','heavier','heaviest','重'],['early','earlier','earliest','早'],['pretty','prettier','prettiest','漂亮'],
+  ['beautiful','more beautiful','most beautiful','美麗'],['difficult','more difficult','most difficult','困難'],
+  ['expensive','more expensive','most expensive','昂貴'],['important','more important','most important','重要'],
+  ['interesting','more interesting','most interesting','有趣'],['careful','more careful','most careful','小心'],
+  ['good','better','best','好'],['bad','worse','worst','壞'],['many','more','most','多'],['little','less','least','少']
+];
+function engCompare(cat){
+  const a=pk(EN_ADJ), lvl=pk(['er','est']);
+  const ans=lvl==='er'?a[1]:a[2];
+  const wrong=[];
+  const base=a[0];
+  // 常見錯法：該加 more 的卻加 er、該加 er 的卻加 more、雙重比較級
+  if(a[1].startsWith('more')) wrong.push(base+'er',base+'est','more '+a[1]);
+  else wrong.push('more '+base,'most '+base,base+(lvl==='er'?'est':'er'));
+  const rule=a[1].startsWith('more')?'三個音節以上的形容詞用 more / most'
+    :(a[0]==='good'||a[0]==='bad'||a[0]==='many'||a[0]==='little')?'不規則變化，要背起來'
+    :(/[aeiou][^aeiou]$/.test(a[0])&&a[0].length<=4)?'短母音＋單子音結尾，要重複字尾再加 -er / -est'
+    :a[0].endsWith('y')?'字尾 y 要去 y 加 -ier / -iest':'單音節形容詞直接加 -er / -est';
+  return{mode:'choice',c:cat,
+    t:`<b>${a[0]}</b>（${a[3]}）的<b>${lvl==='er'?'比較級':'最高級'}</b>是？`,
+    a:ans,opts:shuf([ans].concat(wrong.filter(w=>w!==ans).slice(0,3))),
+    h:rule,s:`${rule}<br><b>${a[0]} — ${a[1]} — ${a[2]}</b>`,v:''};
+}
+
+// 名詞單複數
+const EN_PLURAL=[
+  ['book','books','直接加 -s'],['pen','pens','直接加 -s'],['dog','dogs','直接加 -s'],['apple','apples','直接加 -s'],
+  ['bus','buses','字尾 s/x/ch/sh 加 -es'],['box','boxes','字尾 s/x/ch/sh 加 -es'],['watch','watches','字尾 s/x/ch/sh 加 -es'],
+  ['dish','dishes','字尾 s/x/ch/sh 加 -es'],['class','classes','字尾 s/x/ch/sh 加 -es'],['brush','brushes','字尾 s/x/ch/sh 加 -es'],
+  ['baby','babies','子音＋y 去 y 加 -ies'],['city','cities','子音＋y 去 y 加 -ies'],['story','stories','子音＋y 去 y 加 -ies'],
+  ['country','countries','子音＋y 去 y 加 -ies'],['party','parties','子音＋y 去 y 加 -ies'],
+  ['boy','boys','母音＋y 直接加 -s'],['day','days','母音＋y 直接加 -s'],['key','keys','母音＋y 直接加 -s'],
+  ['leaf','leaves','字尾 f/fe 改成 -ves'],['knife','knives','字尾 f/fe 改成 -ves'],['wife','wives','字尾 f/fe 改成 -ves'],
+  ['shelf','shelves','字尾 f/fe 改成 -ves'],['thief','thieves','字尾 f/fe 改成 -ves'],
+  ['tomato','tomatoes','字尾 o 有些加 -es'],['potato','potatoes','字尾 o 有些加 -es'],['hero','heroes','字尾 o 有些加 -es'],
+  ['photo','photos','字尾 o 有些只加 -s（外來語）'],['piano','pianos','字尾 o 有些只加 -s（外來語）'],
+  ['man','men','不規則變化'],['woman','women','不規則變化'],['child','children','不規則變化'],
+  ['foot','feet','不規則變化'],['tooth','teeth','不規則變化'],['mouse','mice','不規則變化'],['goose','geese','不規則變化'],
+  ['fish','fish','單複數同形'],['sheep','sheep','單複數同形'],['deer','deer','單複數同形']
+];
+function engPlural(cat){
+  const n=pk(EN_PLURAL);
+  const alt=[n[0]+'s',n[0]+'es',n[0].replace(/y$/,'ies'),n[0].replace(/(f|fe)$/,'ves'),n[0]];
+  const wrong=alt.filter(x=>x!==n[1]&&x!==n[0]||x===n[0]&&n[1]!==n[0]);
+  return{mode:'choice',c:cat,t:`<b>${n[0]}</b> 的複數形是？`,a:n[1],
+    opts:shuf([n[1]].concat([...new Set(wrong)].filter(w=>w!==n[1]).slice(0,3))),
+    h:n[2],s:`${n[2]}：<b>${n[0]} → ${n[1]}</b>`,v:''};
+}
+
+// 時間副詞 → 時態
+function engTense(cat){
+  const cases=[
+    ['every day','現在簡單式','habitual'],['usually','現在簡單式','habitual'],['always','現在簡單式','habitual'],
+    ['yesterday','過去簡單式','past'],['last week','過去簡單式','past'],['two days ago','過去簡單式','past'],
+    ['right now','現在進行式','prog'],['at the moment','現在進行式','prog'],['Look!','現在進行式','prog'],
+    ['tomorrow','未來式','future'],['next month','未來式','future'],
+    ['already','現在完成式','perfect'],['since 2020','現在完成式','perfect'],['for three years','現在完成式','perfect'],['just','現在完成式','perfect']
+  ];
+  const c=pk(cases);
+  const forms={habitual:'現在簡單式',past:'過去簡單式',prog:'現在進行式',future:'未來式',perfect:'現在完成式'};
+  const all=Object.values(forms);
+  return{mode:'choice',c:cat,t:`句子裡出現 <b>${c[0]}</b> 時，動詞通常要用哪一種時態？`,
+    a:c[1],opts:shuf([c[1]].concat(shuf(all.filter(f=>f!==c[1])).slice(0,3))),
+    h:`${c[0]} → ${c[1]}`,s:`<b>${c[0]}</b> 是判斷時態最直接的線索，搭配 <b>${c[1]}</b>`,v:''};
+}
+
 const ENG_QB=[
   ()=>pk([()=>makeEngChoice('animals','小一英語・可愛動物'),()=>makeEngChoice('colors','小一英語・繽紛顏色'),()=>makeEngChoice('numbers','小一英語・數字'),()=>makeEngChoice('family','小一英語・家人稱呼'),()=>makeEngChoice('shapes','小一英語・形狀'),()=>makeEngChoice('verbs','小一英語・動作')])(),
   ()=>pk([()=>makeEngChoice('colors','小一英語・繽紛顏色'),()=>makeEngChoice('body','小一英語・身體部位'),()=>makeEngSpell('animals','小一英語・動物拼字',false),()=>makeEngChoice('time_words','小一英語・時間'),()=>makeEngSpell('verbs','小一英語・動作拼字',false)])(),
@@ -1673,10 +2244,23 @@ const ENG_QB=[
   ()=>pk([()=>makeEngChoice('weather_job','小四英語・天氣職業'),()=>makeEngChoice('emotions','小四英語・情緒'),()=>makeEngSpell('body','小四英語・身體拼字',false),()=>makeEngSpell('nature','小四英語・自然拼字',true),()=>makeEngSpell('places','小四英語・地點拼字',true),()=>makeEngSpell('time_words','小四英語・時間拼字',false)])(),
   ()=>pk([()=>makeEngSpell('food','小四英語・食物拼寫',true),()=>makeEngSpell('clothes','小四英語・衣物拼寫',true),()=>makeEngSpell('school','小四英語・學用品拼寫',true),()=>makeEngSpell('verbs','小四英語・動作拼寫',true),()=>makeEngSpell('transport','小四英語・交通拼寫',false)])(),
   ()=>pk([()=>makeEngSpell('transport','小五英語・交通拼寫',true),()=>makeEngSpell('weather_job','小五英語・職業拼寫',true),()=>makeEngSpell('emotions','小五英語・情緒拼寫',true),()=>makeEngSpell('places','小五英語・地點拼寫',true),()=>makeEngSpell('time_words','小五英語・時間拼寫',true),()=>makeEngSpell('nature','小五英語・自然拼寫',true),()=>makeEngSpell('verbs','小五英語・動作拼寫',true)])(),
-  ()=>{let d=pk(ENG_TALK.slice(16));return{mode:'choice',c:'小五/六・文法與句型',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`解析：${d.h}<br>正確答案：<b>${d.a}</b>`,v:''}},
+  ()=>pk([
+      ()=>{let d=pk(ENG_TALK.slice(16));return{mode:'choice',c:'小六英語・文法與句型',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`解析：${d.h}<br>正確答案：<b>${d.a}</b>`,v:''}},
+      ()=>engCompare('小六英語・比較級與最高級'),
+      ()=>engPlural('小六英語・名詞單複數'),
+      ()=>engVerbForm('小六英語・動詞變化')
+    ])(),
   // === 國中英語（index 10-15） ===
-  ()=>{let d=pk(ENG_TALK.slice(5,27));return{mode:'choice',c:'國一英語・會話',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`正確：<b>${d.a}</b>`,v:''}},
-  ()=>{let d=pk(ENG_TALK.slice(16,45));return{mode:'choice',c:'國一英語・文法',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`${d.h}<br><b>${d.a}</b>`,v:''}},
+  ()=>pk([
+      ()=>{let d=pk(ENG_TALK.slice(5,27));return{mode:'choice',c:'國一英語・會話',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`正確：<b>${d.a}</b>`,v:''}},
+      ()=>engTense('國一英語・時態判斷'),
+      ()=>engPlural('國一英語・名詞單複數')
+    ])(),
+  ()=>pk([
+      ()=>{let d=pk(ENG_TALK.slice(16,45));return{mode:'choice',c:'國一英語・文法',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`${d.h}<br><b>${d.a}</b>`,v:''}},
+      ()=>engVerbForm('國一英語・動詞三態'),
+      ()=>engCompare('國一英語・比較級')
+    ])(),
   ()=>{let d=pk(ENG_TALK.slice(27,50));return{mode:'choice',c:'國二英語・文法句型',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`${d.h}<br><b>${d.a}</b>`,v:''}},
   ()=>pk([()=>makeEngSpell('weather_job','國二英語・進階拼寫',true),()=>makeEngSpell('emotions','國二英語・情緒拼寫',true),()=>makeEngSpell('places','國二英語・地點拼寫',true),()=>makeEngSpell('nature','國二英語・自然拼寫',true),()=>makeEngSpell('time_words','國二英語・時間拼寫',true),()=>makeEngSpell('verbs','國二英語・動詞拼寫',true)])(),
   // 國三：關係代名詞、完成式、被動、間接問句
@@ -1712,11 +2296,48 @@ const HS_BANK={
     {lv:1,c:"國一生物・消化系統",q:"人體消化道中，負責吸收大部分營養素的器官是？",a:"小腸",o:["小腸","胃","大腸","食道"],h:"小腸內壁有大量絨毛，增加吸收面積，是營養吸收的主要場所。"},
     {lv:1,c:"國一生物・呼吸作用",q:"人體細胞進行呼吸作用時，主要在哪個胞器中將葡萄糖分解產生能量？",a:"粒線體",o:["粒線體","葉綠體","細胞核","核糖體"],h:"粒線體是細胞的「發電廠」，將葡萄糖氧化分解產生 ATP 能量。"},
     {lv:1,c:"國一生物・血液組成",q:"血液中負責攜帶氧氣的成分是？",a:"紅血球（血紅素）",o:["紅血球（血紅素）","白血球","血小板","血漿"],h:"紅血球含有血紅素，能與氧氣結合，負責運輸氧氣到全身。"},
+    {lv:1,c:"國一生物・細胞構造",q:"控制細胞活動、內含染色體的胞器是？",a:"細胞核",o:["細胞核","粒線體","葉綠體","液胞"],h:"細胞核像細胞的「總指揮部」，DNA 就在裡面。"},
+    {lv:1,c:"國一生物・細胞構造",q:"能控制物質進出細胞的構造是？",a:"細胞膜",o:["細胞膜","細胞壁","細胞核","葉綠體"],h:"細胞膜具有選擇透過性，動植物細胞都有。"},
+    {lv:1,c:"國一生物・細胞層次",q:"生物體的組成層次由小到大的正確順序是？",a:"細胞→組織→器官→器官系統→個體",o:["細胞→組織→器官→器官系統→個體","組織→細胞→器官→個體","器官→細胞→組織→個體","細胞→器官→組織→個體"],h:"相同的細胞聚集成組織，不同組織組成器官。"},
+    {lv:1,c:"國一生物・擴散與滲透",q:"水分子通過半透膜由低濃度往高濃度溶液移動的現象稱為？",a:"滲透",o:["滲透","擴散","蒸散","主動運輸"],h:"滲透是水分子的擴散，方向是「水多往水少」移動。"},
+    {lv:1,c:"國一生物・光合作用",q:"光合作用主要在植物的哪一個構造中進行？",a:"葉綠體",o:["葉綠體","粒線體","細胞核","液胞"],h:"葉綠體含葉綠素，能吸收光能。"},
+    {lv:1,c:"國一生物・光合作用",q:"光合作用的產物是？",a:"葡萄糖與氧氣",o:["葡萄糖與氧氣","二氧化碳與水","蛋白質與氮氣","澱粉與氫氣"],h:"二氧化碳＋水 →（光能、葉綠體）→ 葡萄糖＋氧氣。"},
+    {lv:1,c:"國一生物・蒸散作用",q:"植物體內水分主要由哪個構造散失到空氣中？",a:"氣孔",o:["氣孔","根毛","篩管","花瓣"],h:"氣孔由保衛細胞控制開閉，也是氣體進出的通道。"},
+    {lv:1,c:"國一生物・運輸構造",q:"植物體內負責由根部向上運送水分與礦物質的構造是？",a:"木質部",o:["木質部","韌皮部","形成層","表皮"],h:"木質部運水（由下往上），韌皮部運養分（可雙向）。"},
+    {lv:1,c:"國一生物・營養素",q:"下列何者是人體主要的能量來源？",a:"醣類",o:["醣類","維生素","礦物質","水"],h:"維生素與礦物質不提供熱量，但負責調節生理功能。"},
+    {lv:1,c:"國一生物・消化酵素",q:"唾液中的「澱粉酶」可以將澱粉初步分解成？",a:"麥芽糖",o:["麥芽糖","胺基酸","脂肪酸","葡萄糖與氧氣"],h:"所以白飯多嚼一下會有甜味。"},
+    {lv:1,c:"國一生物・消化系統",q:"蛋白質的消化從哪一個器官開始？",a:"胃",o:["胃","口腔","小腸","大腸"],h:"胃液含胃蛋白酶，在酸性環境下分解蛋白質。"},
+    {lv:1,c:"國一生物・消化系統",q:"膽汁的功能是？",a:"乳化脂肪，幫助脂肪消化",o:["乳化脂肪，幫助脂肪消化","分解蛋白質","分解澱粉","吸收水分"],h:"膽汁由肝臟製造、膽囊儲存，本身不含消化酵素。"},
+    {lv:1,c:"國一生物・呼吸系統",q:"肺泡的主要功能是？",a:"進行氣體交換",o:["進行氣體交換","過濾空氣","發出聲音","溫暖空氣"],h:"肺泡數量多、壁薄又布滿微血管，大幅增加交換面積。"},
+    {lv:1,c:"國一生物・循環系統",q:"血管中管壁最薄、只有一層細胞、可進行物質交換的是？",a:"微血管",o:["微血管","動脈","靜脈","淋巴管"],h:"物質交換只發生在微血管。"},
+    {lv:1,c:"國一生物・循環系統",q:"靜脈中具有「瓣膜」的主要功能是？",a:"防止血液逆流",o:["防止血液逆流","加快血流速度","過濾血液","產生紅血球"],h:"靜脈血壓低，需要瓣膜與肌肉擠壓幫助回流。"},
+    {lv:1,c:"國一生物・血液組成",q:"負責凝血、止血的血液成分是？",a:"血小板",o:["血小板","紅血球","白血球","血漿"],h:"受傷時血小板聚集並促使血液凝固。"},
+    {lv:1,c:"國一生物・免疫",q:"血液中負責對抗病原體的成分是？",a:"白血球",o:["白血球","紅血球","血小板","血漿"],h:"白血球能吞噬病原體或產生抗體。"},
+    {lv:1,c:"國一生物・排泄",q:"人體過濾血液、製造尿液的器官是？",a:"腎臟",o:["腎臟","肝臟","膀胱","大腸"],h:"腎臟過濾含氮廢物，膀胱只是暫時儲存尿液。"},
+    {lv:1,c:"國一生物・呼吸作用",q:"呼吸作用與光合作用的關係是？",a:"兩者反應物與產物大致相反",o:["兩者反應物與產物大致相反","兩者完全相同","只有植物會呼吸作用","只在白天進行"],h:"植物白天同時進行光合作用與呼吸作用，晚上只進行呼吸作用。"},
+    {lv:1,c:"國一生物・生物特徵",q:"下列何者「不是」生物的共同特徵？",a:"一定能自己製造養分",o:["一定能自己製造養分","能生長與發育","能繁殖後代","能對刺激產生反應"],h:"只有生產者能自製養分，消費者必須攝食。"},
     {lv:2,c:"國二生物・遺傳染色體",q:"人類正常體細胞中含有幾條染色體？",a:"46 條（23 對）",o:["46 條（23 對）","23 條（不成對）","48 條（24 對）","44 條（22 對）"],h:"精子和卵子各有 23 條，受精後的體細胞共有 23 對（46 條）。"},
     {lv:2,c:"國二生物・減數分裂",q:"生物產生配子（精子或卵子）時所進行的細胞分裂方式稱為？",a:"減數分裂",o:["減數分裂","細胞分裂（有絲分裂）","出芽生殖","斷裂生殖"],h:"減數分裂會複製一次、分裂兩次，使染色體套數減半。"},
     {lv:2,c:"國二生物・顯隱性遺傳",q:"孟德爾的豌豆實驗中，純種高莖（TT）與純種矮莖（tt）雜交，子代（F1）的表現型為？",a:"全部高莖",o:["全部高莖","全部矮莖","高矮各半","3/4 高莖"],h:"高莖為顯性（T），F1 基因型皆為 Tt，表現型全部為高莖。"},
     {lv:2,c:"國二生物・神經系統",q:"人體的反射動作（如膝跳反射）其神經傳導路徑的中樞是？",a:"脊髓",o:["脊髓","大腦","小腦","腦幹"],h:"反射動作由脊髓直接控制，不經大腦判斷，所以反應非常快速。"},
     {lv:2,c:"國二生物・內分泌",q:"人體中負責調控血糖濃度，分泌胰島素的器官是？",a:"胰臟",o:["胰臟","肝臟","腎臟","脾臟"],h:"胰臟的蘭氏小島分泌胰島素，促進細胞攝取葡萄糖以降低血糖。"},
+    {lv:2,c:"國二生物・遺傳",q:"基因型 Tt 與 Tt 的親代雜交，子代表現型的比例為？",a:"顯性：隱性 = 3：1",o:["顯性：隱性 = 3：1","全部顯性","顯性：隱性 = 1：1","全部隱性"],h:"子代基因型為 TT：Tt：tt = 1：2：1，前三者都表現顯性。"},
+    {lv:2,c:"國二生物・遺傳",q:"基因型 Tt 與 tt 雜交，子代中隱性個體所佔比例為？",a:"二分之一",o:["二分之一","四分之一","四分之三","全部"],h:"子代為 Tt：tt = 1：1，隱性佔一半。"},
+    {lv:2,c:"國二生物・遺傳",q:"「基因型」與「表現型」的差別是？",a:"基因型是基因組合，表現型是實際表現出來的特徵",o:["基因型是基因組合，表現型是實際表現出來的特徵","兩者完全相同","基因型看得見，表現型看不見","表現型決定基因型"],h:"Tt 與 TT 基因型不同，表現型卻都是高莖。"},
+    {lv:2,c:"國二生物・性別決定",q:"人類的性別由哪一對染色體決定？",a:"第 23 對性染色體",o:["第 23 對性染色體","第 1 對染色體","所有染色體共同決定","粒線體 DNA"],h:"女性為 XX、男性為 XY，由精子帶 X 或 Y 決定。"},
+    {lv:2,c:"國二生物・性別決定",q:"決定胎兒性別的是？",a:"父親的精子帶有 X 或 Y 染色體",o:["父親的精子帶有 X 或 Y 染色體","母親的卵子","懷孕時的營養","環境溫度"],h:"卵子一定帶 X，所以性別取決於精子。"},
+    {lv:2,c:"國二生物・細胞分裂",q:"有絲分裂（體細胞分裂）後，子細胞的染色體數目為？",a:"與母細胞相同",o:["與母細胞相同","是母細胞的一半","是母細胞的兩倍","隨機決定"],h:"有絲分裂用於生長與修補，必須維持染色體數目不變。"},
+    {lv:2,c:"國二生物・減數分裂",q:"減數分裂產生的配子，染色體數目是體細胞的？",a:"一半",o:["一半","相同","兩倍","四倍"],h:"這樣受精後才能恢復原本的染色體套數。"},
+    {lv:2,c:"國二生物・DNA",q:"DNA 主要存在於細胞的哪個部位？",a:"細胞核",o:["細胞核","細胞膜","液胞","核糖體"],h:"DNA 纏繞組蛋白形成染色體，位於細胞核內。"},
+    {lv:2,c:"國二生物・神經系統",q:"人體的「中樞神經系統」包括？",a:"腦與脊髓",o:["腦與脊髓","腦與感覺神經","脊髓與運動神經","所有神經"],h:"腦與脊髓以外的都屬於周圍神經系統。"},
+    {lv:2,c:"國二生物・神經系統",q:"負責維持身體平衡與協調動作的腦部構造是？",a:"小腦",o:["小腦","大腦","延腦","脊髓"],h:"小腦受損會站不穩、動作不協調。"},
+    {lv:2,c:"國二生物・神經系統",q:"控制心跳、呼吸等生命中樞位於？",a:"延腦",o:["延腦","大腦","小腦","脊髓"],h:"延腦被稱為「生命中樞」，受損極為危險。"},
+    {lv:2,c:"國二生物・內分泌",q:"激素（荷爾蒙）在體內是透過什麼運送的？",a:"血液",o:["血液","神經","淋巴管","消化道"],h:"內分泌腺沒有導管，直接把激素分泌到血液中。"},
+    {lv:2,c:"國二生物・內分泌",q:"生長激素由哪個腺體分泌？",a:"腦下腺",o:["腦下腺","甲狀腺","胰臟","腎上腺"],h:"腦下腺被稱為「內分泌之王」，可調節其他內分泌腺。"},
+    {lv:2,c:"國二生物・內分泌",q:"甲狀腺素的主要功能是？",a:"調節新陳代謝速率",o:["調節新陳代謝速率","降低血糖","促進凝血","控制體溫以外的所有功能"],h:"分泌不足會導致代謝變慢、容易疲倦。"},
+    {lv:2,c:"國二生物・神經與內分泌",q:"神經調節與激素調節相比，神經調節的特點是？",a:"反應快速但作用時間短",o:["反應快速但作用時間短","反應慢但持久","兩者速度相同","完全不影響身體"],h:"激素調節則是反應較慢、作用較持久且範圍廣。"},
+    {lv:2,c:"國二生物・恆定性",q:"人體流汗的主要生理意義是？",a:"蒸發散熱以維持體溫恆定",o:["蒸發散熱以維持體溫恆定","排除所有廢物","補充水分","增加血液量"],h:"恆定性是生物維持內在環境穩定的能力。"},
+    {lv:2,c:"國二生物・變異",q:"造成生物產生「可遺傳變異」的原因是？",a:"基因突變與基因重組",o:["基因突變與基因重組","後天的運動訓練","飲食習慣","曬太陽的多寡"],h:"後天獲得的特徵不會改變生殖細胞的基因，因此不遺傳。"},
     {lv:3,c:"國三生物・演化天擇",q:"達爾文提出「天擇說」解釋生物演化，推動演化的主要動力是？",a:"個體差異與環境篩選（適者生存）",o:["個體差異與環境篩選（適者生存）","用進廢退說","突變全部都是有利的","人工刻意培育"],h:"族群內先有遺傳變異，再經由環境篩選出較適應的個體存活。"},
     {lv:3,c:"國三生物・生態系",q:"在一個食物鏈中，能量從生產者到初級消費者大約只傳遞多少比例？",a:"約 10%",o:["約 10%","約 50%","約 90%","約 1%"],h:"能量沿食物鏈傳遞時，每一階層約只有 10% 的能量傳到下一階層。"},
     {lv:3,c:"國三生物・生態平衡",q:"下列何者屬於「生態系中的分解者」？",a:"細菌與真菌",o:["細菌與真菌","草食動物","綠色植物","肉食動物"],h:"分解者將生物遺體分解為無機物，使養分回歸土壤供植物再利用。"},
@@ -1809,7 +2430,113 @@ const HS_BANK={
     {lv:3,c:"現代・第二次世界大戰",q:"第二次世界大戰中，同盟國在歐洲戰場的「諾曼第登陸」發生在哪一年？",a:"1944 年",o:["1944 年","1939 年","1941 年","1945 年"],h:"1944 年 6 月 6 日（D-Day），盟軍在法國諾曼第登陸，開闢第二戰場。"},
     {lv:3,c:"現代・聯合國",q:"聯合國安全理事會的五個常任理事國不包括下列哪一國？",a:"德國",o:["德國","美國","中國","英國"],h:"五常為美國、英國、法國、中國、俄羅斯，擁有否決權。"},
     {lv:2,c:"近代・工業革命",q:"18 世紀工業革命最早開始的國家是？",a:"英國",o:["英國","法國","德國","美國"],h:"英國因煤鐵資源豐富、海外市場廣大，率先開展工業革命。"},
-    {lv:3,c:"現代・美蘇冷戰",q:"冷戰期間，以美國為首的西方國家所組成的軍事同盟是？",a:"北大西洋公約組織（NATO）",o:["北大西洋公約組織（NATO）","華沙公約組織","聯合國","歐盟"],h:"NATO 成立於 1949 年，對抗蘇聯為首的華沙公約組織。"}
+    {lv:3,c:"現代・美蘇冷戰",q:"冷戰期間，以美國為首的西方國家所組成的軍事同盟是？",a:"北大西洋公約組織（NATO）",o:["北大西洋公約組織（NATO）","華沙公約組織","聯合國","歐盟"],h:"NATO 成立於 1949 年，對抗蘇聯為首的華沙公約組織。"},
+    // ===== 上古文明（lv1）擴充 =====
+    {lv:1,c:"上古・兩河文明",q:"兩河流域指的是哪兩條河之間的地區？",a:"底格里斯河與幼發拉底河",o:["底格里斯河與幼發拉底河","尼羅河與剛果河","恆河與印度河","黃河與長江"],h:"又稱美索不達米亞，意思就是「兩河之間的土地」。"},
+    {lv:1,c:"上古・兩河文明",q:"蘇美人發明的文字稱為？",a:"楔形文字",o:["楔形文字","象形文字","甲骨文","腓尼基字母"],h:"用蘆葦桿在泥板上壓出楔子形狀的筆畫。"},
+    {lv:1,c:"上古・兩河文明",q:"《吉爾伽美什史詩》是哪個文明的作品？",a:"兩河流域（蘇美）",o:["兩河流域（蘇美）","古埃及","古希臘","古印度"],h:"現存最古老的史詩之一，內容包含大洪水的傳說。"},
+    {lv:1,c:"上古・埃及文明",q:"古埃及文明依賴哪條河的定期氾濫帶來肥沃土壤？",a:"尼羅河",o:["尼羅河","幼發拉底河","恆河","多瑙河"],h:"希羅多德說「埃及是尼羅河的贈禮」。"},
+    {lv:1,c:"上古・埃及文明",q:"古埃及使用的文字是？",a:"象形文字",o:["象形文字","楔形文字","拉丁字母","甲骨文"],h:"1822 年法國學者商博良藉由羅塞塔石碑成功解讀。"},
+    {lv:1,c:"上古・埃及文明",q:"古埃及人製作木乃伊的主要原因是？",a:"相信死後靈魂會回到肉身，必須保存遺體",o:["相信死後靈魂會回到肉身，必須保存遺體","為了醫學研究","為了防止傳染病","為了展示財富"],h:"反映古埃及人強烈的來世信仰。"},
+    {lv:1,c:"上古・希伯來文明",q:"希伯來人對後世影響最深遠的宗教貢獻是？",a:"創立一神信仰（猶太教）",o:["創立一神信仰（猶太教）","創立佛教","發明多神崇拜","建立種姓制度"],h:"猶太教的一神觀是後來基督教與伊斯蘭教的源頭。"},
+    {lv:1,c:"上古・腓尼基",q:"腓尼基人對文字發展最大的貢獻是？",a:"發明拼音字母，後來演變為希臘與拉丁字母",o:["發明拼音字母，後來演變為希臘與拉丁字母","發明造紙術","發明印刷術","發明楔形文字"],h:"腓尼基人善於航海經商，字母隨貿易傳遍地中海。"},
+    {lv:1,c:"上古・波斯帝國",q:"建立波斯帝國、以寬容統治著稱的國王是？",a:"居魯士",o:["居魯士","漢摩拉比","亞歷山大","凱撒"],h:"居魯士大帝允許被征服民族保有自己的宗教與習俗。"},
+    {lv:1,c:"上古・希臘文明",q:"西元前 490 年希臘在哪一場戰役中擊退波斯軍隊，留下「馬拉松」典故？",a:"馬拉松戰役",o:["馬拉松戰役","溫泉關戰役","伯羅奔尼撒戰爭","特洛伊戰爭"],h:"傳說士兵跑回雅典報捷後力竭而死，成為馬拉松賽跑的由來。"},
+    {lv:1,c:"上古・希臘文明",q:"把雅典民主推向全盛的政治家是？",a:"伯里克里斯",o:["伯里克里斯","梭倫","亞歷山大","蘇格拉底"],h:"伯里克里斯時代被稱為雅典的黃金時期。"},
+    {lv:1,c:"上古・希臘文明",q:"與雅典長期對抗、以軍事訓練聞名的城邦是？",a:"斯巴達",o:["斯巴達","底比斯","科林斯","米利都"],h:"兩者的對抗最終演變成伯羅奔尼撒戰爭。"},
+    {lv:1,c:"上古・希臘哲學",q:"提出「吾愛吾師，吾更愛真理」、著作涵蓋邏輯與生物學的哲學家是？",a:"亞里斯多德",o:["亞里斯多德","柏拉圖","蘇格拉底","畢達哥拉斯"],h:"師承柏拉圖，也是亞歷山大大帝的老師。"},
+    {lv:1,c:"上古・希臘哲學",q:"寫下《理想國》、主張哲學家治國的是？",a:"柏拉圖",o:["柏拉圖","亞里斯多德","蘇格拉底","希羅多德"],h:"柏拉圖是蘇格拉底的學生、亞里斯多德的老師。"},
+    {lv:1,c:"上古・希臘化時代",q:"亞歷山大大帝東征最重要的文化影響是？",a:"促成希臘文化與東方文化融合，形成希臘化文化",o:["促成希臘文化與東方文化融合，形成希臘化文化","使希臘文化完全消失","讓波斯文化取代希臘","中斷東西交流"],h:"他建立的亞歷山卓城成為地中海的學術中心。"},
+    {lv:1,c:"上古・羅馬共和",q:"羅馬第一部成文法、刻在銅板上公布於市集的是？",a:"十二銅表法",o:["十二銅表法","漢摩拉比法典","查士丁尼法典","拿破崙法典"],h:"平民爭取而來，使法律不再由貴族任意解釋。"},
+    {lv:1,c:"上古・羅馬帝國",q:"結束羅馬共和、成為第一位羅馬皇帝的是？",a:"屋大維（奧古斯都）",o:["屋大維（奧古斯都）","凱撒","尼祿","君士坦丁"],h:"西元前 27 年獲贈「奧古斯都」尊號，開啟羅馬和平時期。"},
+    {lv:1,c:"上古・羅馬帝國",q:"西元 313 年頒布《米蘭敕令》、承認基督教合法的皇帝是？",a:"君士坦丁",o:["君士坦丁","屋大維","凱撒","查士丁尼"],h:"基督教從被迫害的宗教變成合法宗教，後來成為國教。"},
+    {lv:1,c:"上古・羅馬帝國",q:"西羅馬帝國滅亡於西元幾年？",a:"476 年",o:["476 年","1453 年","313 年","27 年"],h:"西元 476 年西羅馬亡於日耳曼人，通常視為古代史與中古史的分界。"},
+    {lv:1,c:"上古・印度文明",q:"創立佛教、主張眾生平等的是？",a:"釋迦牟尼（喬達摩・悉達多）",o:["釋迦牟尼（喬達摩・悉達多）","阿育王","婆羅門","穆罕默德"],h:"佛教反對種姓制度的階級區分。"},
+    {lv:1,c:"上古・印度文明",q:"大力推廣佛教、派使者四處傳教的印度國王是？",a:"阿育王",o:["阿育王","居魯士","亞歷山大","漢摩拉比"],h:"孔雀王朝的阿育王在征戰後改信佛教，以石柱刻敕令宣揚仁政。"},
+    {lv:1,c:"上古・印度文明",q:"古印度最早的文明遺址是？",a:"印度河流域的摩亨佐達羅與哈拉帕",o:["印度河流域的摩亨佐達羅與哈拉帕","恆河流域的華氏城","德干高原的孟買","喜馬拉雅山區"],h:"城市有完善的下水道與規劃整齊的街道。"},
+    {lv:1,c:"上古・文明比較",q:"古代四大文明都發源於什麼樣的地理環境？",a:"大河流域",o:["大河流域","高山之巔","沙漠中心","極地凍原"],h:"大河提供灌溉與運輸，是農業文明誕生的條件。"},
+    {lv:1,c:"上古・曆法",q:"今日世界通用的「太陽曆」最早可追溯到哪個文明？",a:"古埃及",o:["古埃及","古希臘","古印度","腓尼基"],h:"埃及人為了掌握尼羅河氾濫週期而制定太陽曆。"},
+    {lv:1,c:"上古・數學",q:"「六十進位制」與一小時六十分鐘的制度源自哪個文明？",a:"兩河流域",o:["兩河流域","古埃及","古希臘","古羅馬"],h:"蘇美人使用六十進位，影響了時間與角度的計算方式。"},
+    {lv:1,c:"上古・希臘文明",q:"古希臘城邦彼此獨立、難以統一的主要地理原因是？",a:"多山且海岸曲折，平原破碎",o:["多山且海岸曲折，平原破碎","全是廣大平原","終年冰封","位於內陸沙漠"],h:"地形阻隔使各城邦各自發展，也促使他們向海外殖民與貿易。"},
+    {lv:1,c:"上古・希臘文明",q:"古代奧林匹克運動會最初舉辦的目的是？",a:"祭祀天神宙斯",o:["祭祀天神宙斯","選拔軍隊將領","慶祝戰爭勝利","進行城邦貿易"],h:"運動會期間各城邦會休戰，是希臘人共同的宗教活動。"},
+    {lv:1,c:"上古・希臘史學",q:"被稱為「歷史之父」、著有《歷史》記載波希戰爭的是？",a:"希羅多德",o:["希羅多德","修昔底德","荷馬","亞里斯多德"],h:"他的著作是西方第一部有系統的歷史記述。"},
+    {lv:1,c:"上古・希臘文學",q:"《伊里亞德》與《奧德賽》這兩部史詩相傳由誰所作？",a:"荷馬",o:["荷馬","希羅多德","柏拉圖","索福克里斯"],h:"內容取材自特洛伊戰爭的傳說。"},
+    {lv:1,c:"上古・希臘哲學",q:"主張「認識你自己」、以詰問法啟發他人思考的哲學家是？",a:"蘇格拉底",o:["蘇格拉底","柏拉圖","亞里斯多德","畢達哥拉斯"],h:"他最後因「敗壞青年」的罪名被判處死刑。"},
+    {lv:1,c:"上古・羅馬共和",q:"羅馬共和時期代表平民利益、可否決不利平民法案的官職是？",a:"護民官",o:["護民官","執政官","元老院議員","獨裁官"],h:"是平民長期爭取而來的權利。"},
+    {lv:1,c:"上古・羅馬",q:"「條條大路通羅馬」反映羅馬人在哪一方面的成就？",a:"實用的工程與道路建設",o:["實用的工程與道路建設","抽象的哲學思辨","數學幾何的推演","史詩文學創作"],h:"道路、水道橋、競技場都是羅馬工程技術的代表。"},
+    {lv:1,c:"上古・羅馬法",q:"羅馬法對後世最重要的影響是？",a:"成為歐陸法系的基礎",o:["成為歐陸法系的基礎","建立了民主選舉制度","發明了陪審團","確立君權神授"],h:"查士丁尼整理的法典，深深影響近代各國民法。"},
+    {lv:1,c:"上古・宗教",q:"基督教最初興起於羅馬帝國的哪個地區？",a:"巴勒斯坦地區",o:["巴勒斯坦地區","高盧","不列顛","埃及"],h:"耶穌在猶太地區傳教，後由使徒向地中海世界傳播。"},
+    {lv:1,c:"上古・東西交流",q:"連接中國與地中海世界、以貿易絲綢聞名的通道稱為？",a:"絲路",o:["絲路","香料之路","茶馬古道","亞壁古道"],h:"絲路同時也傳播了宗教、技術與疾病。"},
+    {lv:1,c:"上古・印度文明",q:"種姓制度最大的特徵是？",a:"階級世襲，不同階級間不得通婚",o:["階級世襲，不同階級間不得通婚","可以靠努力改變階級","由選舉決定階級","只分兩個階級"],h:"職業與身分由出生決定，造成長期的社會不平等。"},
+    {lv:1,c:"上古・埃及文明",q:"古埃及最高統治者法老被視為？",a:"神在人間的化身",o:["神在人間的化身","由人民選出的代表","軍隊推舉的將領","祭司的助手"],h:"政教合一，法老兼具統治者與神的雙重身分。"},
+    {lv:1,c:"上古・兩河文明",q:"《漢摩拉比法典》最重要的歷史意義是？",a:"現存最早的成文法典之一，讓判決有明文依據",o:["現存最早的成文法典之一，讓判決有明文依據","確立人人平等的法律原則","廢除了奴隸制度","建立了民主議會"],h:"雖然刑罰嚴苛且分階級，但「法律明文化」本身是重大進步。"},
+    {lv:1,c:"上古・文字",q:"文字的發明對人類文明最關鍵的影響是？",a:"使知識與制度得以累積和長期傳承",o:["使知識與制度得以累積和長期傳承","讓人口大量增加","結束了所有戰爭","使農業產量提高"],h:"文字出現通常被視為「歷史時代」的開始。"},
+    {lv:1,c:"上古・農業",q:"人類從採集狩獵轉為農耕畜牧，這個轉變稱為？",a:"新石器革命（農業革命）",o:["新石器革命（農業革命）","工業革命","商業革命","文藝復興"],h:"定居農耕帶來糧食剩餘，才有城市與階級分工。"},
+    {lv:1,c:"上古・波斯",q:"波斯帝國為了統治廣大疆域所建立的重要制度是？",a:"行省制與驛道系統",o:["行省制與驛道系統","種姓制度","封建采邑制","科舉制度"],h:"「御道」讓命令與情報能快速傳遞。"},
+    {lv:1,c:"上古・希臘化",q:"希臘化時代學術最興盛的城市是？",a:"亞歷山卓",o:["亞歷山卓","雅典","斯巴達","羅馬"],h:"城中的圖書館與博物館吸引了大批學者，如幾何學家歐幾里得。"},
+    {lv:1,c:"上古・羅馬帝國",q:"羅馬帝國前期長期穩定繁榮的時期被稱為？",a:"羅馬和平（Pax Romana）",o:["羅馬和平（Pax Romana）","黑暗時代","希臘化時代","大遷徙時代"],h:"約自奧古斯都起延續兩百年，地中海成為帝國的內海。"},
+    {lv:1,c:"上古・文明交流",q:"字母文字相較於象形、楔形文字最大的優點是？",a:"符號數量少，容易學習與普及",o:["符號數量少，容易學習與普及","書寫起來比較美觀","只有貴族才能使用","可以刻在任何材質上"],h:"幾十個字母就能拼出所有詞彙，大幅降低識字門檻。"},
+    // ===== 近代歐洲（lv2）擴充 =====
+    {lv:2,c:"近代・文藝復興",q:"文藝復興的核心精神是？",a:"人文主義，重視人的價值與現世生活",o:["人文主義，重視人的價值與現世生活","強調神權至上","主張禁慾苦行","回歸封建制度"],h:"從「以神為中心」轉向「以人為中心」。"},
+    {lv:2,c:"近代・文藝復興",q:"繪製《蒙娜麗莎》與《最後的晚餐》的是？",a:"達文西",o:["達文西","米開朗基羅","拉斐爾","波提且利"],h:"達文西也是科學家與工程師，是全才型人物的代表。"},
+    {lv:2,c:"近代・文藝復興",q:"雕刻《大衛像》、繪製西斯汀禮拜堂天頂畫的是？",a:"米開朗基羅",o:["米開朗基羅","達文西","拉斐爾","但丁"],h:"天頂畫《創世紀》是文藝復興的代表作之一。"},
+    {lv:2,c:"近代・文藝復興",q:"寫下《神曲》、被視為文藝復興先驅的詩人是？",a:"但丁",o:["但丁","薄伽丘","莎士比亞","歌德"],h:"《神曲》用義大利方言而非拉丁文寫成，影響深遠。"},
+    {lv:2,c:"近代・文藝復興",q:"《君王論》的作者、主張統治者為達目的可不擇手段的是？",a:"馬基維利",o:["馬基維利","馬丁路德","孟德斯鳩","洛克"],h:"被視為近代政治學的開端，把政治與道德分開討論。"},
+    {lv:2,c:"近代・印刷術",q:"15 世紀改良活字印刷術、加速知識傳播的是？",a:"古騰堡",o:["古騰堡","瓦特","牛頓","哥白尼"],h:"印刷術讓書籍價格大降，是宗教改革能迅速擴散的關鍵。"},
+    {lv:2,c:"近代・大航海時代",q:"1492 年橫渡大西洋、抵達美洲的航海家是？",a:"哥倫布",o:["哥倫布","麥哲倫","達伽馬","迪亞士"],h:"他到死都以為自己抵達的是印度，所以稱當地人為「印第安人」。"},
+    {lv:2,c:"近代・大航海時代",q:"1498 年繞過好望角、開闢歐洲到印度新航路的是？",a:"達伽馬",o:["達伽馬","哥倫布","麥哲倫","庫克"],h:"葡萄牙因此掌握了香料貿易的新航線。"},
+    {lv:2,c:"近代・大航海時代",q:"「地理大發現」對美洲原住民最直接的衝擊是？",a:"歐洲傳入的傳染病與征服造成人口銳減",o:["歐洲傳入的傳染病與征服造成人口銳減","人口大幅增加","文化完整保存","取得政治獨立"],h:"天花等疾病造成的死亡遠多於戰爭。"},
+    {lv:2,c:"近代・大航海時代",q:"新舊大陸間農作物與物種的大規模交換稱為？",a:"哥倫布大交換",o:["哥倫布大交換","工業革命","文藝復興","宗教改革"],h:"馬鈴薯、玉米傳入歐亞，小麥、馬匹傳入美洲。"},
+    {lv:2,c:"近代・宗教改革",q:"馬丁路德主張得救的關鍵是？",a:"因信稱義，信仰才是得救的途徑",o:["因信稱義，信仰才是得救的途徑","購買贖罪券","服從教宗命令","累積善功"],h:"直接否定了贖罪券的效力。"},
+    {lv:2,c:"近代・宗教改革",q:"因為要離婚而與羅馬教廷決裂、自立英國國教會的國王是？",a:"亨利八世",o:["亨利八世","路易十四","腓特烈大帝","查理五世"],h:"英國國教（聖公會）由此誕生，國王成為教會最高領袖。"},
+    {lv:2,c:"近代・科學革命",q:"提出「日心說」、挑戰地球是宇宙中心觀念的是？",a:"哥白尼",o:["哥白尼","托勒密","牛頓","培根"],h:"《天體運行論》主張地球繞太陽運行。"},
+    {lv:2,c:"近代・科學革命",q:"用望遠鏡觀測天體、支持日心說而遭教會審判的是？",a:"伽利略",o:["伽利略","哥白尼","克卜勒","牛頓"],h:"他也以實驗推翻了「重物落得比較快」的舊觀念。"},
+    {lv:2,c:"近代・科學革命",q:"提出萬有引力定律、著有《自然哲學的數學原理》的是？",a:"牛頓",o:["牛頓","伽利略","哥白尼","達爾文"],h:"1687 年出版，建立了古典力學的體系。"},
+    {lv:2,c:"近代・啟蒙運動",q:"主張「天賦人權」與人民有反抗暴政權利的英國思想家是？",a:"洛克",o:["洛克","霍布斯","孟德斯鳩","伏爾泰"],h:"他的思想直接影響了美國《獨立宣言》。"},
+    {lv:2,c:"近代・啟蒙運動",q:"寫下《社會契約論》、主張「主權在民」的是？",a:"盧梭",o:["盧梭","伏爾泰","孟德斯鳩","狄德羅"],h:"名言「人生而自由，卻無處不在枷鎖之中」。"},
+    {lv:2,c:"近代・啟蒙運動",q:"以犀利文筆批評教會與專制、主張宗教寬容的是？",a:"伏爾泰",o:["伏爾泰","盧梭","洛克","亞當斯密"],h:"啟蒙運動最具影響力的評論家之一。"},
+    {lv:2,c:"近代・英國憲政",q:"1215 年英國貴族迫使國王簽署、限制王權的文件是？",a:"大憲章",o:["大憲章","權利法案","獨立宣言","人權宣言"],h:"確立「國王也要守法」的原則，是憲政發展的起點。"},
+    {lv:2,c:"近代・英國憲政",q:"1688 年英國不流血地更換君主、確立議會優越地位的事件稱為？",a:"光榮革命",o:["光榮革命","法國大革命","工業革命","清教徒革命"],h:"隔年通過《權利法案》，奠定君主立憲制。"},
+    {lv:2,c:"近代・美國獨立",q:"美國《獨立宣言》發表於哪一年？",a:"1776 年",o:["1776 年","1789 年","1787 年","1812 年"],h:"由傑佛遜主筆，主張人人生而平等。"},
+    {lv:2,c:"近代・美國獨立",q:"美國《獨立宣言》中「人人生而平等、享有不可剝奪的權利」最直接受誰的思想影響？",a:"洛克",o:["洛克","馬基維利","霍布斯","馬克思"],h:"洛克主張生命、自由、財產是天賦人權。"},
+    {lv:2,c:"近代・法國大革命",q:"法國大革命的三大口號是？",a:"自由、平等、博愛",o:["自由、平等、博愛","民族、民權、民生","和平、奮鬥、救中國","工作、家庭、祖國"],h:"至今仍是法國的國家格言。"},
+    {lv:2,c:"近代・拿破崙",q:"拿破崙最重要的制度性遺產是？",a:"《拿破崙法典》確立法律之前人人平等與私有財產保障",o:["《拿破崙法典》確立法律之前人人平等與私有財產保障","恢復封建制度","建立民主共和","廢除所有法律"],h:"這部法典影響了後世許多國家的民法。"},
+    {lv:2,c:"近代・拿破崙",q:"拿破崙最終戰敗的戰役是？",a:"滑鐵盧戰役",o:["滑鐵盧戰役","特拉法加海戰","馬拉松戰役","凡爾登戰役"],h:"1815 年兵敗滑鐵盧後被流放至聖赫勒拿島。"},
+    {lv:2,c:"近代・工業革命",q:"改良蒸汽機、使它成為工業動力來源的是？",a:"瓦特",o:["瓦特","史蒂芬生","愛迪生","法拉第"],h:"功率單位「瓦特」就是以他命名。"},
+    {lv:2,c:"近代・工業革命",q:"工業革命帶來的社會變化不包括？",a:"農村人口大量回流鄉村",o:["農村人口大量回流鄉村","都市化快速發展","工廠制度取代家庭手工業","出現資本家與勞工兩大階級"],h:"實際上是人口大量湧入都市。"},
+    {lv:2,c:"近代・經濟思想",q:"《國富論》主張市場由「看不見的手」調節，作者是？",a:"亞當斯密",o:["亞當斯密","馬克思","凱因斯","李嘉圖"],h:"被視為現代經濟學之父，主張自由放任。"},
+    {lv:2,c:"近代・社會主義",q:"與恩格斯合寫《共產黨宣言》、主張階級鬥爭的是？",a:"馬克思",o:["馬克思","亞當斯密","盧梭","列寧"],h:"1848 年出版，對後來的社會主義運動影響巨大。"},
+    {lv:2,c:"近代・帝國主義",q:"19 世紀歐洲列強瓜分非洲、劃定勢力範圍的會議是？",a:"柏林會議",o:["柏林會議","維也納會議","凡爾賽會議","雅爾達會議"],h:"1884-85 年各國在柏林劃分非洲，完全不顧當地族群分布。"},
+    {lv:2,c:"近代・德義統一",q:"推動德意志統一、主張「鐵血政策」的首相是？",a:"俾斯麥",o:["俾斯麥","加里波底","拿破崙三世","梅特涅"],h:"1871 年普魯士統一德意志，威廉一世在凡爾賽宮加冕。"},
+    // ===== 現代世界（lv3）擴充 =====
+    {lv:3,c:"現代・第一次世界大戰",q:"第一次世界大戰爆發與結束的年份是？",a:"1914～1918 年",o:["1914～1918 年","1939～1945 年","1904～1905 年","1950～1953 年"],h:"歷時四年多，是人類史上第一場規模空前的總體戰。"},
+    {lv:3,c:"現代・第一次世界大戰",q:"一戰最具代表性的作戰方式是？",a:"壕溝戰，雙方長期僵持傷亡慘重",o:["壕溝戰，雙方長期僵持傷亡慘重","閃電戰","航空母艦決戰","游擊戰"],h:"機槍與鐵絲網讓防守遠優於進攻，形成拉鋸。"},
+    {lv:3,c:"現代・凡爾賽和約",q:"一戰後《凡爾賽和約》對德國的處置埋下什麼後果？",a:"鉅額賠款與領土割讓引發民族怨恨，成為二戰遠因",o:["鉅額賠款與領土割讓引發民族怨恨，成為二戰遠因","德國從此長期和平繁榮","德國取得大片殖民地","德國成為國際聯盟常任理事國"],h:"嚴苛的條件被德國人視為奇恥大辱，助長了納粹崛起。"},
+    {lv:3,c:"現代・國際聯盟",q:"一戰後成立的國際聯盟成效不彰，主要原因之一是？",a:"美國並未加入，且缺乏有效制裁手段",o:["美國並未加入，且缺乏有效制裁手段","會員國太多難以開會","總部設在亞洲","只處理經濟問題"],h:"雖由美國總統威爾遜倡議，美國國會卻拒絕批准加入。"},
+    {lv:3,c:"現代・俄國革命",q:"1917 年推翻俄國沙皇政權、建立世界第一個共產政權的領導人是？",a:"列寧",o:["列寧","史達林","馬克思","托洛斯基"],h:"十月革命後布爾什維克掌權，1922 年成立蘇聯。"},
+    {lv:3,c:"現代・經濟大恐慌",q:"1929 年經濟大恐慌的起點是？",a:"美國股市崩盤",o:["美國股市崩盤","第二次世界大戰爆發","石油危機","柏林圍牆倒塌"],h:"華爾街股災引發全球性的銀行倒閉與失業潮。"},
+    {lv:3,c:"現代・新政",q:"美國總統羅斯福為因應經濟大恐慌推行的政策是？",a:"新政（New Deal），以公共建設創造就業",o:["新政（New Deal），以公共建設創造就業","自由放任，政府完全不干預","對外發動戰爭","廢除貨幣制度"],h:"政府開始大規模介入經濟，影響後世的福利國家政策。"},
+    {lv:3,c:"現代・法西斯",q:"在義大利建立法西斯政權的是？",a:"墨索里尼",o:["墨索里尼","希特勒","佛朗哥","史達林"],h:"1922 年向羅馬進軍後取得政權，是法西斯主義的首創者。"},
+    {lv:3,c:"現代・納粹德國",q:"希特勒取得德國政權的時間是？",a:"1933 年",o:["1933 年","1945 年","1919 年","1939 年"],h:"透過選舉成為總理後，逐步建立一黨獨裁。"},
+    {lv:3,c:"現代・第二次世界大戰",q:"第二次世界大戰在歐洲爆發的直接導火線是？",a:"1939 年德國入侵波蘭",o:["1939 年德國入侵波蘭","珍珠港事件","塞拉耶佛事件","柏林圍牆興建"],h:"英、法因此對德宣戰，大戰全面爆發。"},
+    {lv:3,c:"現代・第二次世界大戰",q:"使美國正式參戰的事件是？",a:"1941 年日本偷襲珍珠港",o:["1941 年日本偷襲珍珠港","德國入侵波蘭","諾曼第登陸","中途島海戰"],h:"隔日美國對日宣戰，戰場擴及太平洋。"},
+    {lv:3,c:"現代・第二次世界大戰",q:"二戰結束於哪一年？",a:"1945 年",o:["1945 年","1944 年","1946 年","1939 年"],h:"5 月德國投降、8 月日本投降，二戰結束。"},
+    {lv:3,c:"現代・大屠殺",q:"納粹對猶太人的系統性屠殺稱為？",a:"猶太人大屠殺（Holocaust）",o:["猶太人大屠殺（Holocaust）","文化大革命","清洗運動","十字軍東征"],h:"約六百萬猶太人遇害，是人權教育最重要的歷史教訓之一。"},
+    {lv:3,c:"現代・聯合國",q:"聯合國成立於哪一年？",a:"1945 年",o:["1945 年","1919 年","1949 年","1991 年"],h:"二戰結束後成立，取代失敗的國際聯盟。"},
+    {lv:3,c:"現代・人權",q:"1948 年聯合國通過、奠定當代人權標準的文件是？",a:"《世界人權宣言》",o:["《世界人權宣言》","《凡爾賽和約》","《大憲章》","《獨立宣言》"],h:"宣示人人生而自由平等，是各國人權立法的共同基礎。"},
+    {lv:3,c:"現代・冷戰",q:"「冷戰」一詞指的是？",a:"美蘇兩大陣營長期對峙但未直接全面開戰的狀態",o:["美蘇兩大陣營長期對峙但未直接全面開戰的狀態","一場發生在極地的戰爭","冬天進行的戰役","完全沒有衝突的和平時期"],h:"雙方透過軍備競賽、代理人戰爭與意識形態對抗較勁。"},
+    {lv:3,c:"現代・冷戰",q:"以蘇聯為首、對抗北約的軍事同盟是？",a:"華沙公約組織",o:["華沙公約組織","北大西洋公約組織","歐洲聯盟","東南亞國協"],h:"1955 年成立，1991 年隨冷戰結束而解散。"},
+    {lv:3,c:"現代・冷戰",q:"1962 年美蘇最接近核戰邊緣的事件是？",a:"古巴飛彈危機",o:["古巴飛彈危機","柏林封鎖","韓戰","越戰"],h:"蘇聯在古巴部署飛彈，對峙十三天後撤除。"},
+    {lv:3,c:"現代・冷戰",q:"柏林圍牆興建於哪一年？",a:"1961 年",o:["1961 年","1989 年","1945 年","1949 年"],h:"1961 年東德建牆阻止人民外逃，1989 年倒塌。"},
+    {lv:3,c:"現代・冷戰終結",q:"蘇聯正式解體於哪一年？",a:"1991 年",o:["1991 年","1989 年","1985 年","1993 年"],h:"戈巴契夫推動改革後，蘇聯於 1991 年底解體。"},
+    {lv:3,c:"現代・太空競賽",q:"人類第一次登陸月球是哪一年？",a:"1969 年",o:["1969 年","1957 年","1961 年","1975 年"],h:"美國阿波羅十一號任務，阿姆斯壯踏上月球。"},
+    {lv:3,c:"現代・去殖民化",q:"以「非暴力不合作」領導印度獨立運動的是？",a:"甘地",o:["甘地","尼赫魯","曼德拉","金恩博士"],h:"印度於 1947 年脫離英國獨立。"},
+    {lv:3,c:"現代・人權運動",q:"領導美國黑人民權運動、發表「我有一個夢」演說的是？",a:"金恩博士",o:["金恩博士","曼德拉","甘地","林肯"],h:"推動廢除種族隔離，1964 年獲諾貝爾和平獎。"},
+    {lv:3,c:"現代・人權運動",q:"長期對抗南非種族隔離制度、後來成為總統的是？",a:"曼德拉",o:["曼德拉","金恩博士","甘地","邱吉爾"],h:"入獄二十七年後獲釋，1994 年當選南非首位黑人總統。"},
+    {lv:3,c:"現代・歐洲整合",q:"歐洲聯盟（EU）的法律基礎《馬斯垂克條約》簽訂於？",a:"1992 年（1993 年生效）",o:["1992 年（1993 年生效）","1945 年","1957 年","2002 年"],h:"歐盟由歐洲共同體演進而來，後來並發行歐元。"},
+    {lv:3,c:"現代・全球化",q:"取代關稅暨貿易總協定（GATT）、負責規範國際貿易的組織是？",a:"世界貿易組織（WTO）",o:["世界貿易組織（WTO）","聯合國","國際貨幣基金","世界銀行"],h:"1995 年成立，台灣於 2002 年加入。"},
+    {lv:3,c:"現代・環境議題",q:"2015 年通過、以控制全球升溫為目標的國際協定是？",a:"《巴黎協定》",o:["《巴黎協定》","《京都議定書》","《蒙特婁議定書》","《凡爾賽和約》"],h:"目標是把升溫控制在工業化前水準的 2°C 以內，並努力限制在 1.5°C。"},
+    {lv:3,c:"現代・科技",q:"二十世紀後期改變全球資訊傳遞方式的關鍵技術是？",a:"網際網路",o:["網際網路","蒸汽機","電報","印刷術"],h:"從軍事研究網路發展成全球資訊基礎建設。"}
   ]
 };
 
@@ -2365,7 +3092,27 @@ const CHN_QB=[
       {w:'都市',c:'都',a:'ㄉㄨ',o:['ㄉㄨ','ㄉㄡ','ㄉㄨˋ','ㄉㄡˋ'],n:'「都是」讀ㄉㄡ'},
       {w:'的確',c:'的',a:'ㄉㄧˊ',o:['ㄉㄧˊ','ㄉㄜ˙','ㄉㄧˋ','ㄉㄜˊ'],n:'「我的」讀ㄉㄜ˙'},
       {w:'相片',c:'相',a:'ㄒㄧㄤˋ',o:['ㄒㄧㄤˋ','ㄒㄧㄤ','ㄒㄧㄤˇ','ㄙㄤˋ'],n:'「相信」讀ㄒㄧㄤ'},
-      {w:'教師',c:'教',a:'ㄐㄧㄠˋ',o:['ㄐㄧㄠˋ','ㄐㄧㄠ','ㄐㄧㄠˇ','ㄑㄧㄠˋ'],n:'「教書」讀ㄐㄧㄠ'}
+      {w:'教師',c:'教',a:'ㄐㄧㄠˋ',o:['ㄐㄧㄠˋ','ㄐㄧㄠ','ㄐㄧㄠˇ','ㄑㄧㄠˋ'],n:'「教書」讀ㄐㄧㄠ'},
+      {w:'興奮',c:'興',a:'ㄒㄧㄥ',o:['ㄒㄧㄥ','ㄒㄧㄥˋ','ㄑㄧㄥ','ㄒㄧㄣ'],n:'「高興」讀ㄒㄧㄥˋ'},
+      {w:'結果',c:'結',a:'ㄐㄧㄝˊ',o:['ㄐㄧㄝˊ','ㄐㄧㄝ','ㄒㄧㄝˊ','ㄐㄧㄝˋ'],n:'「結實纍纍」的結讀ㄐㄧㄝ'},
+      {w:'薄荷',c:'薄',a:'ㄅㄛˋ',o:['ㄅㄛˋ','ㄅㄠˊ','ㄅㄛˊ','ㄆㄨˊ'],n:'「薄紙」讀ㄅㄠˊ、「薄弱」讀ㄅㄛˊ'},
+      {w:'差別',c:'差',a:'ㄔㄚ',o:['ㄔㄚ','ㄔㄞ','ㄘㄨㄛ','ㄔㄚˋ'],n:'「出差」讀ㄔㄞ、「差勁」讀ㄔㄚˋ'},
+      {w:'曾經',c:'曾',a:'ㄘㄥˊ',o:['ㄘㄥˊ','ㄗㄥ','ㄗㄥˋ','ㄔㄥˊ'],n:'當姓氏時讀ㄗㄥ'},
+      {w:'血液',c:'血',a:'ㄒㄧㄝˇ',o:['ㄒㄧㄝˇ','ㄒㄩㄝˋ','ㄒㄧㄝˋ','ㄒㄩㄝˇ'],n:'「血汗」讀ㄒㄧㄝˇ，「血統」讀ㄒㄩㄝˋ'},
+      {w:'著急',c:'著',a:'ㄓㄠˊ',o:['ㄓㄠˊ','ㄓㄜ˙','ㄓㄨˋ','ㄓㄠ'],n:'「看著」讀ㄓㄜ˙、「著作」讀ㄓㄨˋ'},
+      {w:'轉彎',c:'轉',a:'ㄓㄨㄢˇ',o:['ㄓㄨㄢˇ','ㄓㄨㄢˋ','ㄔㄨㄢˊ','ㄓㄨㄢ'],n:'「旋轉」讀ㄓㄨㄢˋ'},
+      {w:'中獎',c:'中',a:'ㄓㄨㄥˋ',o:['ㄓㄨㄥˋ','ㄓㄨㄥ','ㄔㄨㄥ','ㄓㄨㄥˇ'],n:'「中間」讀ㄓㄨㄥ'},
+      {w:'種樹',c:'種',a:'ㄓㄨㄥˋ',o:['ㄓㄨㄥˋ','ㄓㄨㄥˇ','ㄓㄨㄥ','ㄔㄨㄥˊ'],n:'「種子」讀ㄓㄨㄥˇ'},
+      {w:'數學',c:'數',a:'ㄕㄨˋ',o:['ㄕㄨˋ','ㄕㄨˇ','ㄕㄨㄛˋ','ㄕㄨ'],n:'「數一數」讀ㄕㄨˇ'},
+      {w:'調查',c:'調',a:'ㄉㄧㄠˋ',o:['ㄉㄧㄠˋ','ㄊㄧㄠˊ','ㄉㄧㄠ','ㄊㄧㄠˇ'],n:'「調整」讀ㄊㄧㄠˊ'},
+      {w:'分數',c:'分',a:'ㄈㄣ',o:['ㄈㄣ','ㄈㄣˋ','ㄆㄣ','ㄈㄤ'],n:'「身分」讀ㄈㄣˋ'},
+      {w:'擔心',c:'擔',a:'ㄉㄢ',o:['ㄉㄢ','ㄉㄢˋ','ㄊㄢˊ','ㄉㄚˋ'],n:'「一擔米」讀ㄉㄢˋ'},
+      {w:'空白',c:'空',a:'ㄎㄨㄥˋ',o:['ㄎㄨㄥˋ','ㄎㄨㄥ','ㄏㄨㄥ','ㄎㄨㄥˇ'],n:'「天空」讀ㄎㄨㄥ'},
+      {w:'還原',c:'還',a:'ㄏㄨㄢˊ',o:['ㄏㄨㄢˊ','ㄏㄞˊ','ㄏㄨㄢˋ','ㄏㄞˋ'],n:'「還有」讀ㄏㄞˊ'},
+      {w:'便宜',c:'便',a:'ㄆㄧㄢˊ',o:['ㄆㄧㄢˊ','ㄅㄧㄢˋ','ㄅㄧㄢ','ㄆㄧㄢˋ'],n:'「方便」讀ㄅㄧㄢˋ'},
+      {w:'朝陽',c:'朝',a:'ㄓㄠ',o:['ㄓㄠ','ㄔㄠˊ','ㄓㄠˋ','ㄔㄠ'],n:'「朝代」讀ㄔㄠˊ'},
+      {w:'參差',c:'參',a:'ㄘㄣ',o:['ㄘㄣ','ㄘㄢ','ㄕㄣ','ㄘㄢˇ'],n:'「參加」讀ㄘㄢ、「人參」讀ㄕㄣ'},
+      {w:'暑假',c:'假',a:'ㄐㄧㄚˋ',o:['ㄐㄧㄚˋ','ㄐㄧㄚˇ','ㄒㄧㄚˋ','ㄐㄧㄚ'],n:'「假裝」讀ㄐㄧㄚˇ'}
     ];const d=pk(data);return{mode:'choice',c:'📖 小四國語・多音字',t:`「${d.w}」的「<b>${d.c}</b>」要讀什麼音？`,a:d.a,o:shuf(d.o),h:'同一個字在不同詞語裡讀音會不一樣',s:`${d.w}的${d.c} → <b>${d.a}</b>${d.n?`<br><span style="font-size:12px">${d.n}</span>`:''}`,v:''}},
   // 同音字字形：每題題幹不同，避免遊戲內被當成重複題而跳過
   ()=>{const data=[
@@ -2380,7 +3127,31 @@ const CHN_QB=[
       {m:'安靜不出聲',a:'安靜',o:['安靜','安淨','安境','安竟'],k:'靜'},
       {m:'用眼睛仔細看',a:'觀察',o:['觀察','觀查','關察','關查'],k:'察'},
       {m:'心中充滿感謝',a:'感激',o:['感激','感擊','感級','感及'],k:'激'},
-      {m:'立刻、馬上',a:'立刻',o:['立刻','立克','立課','利刻'],k:'刻'}
+      {m:'立刻、馬上',a:'立刻',o:['立刻','立克','立課','利刻'],k:'刻'},
+      {m:'形容東西很多很豐富',a:'豐富',o:['豐富','豐付','風富','豐負'],k:'豐'},
+      {m:'做事有條理不雜亂',a:'整齊',o:['整齊','正齊','整奇','整其'],k:'整'},
+      {m:'兩人意見相同',a:'一致',o:['一致','一緻','一至','一制'],k:'致'},
+      {m:'把事情交給別人去做',a:'委託',o:['委託','委托','威託','委拖'],k:'託'},
+      {m:'仔細考慮後決定',a:'決定',o:['決定','絕定','抉定','決訂'],k:'決'},
+      {m:'身體不舒服去看病',a:'就醫',o:['就醫','就依','救醫','就衣'],k:'醫'},
+      {m:'東西壞掉需要修理',a:'修理',o:['修理','休理','修裡','羞理'],k:'修'},
+      {m:'心情愉快想笑',a:'開心',o:['開心','開新','開欣','開辛'],k:'心'},
+      {m:'把心裡的想法說出來',a:'表達',o:['表達','表答','錶達','表搭'],k:'達'},
+      {m:'兩邊一樣多、不偏袒',a:'公平',o:['公平','工平','功平','公評'],k:'公'},
+      {m:'努力去完成目標',a:'奮鬥',o:['奮鬥','憤鬥','奮斗','分鬥'],k:'奮'},
+      {m:'天氣忽然變化',a:'突然',o:['突然','凸然','圖然','徒然'],k:'突'},
+      {m:'一件事情發生很多次',a:'重複',o:['重複','重復','重覆','重腹'],k:'複'},
+      {m:'回到原來的樣子',a:'恢復',o:['恢復','恢複','灰復','恢覆'],k:'復'},
+      {m:'對長輩有禮貌',a:'尊敬',o:['尊敬','遵敬','尊警','樽敬'],k:'尊'},
+      {m:'照著規定去做',a:'遵守',o:['遵守','尊守','遵手','樽守'],k:'遵'},
+      {m:'很多人聚在一起',a:'聚集',o:['聚集','具集','俱集','聚級'],k:'聚'},
+      {m:'說話算話不騙人',a:'誠實',o:['誠實','承實','城實','成實'],k:'誠'},
+      {m:'事情的原因',a:'緣故',o:['緣故','原故','源故','圓故'],k:'緣'},
+      {m:'把垃圾分開處理',a:'分類',o:['分類','分累','紛類','分淚'],k:'類'},
+      {m:'仔細聽別人說話',a:'傾聽',o:['傾聽','輕聽','清聽','頃聽'],k:'傾'},
+      {m:'身體長高長壯',a:'發育',o:['發育','發愈','發浴','發預'],k:'育'},
+      {m:'做錯事覺得不好意思',a:'慚愧',o:['慚愧','漸愧','蠶愧','慚塊'],k:'慚'},
+      {m:'很多事同時發生很忙亂',a:'忙碌',o:['忙碌','忙祿','茫碌','忙錄'],k:'碌'}
     ];const d=pk(data);return{mode:'choice',c:'📖 小四國語・字形辨別',t:`意思是「${d.m}」，正確的寫法是？`,a:d.a,o:shuf(d.o),h:`注意同音字「${d.k}」的正確寫法`,s:`正確寫法：<b>${d.a}</b>`,v:''}},
   // === 小五（index 12-14）：進階成語、句型變換 ===
   ()=>{const data=[
@@ -2844,26 +3615,77 @@ const CHN_QB=[
     const d=pk(data);
     const others=shuf(data.filter(x=>x[1]!==d[1])).slice(0,3).map(x=>x[1]);
     return{mode:'choice',c:'📖 高三國語・成語辨正',t:`成語「<b>${d[0]}</b>」的<b>正確</b>意思是？`,a:d[1],o:shuf([d[1],...others]),h:'這些都是學測常考的易誤用成語',s:`<b>${d[0]}</b>：${d[1]}`,v:''}},
+  // 高三改考閱讀理解與文意判讀：這才是 108 課綱高中國文與學測的重心，
+  // 原本整支在考「複句分類」，那是舊式語法教學，高中早已不是考點。
   ()=>{const data=[
-      ['雖然下雨，但是他還是出門了','轉折複句','前後語意相反，用雖然…但是'],
-      ['儘管很累，他仍然堅持完成','轉折複句','儘管…仍然，表示轉折'],
-      ['因為遲到，所以被罰站','因果複句','因為…所以，前因後果'],
-      ['他之所以成功，是因為持續努力','因果複句','之所以…是因為，倒裝的因果'],
-      ['不但會彈琴，而且會畫畫','遞進複句','不但…而且，後句程度更進一層'],
-      ['他不僅聰明，還非常用功','遞進複句','不僅…還，意思更進一步'],
-      ['只要努力，就會成功','條件複句','只要…就，提出條件'],
-      ['除非下雨，否則比賽照常舉行','條件複句','除非…否則，唯一條件'],
-      ['與其說他聰明，不如說他努力','選擇複句','與其…不如，兩者取一'],
-      ['或者去爬山，或者去看電影','選擇複句','或者…或者，提供選擇'],
-      ['他一邊走路，一邊聽音樂','並列複句','一邊…一邊，同時進行'],
-      ['哥哥喜歡運動，妹妹喜歡畫畫','並列複句','兩個分句地位平等'],
-      ['先把房間打掃乾淨，再開始寫功課','承接複句','先…再，表示先後順序'],
-      ['他一進門，就聞到飯菜香','承接複句','一…就，動作緊接著發生'],
-      ['如果明天天氣好，我們就去野餐','假設複句','如果…就，提出假設'],
-      ['即使失敗了，也不要放棄','假設複句','即使…也，讓步假設']
-    ];const all=['轉折複句','因果複句','遞進複句','條件複句','選擇複句','並列複句','承接複句','假設複句'];
-    const d=pk(data);const others=shuf(all.filter(x=>x!==d[1])).slice(0,3);
-    return{mode:'choice',c:'📖 高三國語・句法分析',t:`「<b>${d[0]}</b>」<br>屬於哪一種複句？`,a:d[1],o:shuf([d[1],...others]),h:d[2],s:`<b>${d[1]}</b>：${d[2]}`,v:''}},
+      {p:'故人具雞黍，邀我至田家。綠樹村邊合，青山郭外斜。開軒面場圃，把酒話桑麻。待到重陽日，還來就菊花。',
+       q:'這首詩所傳達的情感最接近下列何者？',a:'田園生活的閒適與朋友往來的真誠',
+       o:['田園生活的閒適與朋友往來的真誠','仕途失意的憤恨不平','戰亂流離的悲苦','思念故國的亡國之痛'],
+       h:'從「邀我至田家」「把酒話桑麻」「還來就菊花」可看出賓主相得、約定再訪的從容'},
+      {p:'千山鳥飛絕，萬徑人蹤滅。孤舟蓑笠翁，獨釣寒江雪。',
+       q:'本詩透過景物所烘托出的，主要是什麼樣的心境？',a:'孤高清絕、遺世獨立',
+       o:['孤高清絕、遺世獨立','熱鬧歡欣、其樂融融','焦慮不安、心急如焚','纏綿悱惻的兒女之情'],
+       h:'「絕」「滅」「孤」「獨」四字層層堆疊，寫出極致的清冷與孤傲'},
+      {p:'少年不識愁滋味，愛上層樓。愛上層樓，為賦新詞強說愁。而今識盡愁滋味，欲說還休。欲說還休，卻道天涼好個秋。',
+       q:'「卻道天涼好個秋」一句表現的是？',a:'愁到深處反而說不出口，只能顧左右而言他',
+       o:['愁到深處反而說不出口，只能顧左右而言他','真心覺得秋天氣候宜人','對天氣變化感到好奇','勸人多注意季節保暖'],
+       h:'前面說「欲說還休」，可見不是不愁，而是愁得無法言說，與少年時的「強說愁」恰成對比'},
+      {p:'庭中有奇樹，綠葉發華滋。攀條折其榮，將以遺所思。馨香盈懷袖，路遠莫致之。此物何足貴，但感別經時。',
+       q:'「此物何足貴，但感別經時」表達的意思是？',a:'花本身不珍貴，珍貴的是其中寄託的久別思念',
+       o:['花本身不珍貴，珍貴的是其中寄託的久別思念','這種花太常見所以不值錢','責怪對方不懂得珍惜','感嘆時光流逝花容易謝'],
+       h:'先抑後揚：貶低花的價值，是為了凸顯「別經時」的情感分量'},
+      {p:'大塊假我以文章，而我以文章報大塊。山川之美，古來共談。高峰入雲，清流見底。兩岸石壁，五色交輝。',
+       q:'這段文字的寫作重心是？',a:'以具體景物鋪陳山水之美',
+       o:['以具體景物鋪陳山水之美','議論文章寫作的方法','記敘一次旅行的經過','抒發懷才不遇的感慨'],
+       h:'「高峰入雲、清流見底、兩岸石壁、五色交輝」全是視覺性的景物描寫'},
+      {p:'天將降大任於是人也，必先苦其心志，勞其筋骨，餓其體膚，空乏其身，行拂亂其所為，所以動心忍性，曾益其所不能。',
+       q:'本段的主旨是？',a:'逆境中的磨練能增長一個人原本沒有的能力',
+       o:['逆境中的磨練能增長一個人原本沒有的能力','上天對人並不公平','應該避免讓自己受苦','有才能的人自然會成功'],
+       h:'「動心忍性，曾益其所不能」點出困苦的目的在於增益能力，不是懲罰'},
+      {p:'嗟乎！一人之心，千萬人之心也。秦愛紛奢，人亦念其家。奈何取之盡錙銖，用之如泥沙？',
+       q:'作者藉這段文字主要批判什麼？',a:'統治者搜刮百姓卻揮霍無度',
+       o:['統治者搜刮百姓卻揮霍無度','百姓不懂得節儉','建築工藝過於奢華','戰爭造成的傷亡'],
+       h:'「取之盡錙銖，用之如泥沙」是強烈對比，指向統治者的奢侈與殘酷'},
+      {p:'余憶童稚時，能張目對日，明察秋毫。見藐小微物，必細察其紋理，故時有物外之趣。',
+       q:'「物外之趣」指的是？',a:'超越事物本身、由想像所得到的樂趣',
+       o:['超越事物本身、由想像所得到的樂趣','收集物品的嗜好','戶外活動的樂趣','研究自然科學的興趣'],
+       h:'作者把蚊子想成鶴、把草叢想成山林，趣味來自想像而非物體本身'},
+      {p:'風煙俱淨，天山共色。從流飄蕩，任意東西。自富陽至桐廬，一百許里，奇山異水，天下獨絕。',
+       q:'「從流飄蕩，任意東西」透露出作者怎樣的態度？',a:'隨順自然、不刻意安排的自在',
+       o:['隨順自然、不刻意安排的自在','迷失方向的徬徨','急於抵達目的地','對航程安全的擔憂'],
+       h:'「任意」二字是關鍵，寫出隨波逐流而不感到焦躁的悠然'},
+      {p:'水陸草木之花，可愛者甚蕃。晉陶淵明獨愛菊；自李唐來，世人甚愛牡丹；予獨愛蓮之出淤泥而不染，濯清漣而不妖。',
+       q:'作者以菊、牡丹襯托蓮，用意是？',a:'藉花自況，表明自己不同流俗的人格',
+       o:['藉花自況，表明自己不同流俗的人格','比較三種花的經濟價值','說明花卉栽培的方法','記錄當時的流行風尚'],
+       h:'菊是隱逸、牡丹是富貴，蓮則是「出淤泥而不染」的君子，三者對照出作者的選擇'},
+      {p:'閒來垂釣碧溪上，忽復乘舟夢日邊。行路難！行路難！多歧路，今安在？長風破浪會有時，直掛雲帆濟滄海。',
+       q:'本詩結尾兩句的情緒轉折是？',a:'由徬徨苦悶轉為對未來的自信期許',
+       o:['由徬徨苦悶轉為對未來的自信期許','由樂觀轉為絕望','始終平靜無波','由憤怒轉為妥協'],
+       h:'前面「多歧路，今安在」是迷惘，末兩句則一掃陰霾，氣勢昂揚'},
+      {p:'潭中魚可百許頭，皆若空游無所依。日光下澈，影布石上，佁然不動；俶爾遠逝，往來翕忽，似與游者相樂。',
+       q:'「皆若空游無所依」實際上是在描寫什麼？',a:'潭水極為清澈，彷彿看不見水',
+       o:['潭水極為清澈，彷彿看不見水','魚群數量稀少','潭水很深看不到底','魚在水面上跳躍'],
+       h:'這是側面描寫：不直接說水清，而是寫魚看起來像在空中游，水清自現'},
+      {p:'今之所謂良臣，古之所謂民賊也。君不鄉道，不志於仁，而求富之，是富桀也。',
+       q:'作者對「良臣」的看法是？',a:'只為君主聚斂財富而不行仁政的臣子，其實是害民之人',
+       o:['只為君主聚斂財富而不行仁政的臣子，其實是害民之人','古今對良臣的標準完全相同','臣子應該以富國為第一要務','良臣必須精通財政'],
+       h:'關鍵在「君不鄉道，不志於仁」，在這個前提下幫君主聚財，等於助紂為虐'},
+      {p:'山中與幽人對酌，兩人對酌山花開。一杯一杯復一杯。我醉欲眠卿且去，明朝有意抱琴來。',
+       q:'「我醉欲眠卿且去」表現出人物之間怎樣的關係？',a:'不拘禮俗、極為親密自然',
+       o:['不拘禮俗、極為親密自然','互相猜忌防備','初次見面的客套','上下尊卑分明'],
+       h:'醉了直接叫對方先回去、明天想來再來，正因為交情深才能如此坦率'},
+      {p:'吾生也有涯，而知也無涯。以有涯隨無涯，殆已！已而為知者，殆而已矣！',
+       q:'本段文字的核心觀點是？',a:'以有限的生命追逐無限的知識，是危險而徒勞的',
+       o:['以有限的生命追逐無限的知識，是危險而徒勞的','應該盡可能多學一些知識','知識比生命更重要','學習沒有任何意義'],
+       h:'莊子在此質疑的是「無止盡追求外在知識」這件事，不是否定學習本身'},
+      {p:'古之學者必有師。師者，所以傳道、受業、解惑也。人非生而知之者，孰能無惑？惑而不從師，其為惑也，終不解矣。',
+       q:'作者認為「從師」的必要性建立在什麼前提上？',a:'人不是生來就懂一切，必然會有疑惑',
+       o:['人不是生來就懂一切，必然會有疑惑','老師的地位比學生高','古人的做法都值得效法','知識只能靠口授'],
+       h:'「人非生而知之者，孰能無惑」正是整段推論的起點'}
+    ];const d=pk(data);
+    return{mode:'choice',c:'📖 高三國語・閱讀理解',
+      t:`<div style="font-size:15px;line-height:1.95;text-align:left;background:#1E293B;padding:13px;border-radius:10px;margin-bottom:9px">${d.p}</div><b>${d.q}</b>`,
+      a:d.a,o:shuf(d.o),h:d.h,s:`${d.h}<br>正確答案：<b>${d.a}</b>`,v:''}},
   ()=>{const data=[
       {q:'下列何者「不是」蘇軾的作品？',a:'《陋室銘》',o:['《陋室銘》','《赤壁賦》','《水調歌頭》','《念奴嬌・赤壁懷古》']},
       {q:'下列何者「不是」杜甫的作品？',a:'《將進酒》',o:['《將進酒》','《春望》','《茅屋為秋風所破歌》','《登高》']},
@@ -2968,6 +3790,375 @@ const LIFE_BANK={
   ]
 };
 
+// ── 素養殿堂題庫擴充 ──────────────────────────────────────────────
+// 原本每個年級只有 5～7 題觀念題，卻要撐整個分頁的關卡，玩起來一直重複。
+// 這裡補兩種東西：①可計算的動態題（dyn，每支有數百到數千種變化）
+//                ②更多觀念題（觀念題沒辦法用算的，只能靠題數）
+(function expandLife(){
+  const push=(key,arr)=>{ LIFE_BANK[key]=(LIFE_BANK[key]||[]).concat(arr); };
+  // 把正確答案和干擾選項洗牌後交出去（normalizeOpts 還會再去重補齊）
+  const mk=(c,q,a,o,h)=>({c,q,a,o:[a].concat(o),h});
+
+  // ===== 💰 理財素養 =====
+  push('finance',[
+    // --- 國小：零用錢、找錢、存錢 ---
+    {lv:1,dyn:()=>{const w=pk([20,50,100,150,200]),goal=w*r(2,9)+pk([0,10,30,50]);const n=Math.ceil(goal/w);
+      return mk('💰 國小理財',`每週存 <b>${w} 元</b>，想買 <b>${goal} 元</b>的東西，至少要存幾週？`,`${n} 週`,[`${n-1} 週`,`${n+1} 週`,`${Math.max(1,n-2)} 週`],`${goal}÷${w}=${(goal/w).toFixed(2)}，不足一週也要算一週，所以無條件進位成 ${n} 週`);}},
+    {lv:1,dyn:()=>{const pay=pk([100,200,500,1000]);const a1=r(15,60),b1=r(15,60);const left=pay-a1-b1;if(left<0)return {c:'💰 國小理財',q:'100 元買 30 元和 25 元的東西，找多少？',a:'45 元',o:['45 元','55 元','35 元','40 元'],h:'100−30−25=45'};
+      return mk('💰 國小理財',`拿 <b>${pay} 元</b>買了 <b>${a1} 元</b>和 <b>${b1} 元</b>的東西，應該找回多少錢？`,`${left} 元`,[`${left+10} 元`,`${left-10} 元`,`${pay-a1} 元`],`${pay}−${a1}−${b1}=${left}`);}},
+    {lv:1,dyn:()=>{const price=pk([120,150,200,250,300,400,500]),d=pk([9,8,7,5]);const fin=price*d/10;
+      return mk('💰 國小理財',`原價 <b>${price} 元</b>的東西打 <b>${d} 折</b>，要付多少錢？`,`${fin} 元`,[`${price-d*10} 元`,`${price*(10-d)/10} 元`,`${price-d} 元`],`打 ${d} 折就是付原價的 ${d*10}%：${price}×0.${d}=${fin}`);}},
+    {lv:1,dyn:()=>{const m=pk([30,50,60,100]),k=r(3,8);const tot=m*k;
+      return mk('💰 國小理財',`一枝筆 <b>${m} 元</b>，買 <b>${k} 枝</b>要多少錢？`,`${tot} 元`,[`${tot+m} 元`,`${tot-m} 元`,`${m+k} 元`],`${m}×${k}=${tot}`);}},
+    {lv:1,c:'💰 國小理財',q:'「記帳」的好處是什麼？',a:'知道錢花到哪裡去了',o:['知道錢花到哪裡去了','可以多賺錢','不用花錢','讓錢變多'],h:'先看清楚花費，才知道怎麼調整'},
+    {lv:1,c:'💰 國小理財',q:'存錢筒存滿了，比較好的做法是？',a:'存進銀行帳戶',o:['存進銀行帳戶','馬上全部花掉','藏在床底下','借給同學'],h:'存銀行比較安全，還有利息'},
+    {lv:1,c:'💰 國小理財',q:'同學找你一起買很貴的玩具，但你錢不夠，應該？',a:'誠實說自己預算不夠',o:['誠實說自己預算不夠','跟別人借錢買','偷拿家裡的錢','騙家人說學校要用'],h:'量入為出，不要為了合群超出能力'},
+    {lv:1,c:'💰 國小理財',q:'「零用錢」最好的用法是？',a:'一部分花用、一部分存起來',o:['一部分花用、一部分存起來','全部一天花完','全部存著都不用','借給別人收利息'],h:'先存一部分，剩下的才是能花的'},
+    {lv:1,c:'💰 國小理財',q:'看到商店寫「買一送一」，比較划算的前提是？',a:'本來就需要兩個',o:['本來就需要兩個','只要有折扣都划算','價格最貴的最好','只要是新品就買'],h:'用不到的東西再便宜都是浪費'},
+    {lv:1,c:'💰 國小理財',q:'「預算」是什麼意思？',a:'事先計畫好錢要怎麼花',o:['事先計畫好錢要怎麼花','花完才記帳','一種存錢筒','銀行的名字'],h:'先計畫再花錢'},
+    // --- 國中：利息、儲蓄、消費 ---
+    {lv:2,dyn:()=>{const p=r(2,60)*1000,rate=pk([1,1.2,1.5,1.8,2,2.2,2.5,3]);const i=Math.round(p*rate/100);
+      return mk('📈 國中理財',`把 <b>${p.toLocaleString()} 元</b>存進年利率 <b>${rate}%</b> 的定存，一年後可以領到多少利息？`,`${i.toLocaleString()} 元`,[`${(i*10).toLocaleString()} 元`,`${Math.round(i/10).toLocaleString()} 元`,`${(i*2).toLocaleString()} 元`],`利息＝本金×年利率＝${p.toLocaleString()}×${rate}% = ${i.toLocaleString()} 元`);}},
+    {lv:2,dyn:()=>{const p=r(1,40)*1000,rate=pk([1.5,2,2.5,3,3.5,4]),y=r(2,8);const i=Math.round(p*rate/100*y);
+      return mk('📈 國中理財',`<b>${p.toLocaleString()} 元</b>以年利率 <b>${rate}%</b> 單利存 <b>${y} 年</b>，總共可領多少利息？`,`${i.toLocaleString()} 元`,[`${Math.round(p*rate/100).toLocaleString()} 元`,`${Math.round(i*1.5).toLocaleString()} 元`,`${(p+i).toLocaleString()} 元`],`單利＝本金×利率×年數＝${p.toLocaleString()}×${rate}%×${y} = ${i.toLocaleString()} 元`);}},
+    {lv:2,dyn:()=>{const inc=r(20,70)*1000,save=pk([5,10,12,15,18,20,25,30]);const amt=inc*save/100;
+      return mk('📈 國中理財',`月收入 <b>${inc.toLocaleString()} 元</b>，想把收入的 <b>${save}%</b> 存起來，每月要存多少？`,`${amt.toLocaleString()} 元`,[`${(amt*2).toLocaleString()} 元`,`${Math.round(amt/2).toLocaleString()} 元`,`${(inc-amt).toLocaleString()} 元`],`${inc.toLocaleString()}×${save}% = ${amt.toLocaleString()} 元`);}},
+    {lv:2,dyn:()=>{const n=pk([3,6,12,24]),per=r(3,80)*100,tot=per*n;
+      return mk('📈 國中理財',`<b>${tot.toLocaleString()} 元</b>的商品分 <b>${n} 期</b>零利率，每期要付多少？`,`${per.toLocaleString()} 元`,[`${(per*2).toLocaleString()} 元`,`${Math.round(per/2).toLocaleString()} 元`,`${(tot-per).toLocaleString()} 元`],`零利率分期就是把總價平均分攤：${tot.toLocaleString()}÷${n} = ${per.toLocaleString()} 元`);}},
+    {lv:2,dyn:()=>{const price=r(4,60)*100,d=pk([95,9,85,8,75,7,65,6,5]);
+      const fin=d>10?Math.round(price*d/100):price*d/10; const label=d>10?`${d/10} 折`:`${d} 折`;
+      return mk('📈 國中理財',`標價 <b>${price.toLocaleString()} 元</b>的商品打 <b>${label}</b>，折扣後要付多少？`,`${fin.toLocaleString()} 元`,[`${(price-fin).toLocaleString()} 元`,`${Math.round(fin*1.1).toLocaleString()} 元`,`${Math.round(price*0.5).toLocaleString()} 元`],`台灣的「${label}」是付原價的 ${d>10?d:d*10}%：${price.toLocaleString()}×0.${d>10?d:d*10} = ${fin.toLocaleString()} 元`);}},
+    {lv:2,c:'📈 國中理財',q:'「緊急預備金」建議至少準備幾個月的生活費？',a:'3～6 個月',o:['3～6 個月','1 週','10 年','不需要準備'],h:'突然失業或生病時才不會立刻斷炊'},
+    {lv:2,c:'📈 國中理財',q:'只繳信用卡「最低應繳金額」會怎樣？',a:'剩下的欠款要付高額循環利息',o:['剩下的欠款要付高額循環利息','完全不用付利息','銀行會送禮物','帳單自動消失'],h:'循環利率可達年息 15% 上下，是很貴的借錢方式'},
+    {lv:2,c:'📈 國中理財',q:'「先存再花」和「先花再存」哪個比較容易存到錢？',a:'先存再花',o:['先存再花','先花再存','兩者一樣','看心情'],h:'薪水一進來就先把存款撥走，剩下的才是生活費'},
+    {lv:2,c:'📈 國中理財',q:'網路上看到「保證獲利 30%、零風險」的投資，應該？',a:'幾乎可以確定是詐騙，不要參與',o:['幾乎可以確定是詐騙，不要參與','趕快投入全部積蓄','先投一點試試看','借錢來投資'],h:'高報酬必然伴隨高風險，保證獲利是詐騙的典型話術'},
+    {lv:2,c:'📈 國中理財',q:'「機會成本」的意思是？',a:'選了這個就放棄的其他選項價值',o:['選了這個就放棄的其他選項價值','商品的標價','銀行手續費','賺到的利息'],h:'把錢拿去買 A，就失去拿去買 B 的機會'},
+    {lv:2,c:'📈 國中理財',q:'哪一種是「資產」？',a:'會幫你帶來收入的東西',o:['會幫你帶來收入的東西','每月要繳錢的東西','欠別人的錢','信用卡帳單'],h:'資產把錢放進你口袋，負債把錢從口袋拿走'},
+    {lv:2,c:'📈 國中理財',q:'「記帳」之後最重要的一步是？',a:'檢視並調整花費習慣',o:['檢視並調整花費習慣','把帳本丟掉','只看不改','跟別人比較'],h:'記帳只是蒐集資料，有調整才有用'},
+    // --- 高中：複利、投資、風險 ---
+    {lv:3,dyn:()=>{const rate=pk([1.5,2,2.4,3,3.6,4,4.5,5,6,7.2,8,9,10,12,15,18]);const y=Math.round(72/rate*10)/10;
+      return mk('🏦 高中理財',`依「72 法則」，年報酬率 <b>${rate}%</b> 的投資大約幾年會讓本金翻倍？`,`約 ${y} 年`,[`約 ${Math.round(100/rate)} 年`,`約 ${rate} 年`,`約 ${Math.round(72/rate*2)} 年`],`72 法則：72÷年報酬率≈翻倍年數，72÷${rate}≈${y} 年`);}},
+    {lv:3,dyn:()=>{const p=r(1,30)*10000,rate=pk([2,3,4,5,6,7,8,10]),n=pk([2,3,4,5,8,10,15,20]);
+      const fv=Math.round(p*Math.pow(1+rate/100,n));
+      const simple=Math.round(p*(1+rate/100*n));
+      return mk('🏦 高中理財',`<b>${p.toLocaleString()} 元</b>以年報酬率 <b>${rate}%</b> 複利投資 <b>${n} 年</b>，本利和約為多少？（四捨五入到整數）`,`${fv.toLocaleString()} 元`,[`${simple.toLocaleString()} 元`,`${(p+p*rate/100).toLocaleString()} 元`,`${Math.round(fv*1.2).toLocaleString()} 元`],`複利本利和＝本金×(1+利率)^年數＝${p.toLocaleString()}×(1+${rate}%)^${n} ≈ ${fv.toLocaleString()} 元（單利只有 ${simple.toLocaleString()} 元，差額就是利滾利）`);}},
+    {lv:3,dyn:()=>{const buy=r(2,40)*5,sell=buy+pk([-40,-30,-25,-20,-15,-10,-5,5,10,15,20,25,30,40,50]);
+      if(sell<=0) return mk('🏦 高中理財','以每股 100 元買進、120 元賣出，報酬率是多少？','20%',['−20%','40%','20 元'],'(120−100)÷100 = 20%');
+      const pct=Math.round((sell-buy)/buy*1000)/10;
+      return mk('🏦 高中理財',`以每股 <b>${buy} 元</b>買進，後來以每股 <b>${sell} 元</b>賣出（不計手續費），報酬率是多少？`,`${pct}%`,[`${-pct}%`,`${Math.round(pct*2*10)/10}%`,`${sell-buy}%`],`報酬率＝(賣價−買價)÷買價＝(${sell}−${buy})÷${buy} = ${pct}%`);}},
+    {lv:3,dyn:()=>{const amt=r(1,20)*1000,y=pk([5,10,15,20,25,30]),rate=pk([3,4,5,6,7,8]);
+      const months=y*12, i=rate/100/12;
+      const fv=Math.round(amt*((Math.pow(1+i,months)-1)/i));
+      const paid=amt*months;
+      return mk('🏦 高中理財',`每月定期定額投入 <b>${amt.toLocaleString()} 元</b>，年化報酬 <b>${rate}%</b>，<b>${y} 年</b>後本利和約多少？（本金共 ${paid.toLocaleString()} 元）`,`約 ${fv.toLocaleString()} 元`,[`約 ${paid.toLocaleString()} 元`,`約 ${Math.round(paid*1.1).toLocaleString()} 元`,`約 ${Math.round(fv*2).toLocaleString()} 元`],`年金終值公式：每期投入×((1+月報酬)^期數−1)÷月報酬，長期下來利息會超過本金`);}},
+    {lv:3,dyn:()=>{const rate=pk([0.8,1,1.2,1.5,1.8,2,2.5,3,3.5,4]),inf=pk([1,1.5,2,2.5,3,3.5,4,4.5]);const real=Math.round((rate-inf)*10)/10;
+      return mk('🏦 高中理財',`定存年利率 <b>${rate}%</b>、通貨膨脹率 <b>${inf}%</b>，實質報酬率約是多少？`,`${real}%`,[`${rate}%`,`${Math.round((rate+inf)*10)/10}%`,`${inf}%`],`實質報酬率≈名目利率−通膨率＝${rate}%−${inf}% = ${real}%${real<0?'，是負的，錢放定存其實在變薄':''}`);}},
+    {lv:3,c:'🏦 高中理財',q:'「分散投資」主要能降低哪一種風險？',a:'個別公司或產業的非系統風險',o:['個別公司或產業的非系統風險','整體市場崩跌的系統風險','通貨膨脹風險','匯率風險'],h:'分散只能稀釋個別標的的風險，市場整體下跌躲不掉'},
+    {lv:3,c:'🏦 高中理財',q:'「流動性」指的是？',a:'資產變成現金的難易程度',o:['資產變成現金的難易程度','獲利的高低','風險的大小','投資的年限'],h:'活存流動性高，房地產流動性低'},
+    {lv:3,c:'🏦 高中理財',q:'買保險的主要目的是？',a:'轉移自己承擔不起的重大損失',o:['轉移自己承擔不起的重大損失','賺取投資報酬','節省所得稅','強迫儲蓄'],h:'保險是風險管理工具，保大不保小'},
+    {lv:3,c:'🏦 高中理財',q:'「指數化投資」的核心概念是？',a:'長期持有整個市場，不預測漲跌',o:['長期持有整個市場，不預測漲跌','精準買在最低點','每天頻繁進出','只買最熱門的股票'],h:'與其選股擇時，不如取得市場平均報酬'},
+    {lv:3,c:'🏦 高中理財',q:'投資的「停損」是指？',a:'虧損到預設幅度就賣出，避免擴大',o:['虧損到預設幅度就賣出，避免擴大','賺錢就賣出','永遠不賣','加碼攤平'],h:'先想好最多能承受多少損失'},
+    {lv:3,c:'🏦 高中理財',q:'「資產配置」最主要的意義是？',a:'依風險承受度分配不同類別資產的比重',o:['依風險承受度分配不同類別資產的比重','全部買股票','全部存定存','只買黃金'],h:'股、債、現金的比例決定了大部分的長期績效'},
+    {lv:3,c:'🏦 高中理財',q:'年輕人相較於退休族，通常可以承受較高風險，主要原因是？',a:'投資年期長，有時間度過市場波動',o:['投資年期長，有時間度過市場波動','年輕人比較聰明','年輕人收入比較高','年輕人不怕賠錢'],h:'時間是化解波動最有效的工具'}
+  ]);
+
+  // ===== ❤️ 健康常識 =====
+  // 六大類食物（衛福部）：全穀雜糧、蔬菜、水果、豆魚蛋肉、乳品、油脂與堅果種子
+  const FOOD=[
+    ['白飯','全穀雜糧類'],['地瓜','全穀雜糧類'],['玉米','全穀雜糧類'],['馬鈴薯','全穀雜糧類'],['麵條','全穀雜糧類'],['吐司','全穀雜糧類'],['南瓜','全穀雜糧類'],['紅豆','全穀雜糧類'],
+    ['高麗菜','蔬菜類'],['菠菜','蔬菜類'],['青花菜','蔬菜類'],['紅蘿蔔','蔬菜類'],['番茄（小番茄除外）','蔬菜類'],['香菇','蔬菜類'],['海帶','蔬菜類'],
+    ['蘋果','水果類'],['香蕉','水果類'],['西瓜','水果類'],['芭樂','水果類'],['葡萄','水果類'],['鳳梨','水果類'],
+    ['雞蛋','豆魚蛋肉類'],['豆腐','豆魚蛋肉類'],['鮭魚','豆魚蛋肉類'],['雞胸肉','豆魚蛋肉類'],['黃豆','豆魚蛋肉類'],['豬里肌','豆魚蛋肉類'],['蝦子','豆魚蛋肉類'],
+    ['牛奶','乳品類'],['起司','乳品類'],['優格','乳品類'],['保久乳','乳品類'],
+    ['橄欖油','油脂與堅果種子類'],['花生','油脂與堅果種子類'],['腰果','油脂與堅果種子類'],['酪梨','油脂與堅果種子類'],['芝麻','油脂與堅果種子類'],['核桃','油脂與堅果種子類']
+  ];
+  const FOODCAT=['全穀雜糧類','蔬菜類','水果類','豆魚蛋肉類','乳品類','油脂與堅果種子類'];
+  push('health',[
+    // --- 國小 ---
+    {lv:1,dyn:()=>{const f=pk(FOOD);const wrong=shuf(FOODCAT.filter(c=>c!==f[1])).slice(0,3);
+      return mk('❤️ 國小健康',`<b>${f[0]}</b> 屬於六大類食物中的哪一類？`,f[1],wrong,`六大類食物：全穀雜糧、蔬菜、水果、豆魚蛋肉、乳品、油脂與堅果種子`);}},
+    {lv:1,dyn:()=>{const w=r(20,55);const ml=w*30;
+      return mk('❤️ 國小健康',`體重 <b>${w} 公斤</b>的小朋友，一天建議大約喝多少水？（每公斤體重約 30 毫升）`,`${ml.toLocaleString()} 毫升`,[`${(ml*2).toLocaleString()} 毫升`,`${Math.round(ml/2).toLocaleString()} 毫升`,`${(w*10).toLocaleString()} 毫升`],`${w} × 30 = ${ml.toLocaleString()} 毫升`);}},
+    {lv:1,dyn:()=>{const h=r(9,15),s=pk([8,9,10]);const bed=((h-s)+24)%24;
+      return mk('❤️ 國小健康',`想睡滿 <b>${s} 小時</b>、早上 <b>${h} 點</b>以前起床的話，最晚幾點要上床睡覺？`,`晚上 ${bed>12?bed-12:bed} 點`,[`晚上 ${((bed+2)>12?bed+2-12:bed+2)} 點`,`晚上 ${((bed-2+24)%24>12?(bed-2+24)%24-12:(bed-2+24)%24)} 點`,`晚上 11 點`],`${h} 點起床倒推 ${s} 小時`);}},
+    {lv:1,dyn:()=>{const d=pk([15,20,25,30,40,45,50]),days=pk([5,6,7]);
+      const tot=d*days;const need=60*days;
+      return mk('❤️ 國小健康',`兒童每天建議運動至少 60 分鐘。小朋友每天運動 <b>${d} 分鐘</b>，連續 <b>${days} 天</b>，離建議量還差多少分鐘？`,`${need-tot} 分鐘`,[`${tot} 分鐘`,`${need} 分鐘`,`${60-d} 分鐘`],`建議量 60×${days}=${need} 分鐘，實際 ${d}×${days}=${tot} 分鐘，還差 ${need-tot} 分鐘`);}},
+    {lv:1,dyn:()=>{const parts=[
+      ['心臟','把血液送到全身'],['肺臟','讓身體吸進氧氣、排出二氧化碳'],['胃','把食物磨碎並初步消化'],
+      ['小腸','吸收大部分的養分'],['大腸','吸收水分並形成糞便'],['腎臟','過濾血液、製造尿液'],
+      ['腦','指揮全身的動作與思考'],['骨骼','支撐身體並保護內臟'],['牙齒','把食物咬碎方便吞嚥']
+      ];const p=pk(parts);const others=parts.filter(x=>x[0]!==p[0]).map(x=>x[1]);
+      return mk('❤️ 國小健康',`身體裡的「<b>${p[0]}</b>」主要負責什麼工作？`,p[1],shuf(others).slice(0,3),`${p[0]}：${p[1]}`);}},
+    {lv:1,c:'❤️ 國小健康',q:'刷牙應該一天至少幾次？',a:'至少兩次（早晚各一次）',o:['至少兩次（早晚各一次）','一週一次','三天一次','不用刷'],h:'睡前那一次最重要，可以減少蛀牙'},
+    {lv:1,c:'❤️ 國小健康',q:'看書或用平板時，眼睛應該怎麼休息？',a:'每 30 分鐘休息 10 分鐘，看遠方',o:['每 30 分鐘休息 10 分鐘，看遠方','一直看不用休息','閉眼睛 3 秒就好','揉眼睛'],h:'用眼 30 分鐘休息 10 分鐘，是護眼的基本原則'},
+    {lv:1,c:'❤️ 國小健康',q:'打噴嚏時正確的做法是？',a:'用手肘內側或衛生紙遮住口鼻',o:['用手肘內側或衛生紙遮住口鼻','用手掌直接遮','朝著別人打','完全不遮'],h:'用手掌遮會把病菌沾到手上再摸到東西'},
+    {lv:1,c:'❤️ 國小健康',q:'吃飯細嚼慢嚥的好處是？',a:'幫助消化，也比較不會吃太多',o:['幫助消化，也比較不會吃太多','可以吃更多','讓食物更好吃','沒有差別'],h:'吃太快時大腦還來不及收到吃飽的訊號'},
+    {lv:1,c:'❤️ 國小健康',q:'每天建議運動多久比較健康（兒童）？',a:'至少 60 分鐘',o:['至少 60 分鐘','5 分鐘','不用運動','3 小時以上'],h:'WHO 建議 5～17 歲兒童每天至少 60 分鐘中高強度活動'},
+    {lv:1,c:'❤️ 國小健康',q:'流鼻血時正確的處理是？',a:'身體微向前傾，捏住鼻翼約 10 分鐘',o:['身體微向前傾，捏住鼻翼約 10 分鐘','頭往後仰','用力擤鼻子','躺下來'],h:'頭後仰會讓血流進喉嚨，可能嗆到'},
+    {lv:1,c:'❤️ 國小健康',q:'「均衡飲食」的意思是？',a:'六大類食物都要吃到適量',o:['六大類食物都要吃到適量','只吃最喜歡的','只吃肉','只吃青菜'],h:'每一類食物提供的營養素都不一樣'},
+    {lv:1,c:'❤️ 國小健康',q:'天氣很熱又流很多汗時，最該補充的是？',a:'水分',o:['水分','含糖飲料','咖啡','冰淇淋'],h:'流汗會流失水分和電解質，先把水補回來'},
+    // --- 國中 ---
+    {lv:2,dyn:()=>{const h=r(145,185),w=r(38,92);const m=h/100;const bmi=Math.round(w/(m*m)*10)/10;
+      const cat=bmi<18.5?'過輕':(bmi<24?'正常範圍':(bmi<27?'過重':'肥胖'));
+      const others=['過輕','正常範圍','過重','肥胖'].filter(x=>x!==cat);
+      return mk('🏥 國中健康',`身高 <b>${h} 公分</b>、體重 <b>${w} 公斤</b>，BMI 約 <b>${bmi}</b>，依衛福部標準屬於哪一級？`,cat,others,`BMI＝體重(kg)÷身高(m)²＝${w}÷${m.toFixed(2)}² ≈ ${bmi}；過輕<18.5、正常 18.5～24、過重 24～27、肥胖≥27`);}},
+    {lv:2,dyn:()=>{const h=r(150,185),w=r(40,90);const m=h/100;const bmi=Math.round(w/(m*m)*10)/10;
+      return mk('🏥 國中健康',`身高 <b>${h} 公分</b>、體重 <b>${w} 公斤</b>，BMI 是多少？（四捨五入到小數第一位）`,`${bmi}`,[`${Math.round(w/h*100*10)/10}`,`${Math.round(bmi*2*10)/10}`,`${Math.round(w/(h/100)*10)/10}`],`BMI＝體重(kg)÷身高(公尺)²＝${w}÷(${(h/100).toFixed(2)})² ≈ ${bmi}`);}},
+    {lv:2,dyn:()=>{const age=r(12,65);const mhr=220-age;
+      return mk('🏥 國中健康',`<b>${age} 歲</b>的人，估計的最大心跳率是每分鐘幾下？`,`${mhr} 下`,[`${220+age} 下`,`${200-age} 下`,`${Math.round(mhr/2)} 下`],`最大心跳率的常用估算式是 220 − 年齡＝220 − ${age} = ${mhr}`);}},
+    {lv:2,dyn:()=>{const age=r(13,60);const mhr=220-age;const lo=Math.round(mhr*0.6),hi=Math.round(mhr*0.8);
+      return mk('🏥 國中健康',`<b>${age} 歲</b>的人做中等強度運動，心跳大約應落在最大心跳率的 60%～80%，也就是每分鐘幾下？`,`${lo}～${hi} 下`,[`${Math.round(mhr*0.3)}～${Math.round(mhr*0.4)} 下`,`${mhr}～${mhr+20} 下`,`${Math.round(mhr*0.9)}～${mhr} 下`],`最大心跳率 220−${age}=${mhr}；${mhr}×60%≈${lo}、${mhr}×80%≈${hi}`);}},
+    {lv:2,c:'🏥 國中健康',q:'成人 CPR 的按壓速率是每分鐘幾下？',a:'100～120 下',o:['100～120 下','40～60 下','60～80 下','180～200 下'],h:'速度大約跟「你的眼中只有我」這首歌的節奏差不多'},
+    {lv:2,c:'🏥 國中健康',q:'成人 CPR 的按壓深度約為多少？',a:'5～6 公分',o:['5～6 公分','1 公分','2 公分','10 公分'],h:'要壓到胸骨下陷 5 公分以上才有效'},
+    {lv:2,c:'🏥 國中健康',q:'「AED」是什麼？',a:'自動體外心臟電擊去顫器',o:['自動體外心臟電擊去顫器','血壓計','血糖機','呼吸器'],h:'公共場所常見，開機後跟著語音指示操作即可'},
+    {lv:2,c:'🏥 國中健康',q:'有人被食物噎到、完全無法出聲，應該立刻？',a:'施行哈姆立克法並請人打 119',o:['施行哈姆立克法並請人打 119','給他喝水','拍他的背叫他深呼吸','等他自己咳出來'],h:'完全無法出聲代表呼吸道完全阻塞，要馬上處理'},
+    {lv:2,c:'🏥 國中健康',q:'運動扭傷的急性處理原則「PRICE」中的「I」是指？',a:'冰敷（Ice）',o:['冰敷（Ice）','熱敷','按摩','繼續運動'],h:'保護、休息、冰敷、壓迫、抬高'},
+    {lv:2,c:'🏥 國中健康',q:'扭傷後 48 小時內應該？',a:'冰敷',o:['冰敷','熱敷','泡熱水','用力推拿'],h:'急性期冰敷消腫，過了急性期才熱敷促進循環'},
+    {lv:2,c:'🏥 國中健康',q:'台灣的「119」是用來？',a:'叫救護車與報火警',o:['叫救護車與報火警','報警','家暴保護專線','消費者申訴'],h:'110 報警、113 保護專線、165 反詐騙'},
+    {lv:2,c:'🏥 國中健康',q:'青春期長高最明顯的時期稱為？',a:'生長陡增期',o:['生長陡增期','更年期','幼兒期','老化期'],h:'女生約在初經前後、男生稍晚'},
+    {lv:2,c:'🏥 國中健康',q:'吃飽後馬上劇烈運動容易造成？',a:'腹痛、噁心，消化不良',o:['腹痛、噁心，消化不良','長高比較快','肌肉變大','心跳變慢'],h:'血液集中在腸胃道，此時劇烈運動會互相搶血流'},
+    {lv:2,c:'🏥 國中健康',q:'「二手菸」對不吸菸者的影響是？',a:'同樣會增加罹患心血管與肺部疾病的風險',o:['同樣會增加罹患心血管與肺部疾病的風險','完全沒有影響','只會有一點味道','只影響小孩'],h:'沒有安全的二手菸暴露量'},
+    // --- 高中 ---
+    {lv:3,dyn:()=>{const g=pk(['男','女']);const w=r(45,90),h=r(155,190),age=r(16,50);
+      const bmr=Math.round(10*w+6.25*h-5*age+(g==='男'?5:-161));
+      return mk('🧠 高中健康',`一位 <b>${age} 歲${g}性</b>，體重 <b>${w} 公斤</b>、身高 <b>${h} 公分</b>，依 Mifflin-St Jeor 公式，基礎代謝率約為多少大卡？`,`約 ${bmr.toLocaleString()} 大卡`,[`約 ${(bmr+300).toLocaleString()} 大卡`,`約 ${(bmr-300).toLocaleString()} 大卡`,`約 ${Math.round(bmr/2).toLocaleString()} 大卡`],`${g}性公式＝10×體重＋6.25×身高−5×年齡${g==='男'?'＋5':'−161'}＝10×${w}＋6.25×${h}−5×${age}${g==='男'?'+5':'-161'} ≈ ${bmr.toLocaleString()}`);}},
+    {lv:3,dyn:()=>{const kg=pk([1,2,3,4,5]);const kcal=kg*7700;
+      return mk('🧠 高中健康',`要減掉 <b>${kg} 公斤</b>的體脂肪，理論上需要製造多少大卡的熱量赤字？（1 公斤脂肪約 7,700 大卡）`,`約 ${kcal.toLocaleString()} 大卡`,[`約 ${(kg*1000).toLocaleString()} 大卡`,`約 ${(kg*770).toLocaleString()} 大卡`,`約 ${(kg*77000).toLocaleString()} 大卡`],`${kg} × 7,700 = ${kcal.toLocaleString()} 大卡，這也是為什麼健康減重建議每週不超過 0.5～1 公斤`);}},
+    {lv:3,dyn:()=>{const deficit=pk([300,400,500,600,800]);const days=Math.round(7700/deficit*10)/10;
+      return mk('🧠 高中健康',`每天製造 <b>${deficit} 大卡</b>的熱量赤字，理論上大約幾天可以減掉 1 公斤體脂肪？`,`約 ${days} 天`,[`約 ${Math.round(100/deficit*100)} 天`,`約 ${Math.round(days/2)} 天`,`約 ${Math.round(days*3)} 天`],`7,700 ÷ ${deficit} ≈ ${days} 天`);}},
+    {lv:3,dyn:()=>{const carb=r(20,80),prot=r(5,40),fat=r(3,30);
+      const kcal=carb*4+prot*4+fat*9;
+      return mk('🧠 高中健康',`某食品含醣類 <b>${carb} 公克</b>、蛋白質 <b>${prot} 公克</b>、脂肪 <b>${fat} 公克</b>，總熱量約多少大卡？`,`${kcal} 大卡`,[`${carb+prot+fat} 大卡`,`${(carb+prot+fat)*4} 大卡`,`${carb*9+prot*4+fat*4} 大卡`],`醣類與蛋白質每公克 4 大卡、脂肪每公克 9 大卡：${carb}×4＋${prot}×4＋${fat}×9 = ${kcal}`);}},
+    {lv:3,c:'🧠 高中健康',q:'醣類、蛋白質、脂肪每公克提供的熱量分別是？',a:'4、4、9 大卡',o:['4、4、9 大卡','9、9、4 大卡','4、9、4 大卡','7、4、9 大卡'],h:'酒精則是每公克 7 大卡'},
+    {lv:3,c:'🧠 高中健康',q:'「憂鬱症」和「心情不好」最主要的差別是？',a:'持續時間長且明顯影響生活功能',o:['持續時間長且明顯影響生活功能','完全沒有差別','只是比較愛哭','一天就會好'],h:'症狀持續兩週以上且影響工作、學業、人際，就該尋求專業協助'},
+    {lv:3,c:'🧠 高中健康',q:'台灣的心理諮詢專線「1925」代表的意思是？',a:'依舊愛我（安心專線）',o:['依舊愛我（安心專線）','反詐騙專線','消防報案','法律諮詢'],h:'1925 安心專線 24 小時免付費'},
+    {lv:3,c:'🧠 高中健康',q:'長期睡眠不足最不會造成下列哪一項？',a:'記憶力變好',o:['記憶力變好','注意力下降','免疫力變差','情緒容易失控'],h:'睡眠時大腦會整理記憶，睡不夠記憶反而變差'},
+    {lv:3,c:'🧠 高中健康',q:'「成癮」的核心特徵是？',a:'明知有害仍無法停止，且停用會不適',o:['明知有害仍無法停止，且停用會不適','只是習慣而已','想停隨時可以停','只有藥物才會成癮'],h:'網路、遊戲、賭博也可能成癮'},
+    {lv:3,c:'🧠 高中健康',q:'關於「電子煙」，正確的是？',a:'同樣含尼古丁，一樣會成癮且有害健康',o:['同樣含尼古丁，一樣會成癮且有害健康','完全無害','可以幫助戒菸且無風險','只是水蒸氣'],h:'台灣已全面禁止電子煙的製造、輸入與販售'},
+    {lv:3,c:'🧠 高中健康',q:'「身體質量指數（BMI）」的限制是？',a:'無法區分肌肉與脂肪的比例',o:['無法區分肌肉與脂肪的比例','完全不準','只能用在小孩','需要抽血才能算'],h:'健身者肌肉量高，BMI 可能偏高但體脂很低'},
+    {lv:3,c:'🧠 高中健康',q:'面對朋友表達想輕生的念頭，最適當的回應是？',a:'認真傾聽、不評價，陪他聯繫專業資源',o:['認真傾聽、不評價，陪他聯繫專業資源','叫他不要想太多','假裝沒聽到','答應替他保密不告訴任何人'],h:'「一問二應三轉介」，保密的承諾不該凌駕生命安全'},
+    {lv:3,c:'🧠 高中健康',q:'「代謝症候群」的判斷指標不包括？',a:'身高',o:['身高','腰圍','血壓','空腹血糖'],h:'腰圍、血壓、血糖、三酸甘油酯、高密度膽固醇五項中符合三項即是'}
+  ]);
+
+  // ===== 💻 資訊素養 =====
+  push('digital',[
+    // --- 國小 ---
+    {lv:1,dyn:()=>{const good=['Tr33_H0us3!','Bl#e9Sky42','M0on$Walk7','Cat@2019Run','Gr33n!Leaf8','Sun#Rise93','P1ne_Tree$5','Qu!ck42Fox'];
+      const bad=['123456','password','abcdefg','0000','qwerty','11111111','iloveyou','admin'];
+      const a=pk(good);
+      return mk('💻 國小資訊',`下面哪一組密碼最安全？`,a,shuf(bad).slice(0,3),`好密碼要夠長，而且混合大小寫英文、數字和符號；「${a}」符合這些條件`);}},
+    {lv:1,dyn:()=>{const cases=[
+      ['陌生人在網路上問你讀哪一間學校','不要回答，並告訴家長','告訴他學校名稱','傳學校照片給他','約他來學校找你'],
+      ['收到「免費送你遊戲點數，請先輸入帳號密碼」的訊息','不要輸入，這是詐騙','馬上輸入帳號密碼','轉傳給所有朋友','先輸入看看會怎樣'],
+      ['同學把別人的糗照放到群組取笑','勸他刪掉，必要時告訴老師','跟著一起笑','轉傳給更多人','按讚鼓勵'],
+      ['想用網路上找到的圖片做報告','標註來源並確認授權','直接拿來用不說','說是自己畫的','改一下顏色就好'],
+      ['在遊戲裡有人一直罵你','封鎖並回報，告訴家長','回罵回去','把家裡地址給他吵架','自己忍著不說'],
+      ['媽媽的手機收到「包裹無法配送，請點連結」','先不要點，打官方電話確認','馬上點開連結','輸入信用卡號','回覆簡訊問對方'],
+      ['想下載一個沒聽過的免費軟體','先問大人，確認來源安全','直接下載安裝','關掉防毒軟體再裝','借同學的帳號裝'],
+      ['在網路上看到很生氣的新聞想轉發','先查證是不是真的','立刻轉發','加油添醋再轉','只看標題就轉']
+      ];const cs=pk(cases);
+      return mk('💻 國小資訊',`遇到這個狀況，正確的做法是？<br><b>${cs[0]}</b>`,cs[1],cs.slice(2),`網路上遇到不確定的事，先停下來問大人，不要自己決定`);}},
+    {lv:1,dyn:()=>{const n=r(2,9);const kb=n*1024;
+      return mk('💻 國小資訊',`<b>${n} MB</b> 等於多少 KB？`,`${kb.toLocaleString()} KB`,[`${(n*1000).toLocaleString()} KB`,`${(n*100).toLocaleString()} KB`,`${(n*1024*1024).toLocaleString()} KB`],`1 MB = 1,024 KB，所以 ${n} × 1,024 = ${kb.toLocaleString()} KB`);}},
+    {lv:1,dyn:()=>{const mins=pk([20,30,40,45,50,60,90,120]),days=pk([5,6,7]);
+      const tot=mins*days;const h=Math.floor(tot/60),m=tot%60;
+      return mk('💻 國小資訊',`每天用平板 <b>${mins} 分鐘</b>，連續 <b>${days} 天</b>，總共用了多久？`,m===0?`${h} 小時`:`${h} 小時 ${m} 分`,[`${days*mins+10} 分`,`${h+1} 小時`,`${mins+days} 分`],`${mins}×${days}=${tot} 分鐘，${tot}÷60 = ${h} 小時${m?` 又 ${m} 分`:''}`);}},
+    {lv:1,dyn:()=>{const icon=[
+      ['🔒 網址列出現鎖頭圖示','連線有加密','網站一定安全','網站沒有廣告','網路速度很快'],
+      ['電腦跳出「您的電腦已中毒！立即下載掃毒」','多半是假警告，不要點','趕快點下載','輸入信用卡付費','關掉防毒軟體'],
+      ['手機 App 要求存取「通訊錄」但它只是手電筒','不合理，應該拒絕','一定要同意才能用','同意比較方便','沒有關係'],
+      ['收到「您中獎了！請提供帳號領獎」','不理會，這是詐騙','馬上提供帳號','先給身分證字號','打電話問對方'],
+      ['朋友傳來一個檔名是 相片.jpg.exe 的檔案','不要開啟，這其實是程式','直接打開看照片','改成 .jpg 再開','轉傳給別人看']
+      ];const i=pk(icon);
+      return mk('💻 國小資訊',`<b>${i[0]}</b>，這代表什麼／該怎麼做？`,i[1],i.slice(2),`上網時遇到要你「馬上做某件事」的訊息，通常就是要騙你`);}},
+    {lv:1,c:'💻 國小資訊',q:'「個人資料」不包括下面哪一項？',a:'今天的天氣',o:['今天的天氣','身分證字號','家裡電話','住家地址'],h:'能用來辨認出「你是誰」的才是個資'},
+    {lv:1,c:'💻 國小資訊',q:'在網路上張貼照片前，最該先想的是？',a:'照片會不會洩漏自己或別人的資訊',o:['照片會不會洩漏自己或別人的資訊','有沒有很多人按讚','濾鏡好不好看','檔案大不大'],h:'制服、門牌、車牌都可能洩漏你在哪裡'},
+    {lv:1,c:'💻 國小資訊',q:'為什麼不同網站不該用同一組密碼？',a:'一個網站外洩，其他帳號會跟著被盜',o:['一個網站外洩，其他帳號會跟著被盜','會比較難記','網站會收費','網路會變慢'],h:'駭客拿到一組密碼會去試所有網站'},
+    {lv:1,c:'💻 國小資訊',q:'使用公共電腦後應該做什麼？',a:'登出帳號並清除瀏覽紀錄',o:['登出帳號並清除瀏覽紀錄','直接關螢幕走人','記住密碼方便下次用','什麼都不用做'],h:'沒登出的話，下一個人可以直接用你的帳號'},
+    {lv:1,c:'💻 國小資訊',q:'網路上的資訊，正確的態度是？',a:'不一定都是真的，要查證',o:['不一定都是真的，要查證','都是真的','都是假的','越多人分享越真'],h:'查證來源是媒體識讀的第一步'},
+    {lv:1,c:'💻 國小資訊',q:'一直玩手機到半夜最直接的影響是？',a:'睡眠不足，影響隔天精神與視力',o:['睡眠不足，影響隔天精神與視力','變得更聰明','視力變好','長得更高'],h:'螢幕藍光會讓大腦以為還是白天'},
+    // --- 國中 ---
+    {lv:2,dyn:()=>{const n=r(5,255);const b=n.toString(2);
+      return mk('🔍 國中資訊',`十進位的 <b>${n}</b> 轉換成二進位是多少？`,b,[(n+1).toString(2),(n-1).toString(2),n.toString(8)],`${n} 除以 2 連續取餘數再倒著讀＝${b}`);}},
+    {lv:2,dyn:()=>{const n=r(5,255);const b=n.toString(2);
+      return mk('🔍 國中資訊',`二進位的 <b>${b}</b> 轉換成十進位是多少？`,`${n}`,[`${n+1}`,`${n-1}`,`${parseInt(b,8)||n*2}`],`由右至左每一位依序乘 1、2、4、8…再相加＝${n}`);}},
+    {lv:2,dyn:()=>{const gb=r(1,20);const mb=gb*1024;
+      return mk('🔍 國中資訊',`<b>${gb} GB</b> 等於多少 MB？`,`${mb.toLocaleString()} MB`,[`${(gb*1000).toLocaleString()} MB`,`${(gb*1024*1024).toLocaleString()} MB`,`${(gb*100).toLocaleString()} MB`],`1 GB = 1,024 MB，${gb} × 1,024 = ${mb.toLocaleString()} MB`);}},
+    {lv:2,dyn:()=>{const sizeMB=pk([50,100,200,400,500,800,1000,1500,2000]),mbps=pk([10,20,50,100,200,300]);
+      const sec=Math.round(sizeMB*8/mbps);
+      return mk('🔍 國中資訊',`用 <b>${mbps} Mbps</b> 的網路下載 <b>${sizeMB} MB</b> 的檔案，理論上大約要幾秒？`,`約 ${sec} 秒`,[`約 ${Math.round(sizeMB/mbps)} 秒`,`約 ${Math.round(sizeMB*mbps)} 秒`,`約 ${Math.round(sec/8)} 秒`],`網速的 Mbps 是「每秒多少 Mb（位元）」，1 Byte = 8 bits，所以要先把 ${sizeMB} MB 換成 ${sizeMB*8} Mb，再除以 ${mbps} ≈ ${sec} 秒`);}},
+    {lv:2,dyn:()=>{const types=[
+      ['.jpg','圖片檔','影片檔','試算表','執行檔'],['.mp4','影片檔','圖片檔','文件檔','壓縮檔'],
+      ['.exe','執行檔','圖片檔','音樂檔','文件檔'],['.pdf','可攜式文件檔','影片檔','執行檔','壓縮檔'],
+      ['.zip','壓縮檔','圖片檔','音樂檔','執行檔'],['.mp3','音訊檔','影片檔','圖片檔','文件檔'],
+      ['.html','網頁檔','圖片檔','壓縮檔','音樂檔'],['.csv','純文字表格檔','影片檔','圖片檔','執行檔']
+      ];const t=pk(types);
+      return mk('🔍 國中資訊',`副檔名 <b>${t[0]}</b> 代表哪一種檔案？`,t[1],t.slice(2),`看副檔名可以判斷檔案類型；特別小心來路不明的 .exe，那是會直接執行的程式`);}},
+    {lv:2,c:'🔍 國中資訊',q:'判斷一則網路消息是否可信，最該先看的是？',a:'原始消息來源是誰',o:['原始消息來源是誰','有多少人分享','標題寫得多聳動','有沒有配圖'],h:'沒有具名來源、只寫「網友說」的消息要特別小心'},
+    {lv:2,c:'🔍 國中資訊',q:'「同溫層效應」是指？',a:'演算法只推你愛看的，讓你以為大家都這樣想',o:['演算法只推你愛看的，讓你以為大家都這樣想','網路變慢','手機發熱','影片畫質變差'],h:'要刻意去看不同立場的資訊才能打破'},
+    {lv:2,c:'🔍 國中資訊',q:'「公開 Wi-Fi」最大的風險是？',a:'傳輸內容可能被攔截',o:['傳輸內容可能被攔截','手機會沒電','網路一定很慢','手機會壞掉'],h:'在公開 Wi-Fi 上盡量不要登入網銀或輸入密碼'},
+    {lv:2,c:'🔍 國中資訊',q:'收到朋友傳來「幫我投票，點這個連結」的訊息，應該？',a:'直接打電話向本人確認',o:['直接打電話向本人確認','馬上點開幫忙','轉傳給其他人','輸入帳號幫他投'],h:'帳號被盜後最常見的手法就是向好友群發連結'},
+    {lv:2,c:'🔍 國中資訊',q:'「數位足跡」是什麼？',a:'你在網路上留下的所有紀錄',o:['你在網路上留下的所有紀錄','滑鼠的移動軌跡','手機的電量','網路速度'],h:'貼過的文、按過的讚、搜尋紀錄都算，而且很難真正刪乾淨'},
+    {lv:2,c:'🔍 國中資訊',q:'關於「網路匿名」，正確的觀念是？',a:'匿名不代表查不到，發言仍要負法律責任',o:['匿名不代表查不到，發言仍要負法律責任','匿名就完全安全','匿名可以隨便罵人','匿名不用負責'],h:'IP 位址與平台紀錄都可以依法調閱'},
+    {lv:2,c:'🔍 國中資訊',q:'未經同意把同學的對話截圖公開，可能涉及？',a:'侵害隱私權',o:['侵害隱私權','著作權','商標權','專利權'],h:'私人對話屬於隱私範圍'},
+    {lv:2,c:'🔍 國中資訊',q:'「演算法推薦」的運作邏輯是？',a:'依你過去的互動紀錄猜你想看什麼',o:['依你過去的互動紀錄猜你想看什麼','隨機挑選','依照字母順序','由編輯一則則挑選'],h:'你的每一次點擊都在訓練它'},
+    // --- 高中 ---
+    {lv:3,dyn:()=>{const n=r(16,4095);const h=n.toString(16).toUpperCase();
+      return mk('🔐 高中資訊',`十進位的 <b>${n}</b> 轉換成十六進位是多少？`,h,[(n+1).toString(16).toUpperCase(),(n-1).toString(16).toUpperCase(),n.toString(2)],`連續除以 16 取餘數，10～15 分別寫成 A～F，結果是 ${h}`);}},
+    {lv:3,dyn:()=>{const bits=pk([4,6,8,10,12,16]);const combos=Math.pow(2,bits);
+      return mk('🔐 高中資訊',`用 <b>${bits} 個位元（bit）</b>最多可以表示幾種不同的狀態？`,combos.toLocaleString(),[(bits*2).toLocaleString(),(Math.pow(2,bits-1)).toLocaleString(),(bits*bits).toLocaleString()],`n 個位元有 2ⁿ 種組合：2^${bits} = ${combos.toLocaleString()}`);}},
+    {lv:3,dyn:()=>{const len=pk([4,6,8]);const sets=[['只有數字（0-9）',10],['只有小寫英文（a-z）',26],['大小寫英文（A-Z,a-z）',52],['數字＋大小寫英文',62]];
+      const s=pk(sets);const total=Math.pow(s[1],len);
+      return mk('🔐 高中資訊',`密碼長度 <b>${len} 位</b>、字元集是<b>${s[0]}</b>，總共有幾種可能的組合？`,`${s[1]}^${len}`,[`${s[1]}×${len}`,`${len}^${s[1]}`,`${s[1]}+${len}`],`每一位都有 ${s[1]} 種選擇，共 ${len} 位，所以是 ${s[1]} 的 ${len} 次方（約 ${total.toExponential(2)} 種）。密碼每多一位，破解難度就乘上一次`);}},
+    {lv:3,dyn:()=>{const algos=[
+      ['線性搜尋（Linear Search）','O(n)','O(1)','O(log n)','O(n²)'],
+      ['二分搜尋（Binary Search）','O(log n)','O(n)','O(n²)','O(1)'],
+      ['氣泡排序（Bubble Sort）','O(n²)','O(n)','O(log n)','O(1)'],
+      ['合併排序（Merge Sort）','O(n log n)','O(n²)','O(n)','O(1)'],
+      ['在陣列中用索引直接取值','O(1)','O(n)','O(log n)','O(n²)']
+      ];const a=pk(algos);
+      return mk('🔐 高中資訊',`<b>${a[0]}</b> 的平均時間複雜度是？`,a[1],a.slice(2),`資料量變大時，O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²)`);}},
+    {lv:3,c:'🔐 高中資訊',q:'「對稱式加密」與「非對稱式加密」最主要的差別是？',a:'對稱式用同一把金鑰加解密，非對稱式用公鑰與私鑰一對',o:['對稱式用同一把金鑰加解密，非對稱式用公鑰與私鑰一對','對稱式比較不安全','非對稱式不用金鑰','兩者完全相同'],h:'HTTPS 會先用非對稱式交換金鑰，再用對稱式傳資料'},
+    {lv:3,c:'🔐 高中資訊',q:'網址開頭是「https」代表？',a:'連線內容有加密傳輸',o:['連線內容有加密傳輸','網站一定合法可信','網站速度比較快','網站沒有廣告'],h:'加密不等於可信，釣魚網站也可以申請 https'},
+    {lv:3,c:'🔐 高中資訊',q:'「勒索軟體」的主要手法是？',a:'加密受害者檔案後索取贖金',o:['加密受害者檔案後索取贖金','偷偷挖礦','顯示大量廣告','讓電腦變慢'],h:'最有效的防禦是離線備份'},
+    {lv:3,c:'🔐 高中資訊',q:'防範資料遺失最有效的做法是？',a:'定期備份，並保留一份離線副本',o:['定期備份，並保留一份離線副本','裝很多防毒軟體','把檔案改名','把檔案壓縮'],h:'3-2-1 原則：3 份副本、2 種媒介、1 份異地'},
+    {lv:3,c:'🔐 高中資訊',q:'「社交工程」攻擊利用的是？',a:'人的信任與疏忽，而非技術漏洞',o:['人的信任與疏忽，而非技術漏洞','程式的程式碼錯誤','硬體老舊','網路頻寬不足'],h:'假冒同事、主管的電話和郵件都是典型手法'},
+    {lv:3,c:'🔐 高中資訊',q:'生成式 AI 產出的內容，正確的使用態度是？',a:'必須自行查證事實，並說明使用了 AI',o:['必須自行查證事實，並說明使用了 AI','完全可以直接相信','一定都是錯的','不用標註來源'],h:'AI 會產生看起來合理但錯誤的內容（幻覺）'},
+    {lv:3,c:'🔐 高中資訊',q:'「個人資料保護法」規範的核心是？',a:'蒐集、處理、利用個資都須有法定依據與告知',o:['蒐集、處理、利用個資都須有法定依據與告知','禁止所有個資的使用','只保護身分證字號','只適用於政府機關'],h:'當事人有查詢、更正、要求刪除的權利'},
+    {lv:3,c:'🔐 高中資訊',q:'「深偽（Deepfake）」技術最大的風險是？',a:'偽造影音誣陷他人或散布不實訊息',o:['偽造影音誣陷他人或散布不實訊息','讓影片檔案變大','降低畫質','讓網路變慢'],h:'眼見不再為憑，要從來源與多方比對判斷'},
+    {lv:3,c:'🔐 高中資訊',q:'「開放原始碼」授權與「免費」的關係是？',a:'開源不等於免費，免費也不等於開源',o:['開源不等於免費，免費也不等於開源','開源就是免費','免費就是開源','兩者沒有關係'],h:'有些開源軟體要付費，有些免費軟體不公開原始碼'}
+  ]);
+
+  // ===== ⚖️ 公民法律 =====
+  push('civic',[
+    // --- 國小：生活規範、交通、公共事務 ---
+    {lv:1,dyn:()=>{const sit=[
+      ['在人行道上騎腳踏車，遇到行人','放慢速度禮讓行人','按鈴叫他們讓開','加速穿過去','大聲叫他們走旁邊'],
+      ['搭公車時看到老人家上車','主動讓座','假裝睡著','把包包放在旁邊座位','轉頭看窗外'],
+      ['在公園看到有人亂丟垃圾','撿起來丟進垃圾桶，或提醒他','跟著一起丟','拍照取笑他','假裝沒看到'],
+      ['排隊買東西時有人插隊','客氣地請他到後面排隊','自己也去插隊','大聲罵他','默默讓他插'],
+      ['在電影院想跟朋友講話','等散場再說，或小聲到不影響別人','大聲討論劇情','打電話聊天','大聲笑鬧'],
+      ['騎腳踏車要過馬路','下車牽行通過行人穿越道','直接騎過去','看沒車就衝','走汽車車道'],
+      ['看到導盲犬帶著視障者走路','不要逗弄或餵食','摸摸牠的頭','餵牠零食','叫牠過來玩'],
+      ['在圖書館借的書不小心弄破了','主動告知館員，依規定處理','偷偷放回架上','丟掉說沒借過','用膠帶黏好不說'],
+      ['鄰居半夜還在大聲唱歌','有禮貌地溝通，必要時找管委會','也放音樂回敬','半夜敲他家門大罵','忍著都不說'],
+      ['在餐廳吃到一半想離開座位','把東西收好，不要佔著位子','把包包丟著佔位','把椅子推倒','大聲喊服務生']
+      ];const s=pk(sit);
+      return mk('🏛️ 國小公民',`遇到這個情況，比較適當的做法是？<br><b>${s[0]}</b>`,s[1],s.slice(2),`公共生活的基本原則：尊重別人，也為自己的行為負責`);}},
+    {lv:1,dyn:()=>{const tel=[
+      ['火災或需要救護車','119'],['遇到竊盜、車禍要報警','110'],['家暴、兒少保護','113'],
+      ['懷疑遇到詐騙','165'],['手機沒有訊號時的緊急求救','112'],['消費爭議申訴','1950'],
+      ['心情很差想找人談談（安心專線）','1925']
+      ];const t=pk(tel);const others=tel.filter(x=>x[1]!==t[1]).map(x=>x[1]);
+      return mk('🏛️ 國小公民',`<b>${t[0]}</b>，應該打哪一支電話？`,t[1],shuf(others).slice(0,3),`119 火災救護、110 報警、113 保護專線、165 反詐騙、112 無訊號緊急、1950 消費者保護、1925 安心專線`);}},
+    {lv:1,dyn:()=>{const sign=[
+      ['紅燈','停下來等候'],['黃燈','準備停車，不要搶快'],['綠燈','可以依規定通行'],
+      ['閃黃燈','減速慢行，注意左右來車'],['閃紅燈','停車再開，確認安全才通過'],
+      ['行人號誌小綠人閃爍','不要起步，等下一個綠燈']
+      ];const s=pk(sign);const others=sign.filter(x=>x[0]!==s[0]).map(x=>x[1]);
+      return mk('🏛️ 國小公民',`看到「<b>${s[0]}</b>」的時候應該怎麼做？`,s[1],shuf(others).slice(0,3),`號誌的基本原則：紅停、綠行、黃燈準備停；閃黃減速、閃紅停車再開`);}},
+    {lv:1,dyn:()=>{const names=shuf(['小明','小美','阿傑','小華','雅婷','志強','欣怡','建宏']).slice(0,3);
+      let v=[r(5,18),r(5,18),r(5,18)];
+      while(v[0]===v[1]||v[1]===v[2]||v[0]===v[2]){v=[r(5,18),r(5,18),r(5,18)];}
+      const tot=v[0]+v[1]+v[2];
+      const maxI=v.indexOf(Math.max(...v));
+      const ask=pk(['win','total','diff']);
+      if(ask==='total')
+        return mk('🏛️ 國小公民',`班長選舉開票結果：<b>${names[0]} ${v[0]} 票、${names[1]} ${v[1]} 票、${names[2]} ${v[2]} 票</b>。總共投出幾張有效票？`,`${tot} 票`,[`${tot+3} 票`,`${tot-3} 票`,`${Math.max(...v)} 票`],`${v[0]}＋${v[1]}＋${v[2]}＝${tot} 票`);
+      if(ask==='diff'){const sorted=[...v].sort((a,b)=>b-a);
+        return mk('🏛️ 國小公民',`班長選舉開票結果：<b>${names[0]} ${v[0]} 票、${names[1]} ${v[1]} 票、${names[2]} ${v[2]} 票</b>。第一名比第二名多幾票？`,`${sorted[0]-sorted[1]} 票`,[`${sorted[0]-sorted[2]} 票`,`${sorted[1]-sorted[2]} 票`,`${sorted[0]} 票`],`最高 ${sorted[0]} 票減去第二高 ${sorted[1]} 票＝${sorted[0]-sorted[1]} 票`);}
+      return mk('🏛️ 國小公民',`班長選舉開票結果：<b>${names[0]} ${v[0]} 票、${names[1]} ${v[1]} 票、${names[2]} ${v[2]} 票</b>。依多數決，誰當選班長？`,names[maxI],names.filter((n,i)=>i!==maxI),`${names[maxI]} 得到最高的 ${v[maxI]} 票，依多數決當選`);}},
+    {lv:1,dyn:()=>{const trash=[
+      ['寶特瓶','資源回收'],['鋁罐','資源回收'],['廢紙','資源回收'],['玻璃瓶','資源回收'],['舊電池','資源回收'],['紙箱','資源回收'],['舊課本','資源回收'],
+      ['果皮','廚餘'],['剩飯','廚餘'],['菜渣','廚餘'],['吃剩的麵包','廚餘'],['蛋殼','廚餘'],
+      ['用過的衛生紙','一般垃圾'],['破掉的碗盤','一般垃圾'],['香菸屁股','一般垃圾'],['沾到油的塑膠袋','一般垃圾'],['貓砂','一般垃圾']
+      ];const t=pk(trash);const cats=['資源回收','廚餘','一般垃圾'];
+      return mk('🏛️ 國小公民',`<b>${t[0]}</b> 應該丟到哪一類？`,t[1],cats.filter(c=>c!==t[1]),`垃圾分三類：可回收再利用的是資源回收、能堆肥或餵豬的是廚餘、其餘是一般垃圾`);}},
+    {lv:1,c:'🏛️ 國小公民',q:'班上要決定校外教學去哪裡，最公平的方式是？',a:'讓大家討論後投票表決',o:['讓大家討論後投票表決','班長一個人決定','聲音最大的人決定','成績最好的人決定'],h:'民主的基本精神是參與和多數決，同時尊重少數意見'},
+    {lv:1,c:'🏛️ 國小公民',q:'「規則」存在的目的是？',a:'讓大家能安全、公平地一起生活',o:['讓大家能安全、公平地一起生活','限制小孩的自由','讓大人管小孩','沒有什麼用'],h:'沒有規則時，受害最深的通常是最弱勢的人'},
+    {lv:1,c:'🏛️ 國小公民',q:'坐汽車時一定要繫安全帶，包括？',a:'前座和後座都要繫',o:['前座和後座都要繫','只有前座要繫','只有開車的人要繫','短程不用繫'],h:'台灣規定全車乘客都必須繫安全帶'},
+    {lv:1,c:'🏛️ 國小公民',q:'看到同學把垃圾分類弄錯，比較好的做法是？',a:'好好告訴他正確的分類方式',o:['好好告訴他正確的分類方式','大聲罵他','去跟老師告狀','自己也亂丟'],h:'先善意提醒，而不是直接指責'},
+    {lv:1,c:'🏛️ 國小公民',q:'「投票」的時候，自己的那一票代表？',a:'自己的意見，要自己決定',o:['自己的意見，要自己決定','跟好朋友一樣就好','聽誰講話大聲就投誰','隨便圈一個'],h:'投票要秘密、自主，不該被別人左右'},
+    {lv:1,c:'🏛️ 國小公民',q:'在學校看到地上有危險的破玻璃，應該？',a:'不要自己撿，告訴老師處理',o:['不要自己撿，告訴老師處理','用手撿起來','踢到角落','不管它'],h:'遇到危險先求助，不要自己冒險'},
+    {lv:1,c:'🏛️ 國小公民',q:'「權利」和「義務」的關係是？',a:'享受權利，同時要盡相對的義務',o:['享受權利，同時要盡相對的義務','只有權利沒有義務','只有義務沒有權利','兩者沒有關係'],h:'例如有受教育的權利，也有按時到校的義務'},
+    // --- 國中：法律常識、政府組織 ---
+    {lv:2,dyn:()=>{const age=[
+      ['依刑法規定，未滿幾歲的人不罰（無責任能力）？','14 歲',['12 歲','16 歲','18 歲'],'未滿 14 歲不罰，14 歲以上未滿 18 歲得減輕其刑'],
+      ['依民法規定，現行成年年齡是幾歲？','18 歲',['20 歲','16 歲','22 歲'],'民法自 2023 年 1 月 1 日起成年下修為 18 歲'],
+      ['依憲法規定，有選舉權（投票權）要年滿幾歲？','20 歲',['18 歲','16 歲','23 歲'],'憲法第 130 條規定年滿 20 歲有選舉權；2022 年「18 歲公民權」修憲複決未通過'],
+      ['依憲法規定，可以被選舉（參選）要年滿幾歲？','23 歲',['20 歲','18 歲','25 歲'],'憲法第 130 條：年滿 23 歲有依法被選舉之權'],
+      ['可以考普通小型車駕照要年滿幾歲？','18 歲',['16 歲','20 歲','21 歲'],'普通重型機車 18 歲、輕型機車 18 歲、小型車 18 歲'],
+      ['依法律規定幾歲以下兒童搭車須使用安全座椅？','4 歲以下',['2 歲以下','6 歲以下','1 歲以下'],'未滿 4 歲且體重 18 公斤以下應坐安全座椅'],
+      ['菸酒管理法規定幾歲以下不得吸菸、飲酒？','18 歲',['16 歲','20 歲','15 歲'],'未滿 18 歲不得吸菸、飲酒、嚼檳榔']
+      ];const a=pk(age);
+      return mk('⚖️ 國中公民',a[0],a[1],a[2],a[3]);}},
+    {lv:2,dyn:()=>{const org=[
+      ['行政院','國家最高行政機關'],['立法院','國家最高立法機關'],['司法院','國家最高司法機關'],
+      ['考試院','國家最高考試機關，掌理公務員考選銓敘'],['監察院','行使彈劾、糾舉及審計權'],
+      ['總統','國家元首，對外代表國家']
+      ];const o=pk(org);const others=org.filter(x=>x[0]!==o[0]).map(x=>x[1]);
+      return mk('⚖️ 國中公民',`中華民國憲政體制中，「<b>${o[0]}</b>」的定位是？`,o[1],shuf(others).slice(0,3),`五院分別是行政、立法、司法、考試、監察`);}},
+    {lv:2,dyn:()=>{const law=[
+      ['偷拿同學的東西','竊盜罪',['傷害罪','誹謗罪','詐欺罪'],'不法取得他人財物'],
+      ['在網路上散布不實謠言損害他人名譽','誹謗罪',['竊盜罪','公然侮辱罪','詐欺罪'],'散布具體不實事實損害名譽'],
+      ['當眾用髒話辱罵他人','公然侮辱罪',['誹謗罪','恐嚇罪','竊盜罪'],'公然侮辱是抽象謾罵，誹謗是指摘具體事實'],
+      ['用假訊息騙取他人財物','詐欺罪',['竊盜罪','侵占罪','誹謗罪'],'以詐術使人陷於錯誤而交付財物'],
+      ['撿到錢包據為己有','侵占遺失物',['竊盜罪','詐欺罪','搶奪罪'],'拾得遺失物不歸還可能構成侵占遺失物罪'],
+      ['揚言要傷害他人使其心生畏懼','恐嚇罪',['誹謗罪','竊盜罪','侵占罪'],'以加害生命、身體、自由等事恐嚇他人']
+      ];const l=pk(law);
+      return mk('⚖️ 國中公民',`<b>${l[0]}</b>，可能涉及哪一種罪名？`,l[1],l[2],l[3]);}},
+    {lv:2,dyn:()=>{const wage=r(190,400),ot=r(1,6);
+      // 勞基法加班費：前 2 小時加給 1/3，第 3 小時起加給 2/3
+      const first=Math.min(ot,2), rest=Math.max(0,ot-2);
+      const pay=Math.round(wage*first*(4/3)+wage*rest*(5/3));
+      return mk('⚖️ 國中公民',`時薪 <b>${wage} 元</b>的勞工某日加班 <b>${ot} 小時</b>，依勞基法（前 2 小時加給三分之一、第 3 小時起加給三分之二）可領多少加班費？`,`${pay.toLocaleString()} 元`,[`${(wage*ot).toLocaleString()} 元`,`${Math.round(wage*ot*2).toLocaleString()} 元`,`${Math.round(wage*ot*1.5).toLocaleString()} 元`],`前 2 小時每小時領 ${wage}×4/3、第 3 小時起每小時領 ${wage}×5/3，合計約 ${pay.toLocaleString()} 元`);}},
+    {lv:2,dyn:()=>{const total=r(12,40)*1000,voted=Math.round(total*r(40,85)/100);
+      const pct=Math.round(voted/total*1000)/10;
+      return mk('⚖️ 國中公民',`某選區選舉人數 <b>${total.toLocaleString()} 人</b>，實際投票 <b>${voted.toLocaleString()} 人</b>，投票率是多少？（四捨五入到小數第一位）`,`${pct}%`,[`${Math.round((100-pct)*10)/10}%`,`${Math.round(pct/2*10)/10}%`,`${voted.toLocaleString()}%`],`投票率＝投票人數÷選舉人數＝${voted.toLocaleString()}÷${total.toLocaleString()} ≈ ${pct}%`);}},
+    {lv:2,dyn:()=>{const rank=[
+      ['憲法','位階最高，法律與命令都不得牴觸'],['法律','由立法院三讀通過、總統公布'],
+      ['命令（法規命令）','由行政機關依法律授權訂定，不得牴觸法律'],['自治條例','由地方議會議決，不得牴觸憲法與法律']
+      ];const x=pk(rank);const others=rank.filter(y=>y[0]!==x[0]).map(y=>y[1]);
+      return mk('⚖️ 國中公民',`關於「<b>${x[0]}</b>」的敘述，正確的是？`,x[1],others,`法律位階由高到低：憲法 &gt; 法律 &gt; 命令；地方自治法規不得牴觸中央法令`);}},
+    {lv:2,c:'⚖️ 國中公民',q:'「法律保留原則」的意思是？',a:'限制人民權利必須有法律依據',o:['限制人民權利必須有法律依據','法律要保留備份','只有法官能看法律','法律永遠不能修改'],h:'政府不能沒有法律依據就限制人民的自由權利'},
+    {lv:2,c:'⚖️ 國中公民',q:'「罪刑法定主義」是指？',a:'沒有法律明文規定就不構成犯罪',o:['沒有法律明文規定就不構成犯罪','法官可以自由認定犯罪','只要做壞事就有罪','由多數人決定有沒有罪'],h:'法無明文不處罰，保障人民免於恣意追訴'},
+    {lv:2,c:'⚖️ 國中公民',q:'少年事件處理法的核心精神是？',a:'以保護教育代替處罰',o:['以保護教育代替處罰','從重量刑','與成人完全相同','不用負任何責任'],h:'少年還在成長，重點是導正而非報復'},
+    {lv:2,c:'⚖️ 國中公民',q:'「民事」和「刑事」最主要的差別是？',a:'民事處理私人間的權利義務，刑事處理犯罪與刑罰',o:['民事處理私人間的權利義務，刑事處理犯罪與刑罰','民事比較嚴重','刑事不用上法院','兩者完全相同'],h:'同一件事可能同時有民事賠償與刑事責任'},
+    {lv:2,c:'⚖️ 國中公民',q:'立法院通過法律案要經過？',a:'三讀程序',o:['三讀程序','一讀即可','公投決定','總統直接公布'],h:'一讀宣讀標題、二讀逐條討論、三讀文字修正後表決'},
+    {lv:2,c:'⚖️ 國中公民',q:'「大法官」現在是由誰提名？',a:'總統提名，經立法院同意任命',o:['總統提名，經立法院同意任命','人民直接選舉','司法院長任命','行政院長指派'],h:'憲法增修條文規定'},
+    {lv:2,c:'⚖️ 國中公民',q:'「公民投票」主要用來決定？',a:'重大政策或法律的創制與複決',o:['重大政策或法律的創制與複決','選出總統','判決案件','任命官員'],h:'公投是直接民權的展現'},
+    {lv:2,c:'⚖️ 國中公民',q:'勞動基準法保障的對象是？',a:'受僱的勞工',o:['受僱的勞工','所有國民','只有公務員','只有公司老闆'],h:'規範工時、工資、休假、資遣等最低標準'},
+    {lv:2,c:'⚖️ 國中公民',q:'簽約之前最重要的動作是？',a:'看清楚所有條款內容再簽',o:['看清楚所有條款內容再簽','先簽再說','只看價錢','相信對方口頭保證'],h:'簽名蓋章之後就要受契約拘束，口頭承諾很難舉證'},
+    // --- 高中：憲政、經濟 ---
+    {lv:3,dyn:()=>{const total=pk([100,200,400,500,1000,2000]),votes=pk([10,15,20,25,30,40,45,55,60]);
+      const seats=Math.round(total*votes/100);
+      return mk('🌐 高中公民',`某次選舉共有 <b>${total.toLocaleString()} 個席次</b>按政黨得票比例分配，A 黨得票率 <b>${votes}%</b>，可分得幾席？`,`${seats.toLocaleString()} 席`,[`${votes} 席`,`${Math.round(seats/2).toLocaleString()} 席`,`${(total-seats).toLocaleString()} 席`],`${total.toLocaleString()} × ${votes}% = ${seats.toLocaleString()} 席（台灣不分區立委另有 5% 政黨門檻）`);}},
+    {lv:3,dyn:()=>{const price=r(100,900),q1=r(20,200),q2=r(20,200);
+      if(q1===q2) return mk('🌐 高中公民','當市場價格高於均衡價格時，會出現什麼現象？','供過於求，產生超額供給',['供不應求','剛好均衡','需求增加'],'價格太高時買的人變少、賣的人變多');
+      const sup=q1>q2?'供過於求（超額供給）':'供不應求（超額需求）';
+      const others=['供過於求（超額供給）','供不應求（超額需求）','市場達到均衡','需求曲線向右移動'].filter(x=>x!==sup);
+      return mk('🌐 高中公民',`某商品在價格 <b>${price} 元</b>時，供給量 <b>${q1} 單位</b>、需求量 <b>${q2} 單位</b>，此時市場狀況是？`,sup,others.slice(0,3),`供給量 ${q1} ${q1>q2?'大於':'小於'} 需求量 ${q2}，所以是${sup}；市場價格會因此${q1>q2?'下跌':'上漲'}`);}},
+    {lv:3,dyn:()=>{const amt=r(100,9000)*10;const tax=Math.round(amt*0.05);
+      return mk('🌐 高中公民',`在台灣購買 <b>${amt.toLocaleString()} 元</b>（未稅）的商品，依 5% 營業稅計算，稅額是多少？`,`${tax.toLocaleString()} 元`,[`${Math.round(amt*0.1).toLocaleString()} 元`,`${Math.round(amt*0.02).toLocaleString()} 元`,`${Math.round(amt*0.5).toLocaleString()} 元`],`${amt.toLocaleString()} × 5% = ${tax.toLocaleString()} 元；台灣的營業稅通常已內含在標價中`);}},
+    {lv:3,dyn:()=>{const thinker=[
+      ['社會契約論，主張主權在民','盧梭'],['三權分立學說','孟德斯鳩'],['《論自由》，主張傷害原則','彌爾'],
+      ['《國富論》，看不見的手','亞當斯密'],['主張階級鬥爭與共產主義','馬克思'],
+      ['《正義論》，無知之幕','羅爾斯'],['主張天賦人權與有限政府','洛克']
+      ];const t=pk(thinker);const others=thinker.filter(x=>x[1]!==t[1]).map(x=>x[1]);
+      return mk('🌐 高中公民',`提出「<b>${t[0]}</b>」的思想家是？`,t[1],shuf(others).slice(0,3),`${t[1]}：${t[0]}`);}},
+    {lv:3,c:'🌐 高中公民',q:'「違憲審查」的主要功能是？',a:'審查法律或命令是否牴觸憲法',o:['審查法律或命令是否牴觸憲法','審判刑事案件','制定新法律','監督公務員操守'],h:'憲法是最高位階，牴觸憲法的法律無效'},
+    {lv:3,c:'🌐 高中公民',q:'「比例原則」要求政府的手段必須？',a:'適當、必要，且與目的相稱',o:['適當、必要，且與目的相稱','越嚴格越好','越寬鬆越好','不用考慮手段'],h:'不能用大砲打小鳥'},
+    {lv:3,c:'🌐 高中公民',q:'「市場失靈」的典型情況不包括？',a:'市場競爭充分且資訊透明',o:['市場競爭充分且資訊透明','公共財供給不足','外部性（如污染）','獨占壟斷'],h:'資訊不對稱、外部性、公共財、獨占是四大典型'},
+    {lv:3,c:'🌐 高中公民',q:'政府課徵「累進稅」的主要目的是？',a:'所得越高稅率越高，縮小貧富差距',o:['所得越高稅率越高，縮小貧富差距','增加政府支出','鼓勵消費','降低物價'],h:'台灣綜所稅分 5%、12%、20%、30%、40% 五級'},
+    {lv:3,c:'🌐 高中公民',q:'中央銀行「升息」通常是為了？',a:'抑制通貨膨脹，收縮市場資金',o:['抑制通貨膨脹，收縮市場資金','刺激消費','讓房價上漲','增加貨幣供給'],h:'利率變高，借錢成本上升，消費與投資降溫'},
+    {lv:3,c:'🌐 高中公民',q:'「正當法律程序」保障的是？',a:'政府限制人民權利時須踐行公正的程序',o:['政府限制人民權利時須踐行公正的程序','法律內容一定要嚴格','所有案件都要公開','只保護被告'],h:'包括告知、陳述意見、公正審判的機會'},
+    {lv:3,c:'🌐 高中公民',q:'「GDP」無法反映的是？',a:'所得分配是否平均與環境代價',o:['所得分配是否平均與環境代價','國內生產總值','經濟成長率的基礎','整體產出規模'],h:'污染與加班也會讓 GDP 上升，所以才有其他指標補充'},
+    {lv:3,c:'🌐 高中公民',q:'「權力分立」設計的根本目的是？',a:'以權力制衡權力，防止濫權',o:['以權力制衡權力，防止濫權','提高行政效率','節省政府開支','讓決策更快速'],h:'效率不是分權的目的，防止專制才是'},
+    {lv:3,c:'🌐 高中公民',q:'「轉型正義」處理的核心問題是？',a:'威權時期的人權侵害與歷史真相',o:['威權時期的人權侵害與歷史真相','經濟轉型','產業升級','都市更新'],h:'包括真相調查、平復司法不法、還原歷史'}
+  ]);
+})();
+
 // ================= 地獄區域：混合靈活考題 =================
 const HELL_QB=[
   // === 國小地獄（index 0-14）：明星國小入學＋資優鑑定風格 ===
@@ -3034,13 +4225,19 @@ const DB_NAME='KnowledgeRPG_DB', STORE_NAME='saveData';
 function openRPGDB(){
   return new Promise((resolve,reject)=>{
     if(!window.indexedDB)return reject('No IDB');
+    let done=false;
+    const finish=(fn,v)=>{ if(!done){ done=true; fn(v); } };
+    // IndexedDB 可能一直不回應（開了兩個分頁、瀏覽器隱私設定擋住、資料庫升級被卡住）。
+    // 沒有這道保險的話整個載入流程會停在這裡，玩家會看到一片空白的建立角色畫面。
+    const timer=setTimeout(()=>finish(reject,'IDB timeout'),2500);
     const req=indexedDB.open(DB_NAME,1);
     req.onupgradeneeded=e=>{
       const db=e.target.result;
       if(!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
     };
-    req.onsuccess=e=>resolve(e.target.result);
-    req.onerror=e=>reject(e);
+    req.onsuccess=e=>{ clearTimeout(timer); finish(resolve,e.target.result); };
+    req.onerror=e=>{ clearTimeout(timer); finish(reject,e); };
+    req.onblocked=()=>{ clearTimeout(timer); finish(reject,'IDB blocked'); };
   });
 }
 
@@ -3072,16 +4269,17 @@ async function initAndLoadRPG(){
     showAutoSaveToast('📂 已自動載入上次勇者紀錄');
   }
 
-  if(rpgSave.created){
-    showHub();
-  }else{
+  if(rpgSave.created) showHub();
+  else initCreateView();
+}
+
+// 建立角色畫面的初始化。獨立出來，是因為它不需要存檔資料，
+// 就算 IndexedDB 讀取失敗也要能正常顯示，不然新玩家會看到一片空白。
+function initCreateView(){
+  try{
     tempHero={...rpgSave.hero};
-    if(tempHero.hairColor===undefined) tempHero.hairColor=0;
-    if(tempHero.eyeColor===undefined) tempHero.eyeColor=0;
-    buildColorPicks('hair-picks',HAIR_OPTS,'hairColor');
-    buildColorPicks('eye-picks',EYE_OPTS,'eyeColor');
     updatePreview();
-  }
+  }catch(e){ console.error('建立角色畫面初始化失敗',e); }
 }
 
 async function saveRPG(){
@@ -3341,15 +4539,60 @@ function setGender(g){
   document.getElementById('g-girl').className=g==='girl'?'g-btn act':'g-btn';
   updatePreview();
 }
+const SIZE_LABELS={1:'很窄',2:'偏窄',3:'標準',4:'偏寬',5:'很寬'};
+const BUST_LABELS={0:'平',1:'小',2:'標準',3:'豐滿',4:'很豐滿'};
+const gv=(id,d)=>{const e=document.getElementById(id);return e?parseInt(e.value,10):d;};
+
 function updatePreview(){
   const nameVal=document.getElementById('inp-name').value.trim();
   tempHero.name=nameVal||'知識見習生';
-  tempHero.height=parseInt(document.getElementById('rng-h').value,10);
-  tempHero.weight=parseInt(document.getElementById('rng-w').value,10);
+  tempHero.height=gv('rng-h',150);
+  tempHero.weight=gv('rng-w',3);
+  tempHero.bodyType=tempHero.weight;
+  tempHero.shoulder=gv('rng-sh',3);
+  tempHero.hip=gv('rng-hp',3);
+  tempHero.bust=gv('rng-bust',2);
+  if(tempHero.hairStyle===undefined) tempHero.hairStyle=0;
+  if(tempHero.hairColor===undefined) tempHero.hairColor=0;
+  if(tempHero.eyeStyle===undefined)  tempHero.eyeStyle=0;
+  if(tempHero.eyeColor===undefined)  tempHero.eyeColor=0;
+  if(tempHero.skin===undefined)      tempHero.skin=1;
+
   document.getElementById('lbl-h').innerText=tempHero.height;
   document.getElementById('lbl-w').innerText=WEIGHT_LABELS[tempHero.weight];
+  const setLbl=(id,v)=>{const e=document.getElementById(id);if(e)e.innerText=v;};
+  setLbl('lbl-sh',SIZE_LABELS[tempHero.shoulder]);
+  setLbl('lbl-hp',SIZE_LABELS[tempHero.hip]);
+  setLbl('lbl-bust',BUST_LABELS[tempHero.bust]);
+  const bustRow=document.getElementById('row-bust');
+  if(bustRow) bustRow.style.display=(tempHero.gender==='girl')?'':'none';
+
+  buildAvatarPicks();
   document.getElementById('preview-tag').innerText=`${tempHero.name} ・ ${tempHero.height} cm ・ ${WEIGHT_LABELS[tempHero.weight]}`;
   document.getElementById('preview-avatar').innerHTML=renderHero(tempHero,1.0);
+}
+
+// 髮型／髮色／眼型／瞳色／膚色的選擇列
+function buildAvatarPicks(){
+  const isBoy=(tempHero.gender!=='girl');
+  const mk=(boxId,items,key,render)=>{
+    const box=document.getElementById(boxId); if(!box) return;
+    box.innerHTML='';
+    items.forEach((it,i)=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='pick-btn'+((tempHero[key]||0)===i?' act':'');
+      b.innerHTML=render(it,i);
+      b.title=typeof it==='string'?it:(it[2]||it[1]||'');
+      b.onclick=()=>{tempHero[key]=i;updatePreview();};
+      box.appendChild(b);
+    });
+  };
+  mk('pick-hairstyle',AV_HAIRSTYLE_NAME[isBoy?'boy':'girl'],'hairStyle',n=>`<span class="pick-txt">${n}</span>`);
+  mk('pick-haircolor',AV_HAIR,'hairColor',c=>`<span class="pick-dot" style="background:linear-gradient(135deg,${c[1]},${c[0]})"></span>`);
+  mk('pick-eyestyle',AV_EYESTYLE_NAME,'eyeStyle',n=>`<span class="pick-txt">${n}</span>`);
+  mk('pick-eyecolor',AV_EYE,'eyeColor',c=>`<span class="pick-dot" style="background:${c[0]}"></span>`);
+  mk('pick-skin',AV_SKIN,'skin',c=>`<span class="pick-dot" style="background:${c[0]}"></span>`);
 }
 const HAIR_OPTS=[['#1E293B','黑髮'],['#7C2D12','棕髮'],['#FACC15','金髮'],['#DC2626','紅髮'],['#6D28D9','紫髮'],['#F472B6','粉髮']];
 const EYE_OPTS=[['#0284C7','藍瞳'],['#9333EA','紫瞳'],['#059669','綠瞳'],['#D97706','琥珀'],['#DC2626','紅瞳'],['#1E293B','黑瞳']];
@@ -3374,9 +4617,9 @@ function openCreator(){
   document.getElementById('inp-name').value=tempHero.name==='知識見習生'?'':tempHero.name;
   document.getElementById('rng-h').value=tempHero.height;
   document.getElementById('rng-w').value=tempHero.weight;
+  const sv=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v;};
+  sv('rng-sh',tempHero.shoulder||3); sv('rng-hp',tempHero.hip||3); sv('rng-bust',tempHero.bust===undefined?2:tempHero.bust);
   setGender(tempHero.gender);
-  buildColorPicks('hair-picks',HAIR_OPTS,'hairColor');
-  buildColorPicks('eye-picks',EYE_OPTS,'eyeColor');
   switchView('create-view');
   document.getElementById('rpg-hud').style.display='none';
 }
@@ -3553,7 +4796,7 @@ const HUB_CARDS=[
   {rm:'hell',  icon:'🔥', name:'地獄試煉場',  desc:'全科混合惡魔題・最高難度<br>明星考題、模擬考、跨科統整', special:'hell'}
 ];
 const HUB_HTML=`<div class="hub-title">🏰 選擇你要挑戰的知識王國</div>
-    <div style="font-size:14px;color:#94A3B8;margin-bottom:4px">每個王國都有獨立的年級／科目分類與 180 道關卡，打贏可獲得經驗值升級！</div>
+    <div style="font-size:14px;color:#94A3B8;margin-bottom:4px">每個王國都有獨立的年級／科目分類，關卡數依題庫深度而定，打贏可獲得經驗值升級！</div>
     <div class="realm-grid">`+
     HUB_CARDS.map(c=>{
       const click=c.special==='manual'?"openManual()":(c.special==='shop'?"openShop()":`openRealm('${c.rm}')`);
@@ -3645,6 +4888,35 @@ const MANUAL_BOOK=[
     ['飲水思源','不忘本不忘恩'],['栩栩如生','形容描繪得非常生動'],
     ['罄竹難書','罪行多到寫不完（貶義）'],['差強人意','大致上還能讓人滿意']
   ]},
+  {t:'標點符號用法（小二～國中）',lv:'小二',rows:[
+    ['句號 。','用在一句話說完的地方'],
+    ['逗號 ，','句子中間的停頓'],
+    ['頓號 、','並列的詞語之間：我喜歡蘋果、香蕉和葡萄'],
+    ['分號 ；','分開兩個並列又各自完整的句子'],
+    ['冒號 ：','用在提示下文、引出說明或列舉之前'],
+    ['問號 ？','表示疑問。注意：「我不知道他去哪裡」是直述句，不用問號'],
+    ['驚嘆號 ！','表示驚訝、命令、感嘆或強烈情緒'],
+    ['引號 「」','標示說話內容、特別指稱或引用。引號裡面再用引號，用『』'],
+    ['破折號 ──','表示語意的轉折、補充說明或聲音的延長'],
+    ['刪節號 ⋯⋯','表示語句未完、省略，或語氣的停頓。標準用法是六個點'],
+    ['書名號 《》','書名、篇名、報刊名。篇名用〈〉'],
+    ['夾注號 （）','補充說明，拿掉之後句子仍然完整'],
+    ['最常見的錯誤','一逗到底（整段只用逗號）、該用頓號的地方用逗號、刪節號只打三個點']
+  ]},
+  {t:'應用文與寫作格式（小四～高中）',lv:'小四',rows:[
+    ['書信的順序','稱謂 → 問候語 → 正文 → 結尾敬語 → 署名 → 日期'],
+    ['對長輩的提稱語','給師長用「道鑒」「賜鑒」；給父母用「膝下」「尊前」'],
+    ['信封寫法','中式直書由右至左：收件人地址、姓名、啟封詞（如「鈞啟」「台啟」）、寄件人'],
+    ['日記格式','日期、星期、天氣，再寫內容。重點是記錄當天最有感覺的一件事'],
+    ['便條與留言','簡短說明時間、事由、聯絡方式，最後署名'],
+    ['啟事與公告','標題、正文（說明人事時地物）、聯絡方式、日期'],
+    ['記敘文','寫人、事、物、景。要有時間順序或空間順序，重點在具體描寫'],
+    ['抒情文','表達感受。避免只喊口號，要藉由具體的景物或事件把情感帶出來'],
+    ['論說文','提出論點 → 舉出論據（事例、數據、名言）→ 歸納結論'],
+    ['段落結構','一段只講一個重點，開頭句點明主旨，後面的句子支持它'],
+    ['寫作常見扣分','離題、流水帳、結尾草率、用語重複、字跡潦草'],
+    ['修改文章的重點','先看有沒有離題，再看結構順不順，最後才改字詞與標點']
+  ]},
   {t:'修辭法總整理（小四～國三）',lv:'小四',rows:[
     ['譬喻（明喻）','用「像、如、似」連接。例：她的笑容像太陽'],
     ['譬喻（隱喻）','用「是、成為」。例：書是人類的朋友'],
@@ -3710,15 +4982,19 @@ const MANUAL_BOOK=[
     ['但願人長久，千里共嬋娟','蘇軾《水調歌頭》'],
     ['己所不欲，勿施於人','《論語》']
   ]},
-  {t:'複句與句法（高三）',lv:'高三',rows:[
-    ['並列複句','又⋯⋯又⋯⋯；一邊⋯⋯一邊⋯⋯'],
-    ['承接複句','先⋯⋯再⋯⋯；於是、接著'],
-    ['遞進複句','不但⋯⋯而且⋯⋯；不僅⋯⋯還⋯⋯'],
-    ['選擇複句','或者⋯⋯或者⋯⋯；與其⋯⋯不如⋯⋯'],
-    ['轉折複句','雖然⋯⋯但是⋯⋯；儘管⋯⋯卻⋯⋯'],
-    ['因果複句','因為⋯⋯所以⋯⋯；之所以⋯⋯是因為⋯⋯'],
-    ['條件複句','只要⋯⋯就⋯⋯；除非⋯⋯才⋯⋯'],
-    ['假設複句','如果⋯⋯就⋯⋯；即使⋯⋯也⋯⋯']
+  {t:'閱讀理解的解題方法（高三・學測核心）',lv:'高三',rows:[
+    ['先看題目再讀文','知道要找什麼，再回頭在文章裡定位，比從頭細讀有效率'],
+    ['找主旨','看首段、末段與反覆出現的語句；文言文特別注意「嗟乎」「是故」「故」後面那一句'],
+    ['轉折處就是重點','「然」「而」「但」「雖⋯⋯然⋯⋯」之後才是作者真正想說的'],
+    ['抑揚與對比','先貶後褒（或相反）是常見手法，被襯托的那一方才是重點'],
+    ['側面描寫','不直接說，改寫別的東西：「魚若空游無所依」寫的其實是水清'],
+    ['借景抒情','景物的冷暖明暗對應心境，寫「孤」「獨」「絕」多半是清冷孤高'],
+    ['作者態度','問「最接近」時選語氣最貼近的，不要選過度極端的選項'],
+    ['推論題','答案必須能從文中找到依據，文章沒說的不能自己補'],
+    ['選項陷阱①','把文中的「部分」說成「全部」，加上「一定」「所有」「完全」'],
+    ['選項陷阱②','張冠李戴：把甲的話或行為安到乙身上'],
+    ['選項陷阱③','無中生有：看似合理但文章完全沒提到'],
+    ['文白對照','先逐字理解關鍵實詞與虛詞，再組成通順白話，不要意譯過頭']
   ]}
 ]},
 {key:'math',icon:'🧮',name:'數學',color:'#38BDF8',sections:[
@@ -3836,9 +5112,10 @@ const MANUAL_BOOK=[
     ['tan 特殊角','tan0°=0、tan30°=√3/3、tan45°=1、tan60°=√3、tan90°不存在'],
     ['平方關係','sin²θ + cos²θ = 1'],
     ['商數關係','tanθ = sinθ / cosθ'],
-    ['和角公式','sin(A+B) = sinAcosB + cosAsinB'],
-    ['','cos(A+B) = cosAcosB − sinAsinB'],
-    ['二倍角','sin2θ = 2sinθcosθ；cos2θ = cos²θ − sin²θ'],
+    ['和角公式（sin）','sin(A+B) = sinAcosB + cosAsinB；sin(A−B) = sinAcosB − cosAsinB'],
+    ['和角公式（cos）','cos(A+B) = cosAcosB − sinAsinB；cos(A−B) = cosAcosB + sinAsinB'],
+    ['和角公式（tan）','tan(A+B) = (tanA + tanB) / (1 − tanA·tanB)'],
+    ['二倍角','sin2θ = 2sinθcosθ；cos2θ = cos²θ − sin²θ = 1 − 2sin²θ = 2cos²θ − 1'],
     ['正弦定理','a/sinA = b/sinB = c/sinC = 2R'],
     ['餘弦定理','c² = a² + b² − 2ab·cosC'],
     ['三角形面積','½ab·sinC']
@@ -3871,6 +5148,35 @@ const MANUAL_BOOK=[
     ['向量內積','ā·b̄ = a₁b₁ + a₂b₂ = |ā||b̄|cosθ'],
     ['向量長度','|ā| = √(a₁² + a₂²)'],
     ['垂直判定','ā·b̄ = 0 ⟺ 兩向量垂直']
+  ]},
+  {t:'負數、數線與絕對值（國一）',lv:'國一',rows:[
+    ['正負數的意義','表示相反方向或相對關係：零上 / 零下、收入 / 支出、海拔 / 海平面以下'],
+    ['數線','右邊的數一定比左邊大。−5 &lt; −2 &lt; 0 &lt; 3'],
+    ['絕對值','|a| 表示 a 到原點的距離，一定 ≥ 0。|−7| = 7、|7| = 7'],
+    ['加法規則','同號相加：取同號、絕對值相加。異號相加：取絕對值大的符號、絕對值相減'],
+    ['減法規則','減一個數 = 加這個數的相反數。a − b = a + (−b)'],
+    ['乘除法符號','同號得正、異號得負。負負得正'],
+    ['指數的正負','(−2)² = 4（偶次方為正）；(−2)³ = −8（奇次方為負）。注意 −2² = −4，和 (−2)² 不同'],
+    ['運算順序','括號 → 指數 → 乘除 → 加減；同級由左至右'],
+    ['科學記號','a × 10ⁿ，其中 1 ≤ |a| &lt; 10。大數用正指數、小數用負指數'],
+    ['質數與合數','質數只有 1 和自己兩個因數。2 是唯一的偶質數，1 既不是質數也不是合數']
+  ]},
+  {t:'統計與資料判讀（國一～高中）',lv:'國一',rows:[
+    ['平均數','所有數值相加 ÷ 個數。容易受極端值影響'],
+    ['中位數','由小到大排序後最中間的數。資料筆數為偶數時取中間兩數的平均。不受極端值影響'],
+    ['眾數','出現次數最多的數值，可能不只一個，也可能沒有'],
+    ['什麼時候用中位數','資料有極端值時（如所得、房價），中位數比平均數更能代表一般情況'],
+    ['全距','最大值 − 最小值，表示資料分散的範圍'],
+    ['四分位數','把排序後的資料分成四等分。Q1、Q2（中位數）、Q3；四分位距 IQR = Q3 − Q1'],
+    ['標準差','衡量資料離平均數的分散程度。標準差越大代表越分散'],
+    ['長條圖','比較不同類別的數量多寡'],
+    ['折線圖','呈現隨時間變化的趨勢'],
+    ['圓餅圖','呈現各部分占整體的比例，全部加起來是 100%'],
+    ['直方圖','呈現連續資料的分布，長條之間不留空隙'],
+    ['盒狀圖','用最小值、Q1、中位數、Q3、最大值呈現資料分布與離群值'],
+    ['看圖表的陷阱①','縱軸不從 0 開始，會把微小差距放大得很誇張'],
+    ['看圖表的陷阱②','只看比例不看母數：「成長 100%」可能只是從 1 人變成 2 人'],
+    ['相關不等於因果','兩件事同時變化，不代表其中一個造成另一個（可能有第三個共同原因）']
   ]},
   {t:'微積分入門（高三）',lv:'高三',rows:[
     ['導數定義','f′(x) = lim[h→0] [f(x+h) − f(x)] / h'],
@@ -4082,6 +5388,37 @@ const MANUAL_BOOK=[
     ['等高線','線密＝坡陡；線疏＝坡緩；閉合圈為山頂或盆地'],
     ['人口密度','人口數 ÷ 面積（人/平方公里）']
   ]},
+  {t:'台灣史重要事件（國中～高中）',lv:'國二',rows:[
+    ['原住民族','台灣最早的居民，屬南島語族。目前政府認定 16 族，各有語言與文化'],
+    ['荷西時期','1624 年荷蘭人佔台南（熱蘭遮城），1626 年西班牙人佔北部。引進稻米甘蔗、推行贌社制度'],
+    ['鄭氏時期','1662 年鄭成功驅逐荷蘭人，設承天府。推行屯田，漢人移民大增'],
+    ['清領前期','1683 年清朝統治，初期採消極治台與渡台禁令，發生「三年一小反、五年一大亂」'],
+    ['清領後期','1860 年開港通商（淡水、雞籠、安平、打狗），茶、糖、樟腦成為主要出口'],
+    ['牡丹社事件','1874 年日本出兵台灣，促使清廷改採積極治台（沈葆楨來台）'],
+    ['台灣建省','1885 年台灣建省，首任巡撫劉銘傳推動鐵路、電報、新式教育'],
+    ['馬關條約','1895 年清朝割讓台灣給日本，台灣進入日治時期'],
+    ['日治前期','武裝抗日（乙未戰爭、噍吧哖事件、霧社事件）、總督府統治、興建縱貫鐵路與嘉南大圳'],
+    ['日治後期','1920 年代轉為非武裝抗日：台灣文化協會、議會設置請願運動。1937 年起推行皇民化運動'],
+    ['戰後初期','1945 年國民政府接收台灣。1947 年二二八事件，1949 年起實施戒嚴'],
+    ['土地改革','三七五減租、公地放領、耕者有其田，奠定農業發展基礎'],
+    ['經濟發展','1950 年代進口替代 → 1960 年代出口導向（加工出口區）→ 1970 年代十大建設 → 1980 年代新竹科學園區'],
+    ['民主化歷程','1979 年美麗島事件 → 1986 年民進黨成立 → 1987 年解嚴 → 1991 年終止動員戡亂 → 1996 年首次總統直選'],
+    ['白色恐怖與轉型正義','戒嚴時期的政治壓迫；近年推動真相調查、名譽回復與檔案開放']
+  ]},
+  {t:'台灣地理與環境（國中～高中）',lv:'國一',rows:[
+    ['位置','位於亞洲東緣、西太平洋，北回歸線（23.5°N）通過嘉義與花蓮'],
+    ['地形分布','東部多高山、西部多平原；中央山脈縱貫南北，是最長的山脈'],
+    ['最高峰','玉山（3952 公尺），屬玉山山脈'],
+    ['五大地形','山地、丘陵、台地、盆地、平原。平原主要分布在西部'],
+    ['河川特性','源短流急、含沙量大、流量季節變化大。最長：濁水溪；流域最廣：高屏溪'],
+    ['氣候','北回歸線以北為副熱帶季風氣候、以南為熱帶季風氣候。夏季西南季風、冬季東北季風'],
+    ['降水特性','夏雨冬乾（南部明顯）；北部冬季受東北季風影響仍多雨'],
+    ['天然災害','颱風、地震、土石流、乾旱。位於環太平洋地震帶與颱風路徑上'],
+    ['人口分布','集中在西部走廊，北部密度最高；面臨少子化與高齡化'],
+    ['產業轉型','一級（農漁）→ 二級（製造）→ 三級（服務、半導體與資通訊）'],
+    ['離島','澎湖（玄武岩）、金門馬祖（戰地文化）、蘭嶼綠島（火山島）'],
+    ['國家公園','墾丁、玉山、陽明山、太魯閣、雪霸、金門、台江、東沙環礁、澎湖南方四島']
+  ]},
   {t:'氣候類型（高中）',lv:'高一',rows:[
     ['熱帶雨林 Af','全年高溫多雨，亞馬遜、剛果'],
     ['熱帶季風 Am','有短暫乾季但年雨量充足，南亞、中南半島'],
@@ -4159,6 +5496,51 @@ const MANUAL_BOOK=[
     ['槓桿原理','施力 × 施力臂 = 抗力 × 抗力臂'],
     ['等速圓周運動','速率不變但速度（方向）一直在變，有向心加速度']
   ]},
+  {t:'波動、聲音與光（國二～高中・會考高頻）',lv:'國二',fig:'lens',rows:[
+    ['波的四個要素','波長 λ（一個完整波的長度）、頻率 f（每秒幾個波）、波速 v、振幅（偏離平衡位置的最大距離）'],
+    ['波速公式','v = f λ（波速 = 頻率 × 波長）'],
+    ['振幅決定什麼','聲音的響度（音量）；光的亮度。與音調、顏色無關'],
+    ['頻率決定什麼','聲音的音調（頻率高＝聲音高）；光的顏色'],
+    ['橫波與縱波','橫波：振動方向垂直傳播方向（繩波、光、水波）。縱波：振動方向平行傳播方向（聲波、彈簧疏密波）'],
+    ['聲音的三要素','響度（振幅）、音調（頻率）、音色（波形）。同一個音高不同樂器聽起來不同，就是音色'],
+    ['聲音需要介質','固體 &gt; 液體 &gt; 氣體傳得快；真空中不能傳播（光可以）'],
+    ['聲速','空氣中約 340 m/s（15°C）；溫度越高聲速越快'],
+    ['回聲與超音波','聲波會反射。回聲測距：距離 = 聲速 × 時間 ÷ 2（來回所以除以 2）。超音波頻率高於 20000 Hz，人耳聽不到'],
+    ['人耳可聽範圍','約 20 Hz ～ 20000 Hz'],
+    ['光的直線前進','針孔成像：倒立實像，像的大小由物距與像距的比例決定'],
+    ['光的反射定律','入射角 = 反射角（都從法線量起）'],
+    ['平面鏡成像','正立、等大、左右相反的虛像，像與物到鏡面距離相等'],
+    ['光的折射','光由一介質斜射入另一介質時改變方向。由疏入密（空氣→水）偏向法線；由密入疏偏離法線'],
+    ['折射的現象','筷子插入水中看似折斷、水中物體看起來比較淺、海市蜃樓'],
+    ['全反射','光由密介質射向疏介質，入射角大於臨界角時全部反射。光纖就是利用全反射'],
+    ['凸透鏡（會聚透鏡）','中間厚邊緣薄，能把平行光會聚到焦點。可成實像也可成虛像'],
+    ['凸透鏡成像規則','物距 &gt; 2F：倒立縮小實像；= 2F：倒立等大實像；F～2F：倒立放大實像；= F：不成像；&lt; F：正立放大虛像'],
+    ['凸透鏡的應用','照相機（物距 &gt; 2F）、投影機（F～2F）、放大鏡（物距 &lt; F）'],
+    ['凹透鏡（發散透鏡）','中間薄邊緣厚，永遠成正立、縮小的虛像。近視眼鏡用凹透鏡'],
+    ['近視與遠視','近視：像成在視網膜前，用凹透鏡矯正。遠視：像成在視網膜後，用凸透鏡矯正'],
+    ['光的色散','白光經三稜鏡分成紅橙黃綠藍靛紫。紅光偏折最小、紫光偏折最大'],
+    ['三原色','光的三原色：紅、綠、藍（相加混合，三者相加為白光）。顏料三原色：洋紅、黃、青（相減混合）'],
+    ['物體的顏色','物體反射什麼顏色的光，看起來就是什麼顏色；白色全反射、黑色全吸收'],
+    ['電磁波','無線電波、微波、紅外線、可見光、紫外線、X 光、伽瑪射線（波長由長到短、能量由小到大）。真空中都以光速前進'],
+    ['光速','真空中 c ≈ 3 × 10⁸ m/s，是宇宙中速度的上限']
+  ]},
+  {t:'熱與能量（國二～高中）',lv:'國二',rows:[
+    ['溫度與熱','溫度是冷熱程度；熱是因溫度差而傳遞的能量。熱由高溫流向低溫'],
+    ['熱平衡','兩物體接觸久了溫度會相同，此時不再有淨熱量流動'],
+    ['熱的三種傳播','傳導（固體，靠分子碰撞）、對流（流體，靠物質流動）、輻射（不需介質，如太陽熱）'],
+    ['熱量公式','ΔH = m × s × ΔT（質量 × 比熱 × 溫度變化）'],
+    ['比熱','使 1 公克物質升溫 1°C 所需熱量。水的比熱 1 cal/g·°C，是常見物質中最大的'],
+    ['水的比熱大的影響','海邊日夜溫差比內陸小；人體靠流汗散熱；水可當冷卻劑'],
+    ['熱膨脹','熱脹冷縮。水在 4°C 時密度最大（反常膨脹），所以結冰會浮在水面'],
+    ['潛熱','物質改變狀態時吸放熱但溫度不變（如冰融化成水，持續 0°C）'],
+    ['物質三態變化','熔化、凝固、汽化、液化、昇華、凝華。吸熱：熔化、汽化、昇華'],
+    ['能量守恆','能量不會消失也不會憑空產生，只會從一種形式轉換成另一種形式'],
+    ['能量的形式','動能、位能、熱能、光能、電能、化學能、核能、聲能'],
+    ['力學能守恆','只有重力作功時，動能 + 位能 = 定值。自由落體下落時位能轉動能'],
+    ['發電的本質','都是把其他能量轉成電能：火力（化學能）、水力（位能）、風力（動能）、太陽能（光能）、核能'],
+    ['能量轉換效率','轉換過程一定有熱散失，效率不可能 100%'],
+    ['功的條件','必須有施力，而且物體要沿施力方向移動。提著東西水平走路，重力不作功']
+  ]},
   {t:'電磁學與高斯定律（高中）',lv:'高二',fig:['gauss','circuit'],rows:[
     ['歐姆定律','V = IR'],
     ['電功率','P = VI = I²R = V²/R'],
@@ -4170,12 +5552,68 @@ const MANUAL_BOOK=[
     ['高斯定律（電場）','通過封閉曲面的電通量 Φ = Q(內部總電荷) / ε₀'],
     ['高斯定律意義','電通量只和曲面「內部」的電荷有關，與電荷位置、外部電荷無關'],
     ['高斯定律（磁場）','∮B·dA = 0，磁力線封閉，不存在磁單極'],
-    ['法拉第定律','感應電動勢 ε = −dΦ/dt（磁通量變化產生電壓）'],
-    ['冷次定律','感應電流的方向會阻止磁通量的改變'],
-    ['右手定則','大拇指指電流方向，四指環繞方向即磁場方向'],
     ['波速公式','v = fλ（波速 = 頻率 × 波長）'],
     ['光速','c ≈ 3 × 10⁸ m/s'],
     ['聲音','需要介質傳播，空氣中約 340 m/s；真空中無法傳播']
+  ]},
+  {t:'電流磁效應與三個右手定則（國三～高二・必考）',lv:'國三',fig:'righthand',rows:[
+    ['電流磁效應','電流會產生磁場——這是電與磁被統一起來的起點（厄斯特發現）'],
+    ['①安培右手定則','判斷「電流產生的磁場」方向。直導線：大拇指指電流 I，四指環繞的方向就是磁場 B'],
+    ['螺線管（電磁鐵）','方向相反過來記：四指順著電流繞線的方向，大拇指所指那端就是 N 極'],
+    ['增強電磁鐵的方法','① 增加電流 ② 增加線圈匝數 ③ 線圈中插入鐵心'],
+    ['②右手開掌定則','判斷「載流導線在磁場中受的磁力」方向。四指 = 磁場 B、大拇指 = 電流 I、手掌推出去的方向 = 磁力 F，三者互相垂直'],
+    ['磁力大小','F = BIL sinθ；電流與磁場平行時（θ=0）不受力，垂直時受力最大'],
+    ['馬達（電動機）','用②：通電線圈在磁場中受磁力而轉動，把電能變成動能'],
+    ['電磁感應','磁通量變化會產生感應電流（法拉第發現），跟①②相反，是「磁生電」'],
+    ['法拉第定律','感應電動勢 ε = −dΦ/dt，磁通量變化得越快，電壓越大'],
+    ['③冷次定律','判斷「感應電流」方向：感應電流產生的磁場，總是要反抗原本磁通量的變化'],
+    ['冷次定律怎麼用','磁鐵 N 極靠近線圈 → 磁通量增加 → 線圈這一面也變成 N 極去推它；遠離則變 S 極去拉它'],
+    ['發電機','用③：轉動線圈使磁通量改變而發電，把動能變成電能'],
+    ['馬達 vs 發電機','馬達是「電 → 動」用磁力；發電機是「動 → 電」用電磁感應，兩者剛好相反'],
+    ['最常考的陷阱','直導線和螺線管的拇指意義相反；磁力 F 必定同時垂直於 B 和 I，不會和它們同方向']
+  ]},
+  {t:'化學反應與氧化還原（國中～高中）',lv:'國三',rows:[
+    ['質量守恆定律','化學反應前後，物質的總質量不變（原子種類與數目都不變，只是重新組合）'],
+    ['原子結構','原子核（質子帶正電、中子不帶電）＋ 核外電子（帶負電）。原子不帶電，質子數 = 電子數'],
+    ['原子序與質量數','原子序 = 質子數（決定是哪一種元素）；質量數 = 質子數 + 中子數'],
+    ['同位素','質子數相同、中子數不同的原子，化學性質幾乎相同'],
+    ['離子的形成','失去電子→陽離子（帶正電）；得到電子→陰離子（帶負電）'],
+    ['化學鍵','離子鍵（金屬+非金屬，電子轉移）、共價鍵（非金屬之間，電子共用）、金屬鍵'],
+    ['莫耳','1 莫耳 = 6.02 × 10²³ 個粒子（亞佛加厥數）；1 莫耳氣體在 STP 下佔 22.4 公升'],
+    ['氧化與還原','氧化：得到氧、失去電子、氧化數增加。還原：失去氧、得到電子、氧化數減少。兩者必定同時發生'],
+    ['氧化劑與還原劑','氧化劑使別人氧化、自己被還原；還原劑使別人還原、自己被氧化'],
+    ['常見氧化還原反應','燃燒、生鏽、呼吸作用、光合作用、金屬與酸反應'],
+    ['金屬活性順序','鉀 &gt; 鈣 &gt; 鈉 &gt; 鎂 &gt; 鋁 &gt; 鋅 &gt; 鐵 &gt; 錫 &gt; 鉛 &gt; 氫 &gt; 銅 &gt; 汞 &gt; 銀 &gt; 金。排在氫前面的金屬才能與稀酸反應產生氫氣'],
+    ['電池（化學能→電能）','活性大的金屬當負極（被氧化、失去電子）；電子由負極經導線流向正極'],
+    ['電解（電能→化學能）','用電流強迫非自發的反應發生，如電解水得到氫氣與氧氣（體積比 2:1）'],
+    ['電鍍','把要鍍的金屬當陽極、被鍍物當陰極'],
+    ['放熱與吸熱反應','放熱：燃燒、中和、生鏽（周圍變熱）。吸熱：光合作用、碳酸氫鈉受熱分解'],
+    ['影響反應速率的因素','濃度、溫度、接觸面積、催化劑。催化劑可改變速率但本身不被消耗'],
+    ['有機化合物','以碳為主架構的化合物。甲烷 CH₄、乙醇 C₂H₅OH、醋酸 CH₃COOH、葡萄糖 C₆H₁₂O₆'],
+    ['三大營養素的元素','醣類與脂質：碳、氫、氧。蛋白質：多了氮（有些含硫）'],
+    ['聚合物','由許多小單體連接成的大分子，如塑膠、澱粉、蛋白質、DNA']
+  ]},
+  {t:'生物：生殖、免疫與演化（國中～高中）',lv:'國二',rows:[
+    ['無性生殖','只需一個親代，子代與親代基因相同。如分裂、出芽、營養器官繁殖、組織培養'],
+    ['有性生殖','需兩性配子結合，子代有遺傳變異，較能適應環境改變'],
+    ['有絲分裂 vs 減數分裂','有絲分裂用於生長修補，染色體數不變；減數分裂產生配子，染色體數減半'],
+    ['植物的繁殖','花：雄蕊（花藥產生花粉）、雌蕊（柱頭、花柱、子房）。受精後子房發育成果實、胚珠發育成種子'],
+    ['傳粉方式','風媒花（花小、無鮮豔花瓣）、蟲媒花（花大鮮豔、有花蜜香氣）'],
+    ['人體免疫的三道防線','① 皮膚黏膜等物理屏障 ② 吞噬細胞、發炎反應（非專一性）③ 淋巴球產生抗體（專一性）'],
+    ['抗原與抗體','抗原是引起免疫反應的外來物；抗體由淋巴球製造，專一性地對付特定抗原'],
+    ['疫苗原理','注入減毒或無活性的病原，讓身體先產生抗體與記憶細胞，真正感染時能快速反應'],
+    ['過敏','免疫系統對無害物質（花粉、塵蟎）反應過度'],
+    ['病毒與細菌的差別','病毒沒有細胞構造，必須寄生在活細胞內才能繁殖，抗生素對病毒無效'],
+    ['達爾文天擇說','族群中本來就有變異 → 環境篩選 → 適應者存活並繁衍 → 有利性狀的比例增加'],
+    ['天擇的常見誤解','不是「用進廢退」，也不是生物「為了適應而主動改變」。變異是先有的，環境只負責篩選'],
+    ['演化的證據','化石紀錄、比較解剖（同源器官）、胚胎發育相似性、DNA 序列比對'],
+    ['生物分類階層','域、界、門、綱、目、科、屬、種（由大到小）。同種的個體才能交配產生具生殖能力的後代'],
+    ['學名','二名法：屬名 + 種小名，用拉丁文斜體，屬名第一個字母大寫'],
+    ['生物多樣性','基因多樣性、物種多樣性、生態系多樣性。多樣性越高，生態系越穩定'],
+    ['族群與群集','族群：同一地區的同種生物；群集：同一地區所有族群的總和'],
+    ['生態系的組成','生產者（植物）、消費者（動物）、分解者（細菌真菌）、非生物環境'],
+    ['食物鏈與食物網','能量沿食物鏈傳遞每階約只剩 10%；食物網越複雜，生態系越穩定'],
+    ['碳循環','光合作用吸收 CO₂、呼吸作用與燃燒釋出 CO₂']
   ]},
   {t:'生物：細胞與人體（國中～高中）',lv:'國一',fig:'cell',rows:[
     ['細胞學說','所有生物都由細胞構成，細胞是生命的基本單位'],
@@ -4215,7 +5653,23 @@ const MANUAL_BOOK=[
     ['月相','新月→眉月→上弦→盈凸→滿月→虧凸→下弦→殘月，約 29.5 天'],
     ['日食月食','日食：月球在太陽與地球之間；月食：地球在太陽與月球之間'],
     ['四季成因','地軸傾斜 23.5°，使各地受太陽直射角度改變'],
-    ['潮汐','主要受月球引力影響']
+    ['潮汐','主要受月球引力影響'],
+    ['岩石循環','火成岩（岩漿冷卻）、沉積岩（沉積物壓密膠結，可能含化石）、變質岩（高溫高壓改變）三者可互相轉變'],
+    ['台灣的地質位置','位於歐亞板塊與菲律賓海板塊的聚合邊界，所以多地震、多山脈'],
+    ['地震波','P 波（縱波，最快，先到）、S 波（橫波，較慢）。利用兩者抵達時間差可定出震央'],
+    ['地震相關名詞','震源：地下發生處；震央：震源正上方的地表位置'],
+    ['水循環','蒸發、蒸散 → 凝結成雲 → 降水 → 逕流與入滲 → 回到海洋，太陽是驅動能量'],
+    ['風的成因','空氣由高氣壓流向低氣壓；地表受熱不均造成氣壓差'],
+    ['海陸風','白天陸地升溫快，吹海風（海→陸）；夜晚陸地降溫快，吹陸風（陸→海）'],
+    ['鋒面','冷暖氣團交界。冷鋒：冷空氣推進，雨勢強但範圍窄、過境後降溫。暖鋒：雨勢較緩、範圍廣'],
+    ['梅雨','每年 5～6 月滯留鋒在台灣附近徘徊，連續降雨'],
+    ['颱風','熱帶海洋上形成的低氣壓，北半球逆時針旋轉。中心是下沉氣流的颱風眼，天氣反而晴朗'],
+    ['天氣圖符號','等壓線密集代表風大；H 高氣壓（晴朗下沉）、L 低氣壓（多雲上升）'],
+    ['洋流','黑潮由南向北流經台灣東岸，是暖流，帶來豐富漁獲'],
+    ['太陽系','由內而外：水星、金星、地球、火星、木星、土星、天王星、海王星。前四為類地行星，後四為類木行星'],
+    ['地球自轉與公轉','自轉一天（產生晝夜、日月東升西落）；公轉一年（配合地軸傾斜產生四季）'],
+    ['恆星、行星、衛星','恆星會自己發光（太陽）；行星繞恆星；衛星繞行星（月球）'],
+    ['星等','數字越小越亮，相差 1 等亮度約差 2.512 倍']
   ]}
 ]},
 {key:'life',icon:'🌟',name:'生活素養',color:'#FBBF24',sections:[
@@ -4434,7 +5888,7 @@ const REALM_CFG={
       {key:'cj3',name:'📙 國三',pool:[24,25,26],places:['國學殿','文體谷','名篇林','會考橋','典故塔','流派島','總整堡','詩文殿','衝刺場','會考魔王']},
       {key:'ch1',name:'🏆 高一',pool:[27,28,29],places:['古文堂','文學史谷','韻律林','格律橋','名家塔','八大家島','詞牌堡','選讀殿','鑑賞場','古文魔王']},
       {key:'ch2',name:'🎓 高二',pool:[30,31,32],places:['四部谷','流變林','應用橋','經史塔','書信島','公文堡','目錄殿','文論場','演進塔','國學魔王']},
-      {key:'ch3',name:'💎 高三',pool:[33,34,35],places:['學測場','辨正谷','句法林','複句橋','成語塔','總複習島','統整堡','衝刺殿','指考場','國文終極魔王']}
+      {key:'ch3',name:'💎 高三',pool:[33,34,35],places:['學測場','辨正谷','賞析林','閱讀橋','成語塔','總複習島','統整堡','衝刺殿','指考場','國文終極魔王']}
     ]
   },
   life:{
@@ -4531,16 +5985,39 @@ function selectGrade(lv){
   setTimeout(jumpToLatest,50);
 }
 
+// 實際抽樣量這個分頁能產出多少不重複題目，用來決定關卡數。
+// 寧可關卡少一點而每題都不一樣，也不要關卡很多但一直重複同幾題。
+function measureCapacity(){
+  const seen=new Set();
+  for(let k=0;k<500;k++){
+    try{ seen.add(generateQuestion(k<170?1:(k<340?2:3)).t); }catch(e){}
+  }
+  return seen.size;
+}
+// 一個年級 20 關 × 每關 5 題 = 100 題。
+// 重點是讓小朋友把當學期的觀念練熟，不是刷題海；題庫不足 100 題的分頁就少開幾關，
+// 寧可關卡短一點而每題都不一樣。
+const STAGE_MAX=20, STAGE_MIN=8;
+function planStageCount(){
+  // 抽樣估出來的容量在邊界會上下抖動（有些題目是動態生成的），
+  // 乘 0.85 保守一點，寧可少開一關也不要最後幾關開始出現重複題
+  const n=Math.floor(measureCapacity()*0.85/5);
+  return Math.max(STAGE_MIN,Math.min(STAGE_MAX,n));
+}
+
 function buildStages(){
   const sub=REALM_CFG[curRealm].subs[curSubIdx];
+  qUsed.clear();            // 換分頁／換年級＝重新開一輪，已出題紀錄歸零
   STAGES=[];
-  for(let i=0;i<180;i++){
-    const ch=Math.floor(i/10), step=i%10, isBoss=(step===9);
-    const sc=i<60?1:(i<120?2:3);
+  const total=planStageCount();
+  for(let i=0;i<total;i++){
+    const ch=Math.floor(i/10), step=i%10, isBoss=(step===9||i===total-1);
+    // 難度三段，依這個分頁實際的關卡數平均切
+    const sc=i<total/3?1:(i<total*2/3?2:3);
     STAGES.push({
       id:i+1,
       name:isBoss?`第${ch+1}章・${sub.places[9]}`:`${sub.places[step]} ${ch+1}-${step+1}`,
-      icon:isBoss?(i===179?'👑':'👹'):pk(['🏝️','🏰','⛺','🌋','🧭','💎','🛡️','🚀','🏛️']),
+      icon:isBoss?(i===total-1?'👑':'👹'):pk(['🏝️','🏰','⛺','🌋','🧭','💎','🛡️','🚀','🏛️']),
       isBoss:isBoss,
       sc:sc
     });
@@ -4550,7 +6027,7 @@ function buildStages(){
 function renderMap(){
   const sv=getRealmSave();
   let html='';
-  for(let i=0;i<180;i++){
+  for(let i=0;i<STAGES.length;i++){
     const st=STAGES[i];
     const unlocked=st.id<=sv.unlocked;
     const stars=sv.stars[st.id]||0;
@@ -4601,6 +6078,17 @@ function normalizeOpts(q){
   q.opts=shuf(out);
   return q;
 }
+// 本分頁已經出過的題目。目的是「輪完一整圈才會再看到同一題」，
+// 而不是每關各自抽 5 題、跨關卡互不知情（舊寫法只在同一關內去重，重試 8 次就放棄）
+const qUsed=new Set();
+function pickUnique(sc){
+  let q=generateQuestion(sc);
+  for(let tries=0;tries<250&&qUsed.has(q.t);tries++) q=generateQuestion(sc);
+  // 連抽 250 次都是舊題 → 這個分頁的題庫已經被抽乾，清空紀錄重開一輪
+  if(qUsed.has(q.t)) qUsed.clear();
+  qUsed.add(q.t);
+  return q;
+}
 function generateQuestion(sc){
   const sub=REALM_CFG[curRealm].subs[curSubIdx];
   if(curRealm==='math'){
@@ -4629,6 +6117,10 @@ function generateQuestion(sc){
     let pool=(LIFE_BANK[sub.key]||[]).filter(x=>curGradeLv===0||x.lv===curGradeLv);
     if(pool.length===0)pool=LIFE_BANK[sub.key];
     let item=pk(pool);
+    if(item.dyn){
+      let d=item.dyn();
+      return normalizeOpts({mode:'choice',c:d.c||item.c,t:d.q,a:d.a,opts:(d.o||[]).slice(),h:d.h,s:`解析：${d.h}<br>正確答案：<b>${d.a}</b>`,v:d.v||''});
+    }
     return normalizeOpts({mode:'choice',c:item.c,t:item.q,a:item.a,opts:item.o.slice(),h:item.h,s:`觀念解析：${item.h}<br>正確答案：<b>${item.a}</b>`,v:''});
   }
 
@@ -4644,17 +6136,11 @@ function generateQuestion(sc){
 }
 
 function startStage(idx){
-  if(idx>=180){openRealm(curRealm);return;}
+  if(idx>=STAGES.length){openRealm(curRealm);return;}
   curStageIdx=idx;
   const st=STAGES[idx];
   qList=[];
-  let used=new Set();
-  for(let i=0;i<5;i++){
-    let q=generateQuestion(st.sc), tries=0;
-    while(used.has(q.t)&&tries<8){q=generateQuestion(st.sc);tries++;}
-    used.add(q.t);
-    qList.push(q);
-  }
+  for(let i=0;i<5;i++) qList.push(pickUnique(st.sc));
   qIdx=0;hearts=3;correctInStage=0;hist=[];sec=0;
   clearInterval(tmr);
   tmr=setInterval(()=>{sec++;let m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');document.getElementById('td').innerText=`${m}:${s}`;},1000);
@@ -4838,7 +6324,7 @@ function finishStage(){
     bonusExp=st.isBoss?60:25;
     rpgSave.exp+=bonusExp;
     if(stars>(sv.stars[st.id]||0))sv.stars[st.id]=stars;
-    if(st.id>=sv.unlocked&&st.id<180)sv.unlocked=st.id+1;
+    if(st.id>=sv.unlocked&&st.id<STAGES.length)sv.unlocked=st.id+1;
     playTone('win');
   }else{
     playTone('err');
@@ -4855,7 +6341,10 @@ function finishStage(){
 }
 
 function kp(e){if(e.key==='Enter'){answered?nxt():chkInput();}}
-// 啟動遊戲：自動從 IndexedDB 資料庫讀取勇者紀錄
+// 啟動遊戲
+// 先把建立角色畫面準備好（同步、不依賴存檔），再去讀存檔。
+// 這樣就算讀取存檔卡住或失敗，玩家至少看得到可以操作的畫面。
+initCreateView();
 initAndLoadRPG();
 
 // 啟動遊戲：若已創建過勇者直接進大廳，否則開啟首頁捏臉
