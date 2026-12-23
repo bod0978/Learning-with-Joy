@@ -1603,7 +1603,32 @@ const BGM_TRACKS={
       [98,28,1],[123,29,1],[131,30,2]
     ]},
 
-  // 戰鬥：節奏加快、音型更密，但維持大調的明亮感，不走陰沉路線
+  // 練習關卡：跟大廳同一個家族的明亮調性，但旋律刻意寫得舒展（長音為主、少用密集音型），
+  // 因為這首要在小朋友算數學、想答案的時候一直放著，不能搶走注意力。
+  // 和弦走卡農進行 C–G–Am–Em–F–C–F–G，溫和耐聽，循環很多次也不煩。
+  study:{bpm:120,beats:32,key:'major',soft:true,
+    mel:[
+      [523,0,2],[659,2,1],[587,3,1],
+      [494,4,2],[392,6,2],
+      [440,8,2],[523,10,1],[494,11,1],
+      [392,12,2],[330,14,2],
+      [349,16,1.5],[392,17.5,.5],[440,18,2],
+      [523,20,1.5],[494,21.5,.5],[392,22,2],
+      [349,24,1],[392,25,1],[440,26,1],[494,27,1],
+      [523,28,2],[392,30,2]
+    ],
+    chord:[
+      [[262,330,392],0,4],[[247,294,392],4,4],[[220,262,330],8,4],[[165,196,247],12,4],
+      [[175,220,262],16,4],[[262,330,392],20,4],[[175,220,262],24,4],[[196,247,294],28,4]
+    ],
+    bass:[
+      [131,0,2],[131,2,2],[98,4,2],[98,6,2],
+      [110,8,2],[110,10,2],[82,12,2],[82,14,2],
+      [87,16,2],[87,18,2],[131,20,2],[131,22,2],
+      [87,24,2],[87,26,2],[98,28,2],[98,30,2]
+    ]},
+
+  // 決鬥（魔王關）：節奏加快、音型更密，但維持大調的明亮感，不走陰沉路線
   battle:{bpm:152,beats:32,key:'major',
     mel:[
       [659,0,.5],[784,.5,.5],[880,1,.5],[784,1.5,.5],[659,2,.5],[587,2.5,.5],[659,3,1],
@@ -1761,18 +1786,27 @@ function startBGM(type){
 
       tk.bass.forEach(([f,b,d])=>voice(f,now+b*beat,d*beat,'triangle',0.082,{filter:900,atk:0.01,rel:0.08}));
 
-      // 鼓組：大鼓踩 1、3 拍，小鼓回應 2、4 拍，hi-hat 走八分音符撐住律動
-      for(let b=0;b<loopBeats;b++){
-        const inBar=b%4;
-        if(inBar===0) kick(now+b*beat,0.17);
-        else if(inBar===2) kick(now+b*beat,0.12);
-        if(inBar===1||inBar===3) noiseHit(now+b*beat,0.08,2200,0.13,'bandpass');
-        noiseHit(now+b*beat,0.04,9500,0.04,'highpass');
-        noiseHit(now+(b+0.5)*beat,0.026,9500,0.035,'highpass');
+      if(tk.soft){
+        // 練習曲：只留很輕的拍點。寫題目時聽到的鼓越少越好，
+        // 有律動感就夠了，不需要催促感。
+        for(let b=0;b<loopBeats;b++){
+          if(b%4===0) kick(now+b*beat,0.07);
+          if(b%2===0) noiseHit(now+b*beat,0.012,9000,0.03,'highpass');
+        }
+      }else{
+        // 鼓組：大鼓踩 1、3 拍，小鼓回應 2、4 拍，hi-hat 走八分音符撐住律動
+        for(let b=0;b<loopBeats;b++){
+          const inBar=b%4;
+          if(inBar===0) kick(now+b*beat,0.17);
+          else if(inBar===2) kick(now+b*beat,0.12);
+          if(inBar===1||inBar===3) noiseHit(now+b*beat,0.08,2200,0.13,'bandpass');
+          noiseHit(now+b*beat,0.04,9500,0.04,'highpass');
+          noiseHit(now+(b+0.5)*beat,0.026,9500,0.035,'highpass');
+        }
+        // 每段結尾補一次過門，讓循環接起來不會太突兀
+        noiseHit(now+(loopBeats-0.5)*beat,0.05,1500,0.1,'bandpass');
+        noiseHit(now+(loopBeats-0.25)*beat,0.06,1700,0.1,'bandpass');
       }
-      // 每段結尾補一次過門，讓循環接起來不會太突兀
-      noiseHit(now+(loopBeats-0.5)*beat,0.05,1500,0.1,'bandpass');
-      noiseHit(now+(loopBeats-0.25)*beat,0.06,1700,0.1,'bandpass');
 
       bgmTimer=setTimeout(loopBGM,loopBeats*beat*1000-90);
     };
@@ -1812,7 +1846,7 @@ function playTone(type){
       o1.connect(g);o2.connect(g);g.connect(actx.destination);o1.start(now);o2.start(now);o1.stop(now+1.2);o2.stop(now+1.2);
       note(55,0.1,0.25,'sine',0.5);note(50,0.45,0.35,'sine',0.55);
       note(82.41,0.8,0.2,'square',0.3);note(55,1.0,0.5,'sine',0.4);
-      startBGM('boss');
+      // 背景音樂由 startStage 統一決定要放哪一首，這裡只負責進場音效
     }else if(type==='win'){
       [[262,523,0,0.12],[330,659,0.1,0.12],[392,784,0.2,0.12],[523,1047,0.32,0.2],[659,1319,0.5,0.15],[784,1568,0.63,0.15],[1047,2093,0.78,0.5]]
       .forEach(([l,h,t,d])=>{note(l,t,d,'triangle',0.25);note(h,t,d,'sine',0.2);});
@@ -1829,7 +1863,10 @@ function toggleSnd(){
   }else{
     const pv=document.getElementById('play-view');
     if(pv&&pv.style.display!=='none'&&STAGES.length){
-      startBGM(STAGES[curStageIdx]&&STAGES[curStageIdx].isBoss?'boss':'battle');
+      // 重新打開音效時，要接回目前這一關該放的那首
+      const st=STAGES[curStageIdx];
+      startBGM(!st||!st.isBoss ? 'study'
+             : (curStageIdx===STAGES.length-1 ? 'boss' : 'battle'));
     }else{
       startBGM('hub');
     }
@@ -6311,10 +6348,16 @@ function startStage(idx){
   clearInterval(tmr);
   tmr=setInterval(()=>{sec++;let m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');document.getElementById('td').innerText=`${m}:${s}`;},1000);
 
-  // 進關卡就把背景音樂換成節奏快的戰鬥曲；魔王關再換成更緊繃的那首
-  // （boss 曲由 boss_enter 這個進場音效接手啟動）
-  if(st.isBoss){document.body.classList.add('boss-mode');playTone('boss_enter');}
-  else{document.body.classList.remove('boss-mode');startBGM('battle');}
+  // 一般練習關卡放舒緩的 study，讓小朋友靜得下心算題目；
+  // 只有魔王決鬥才換成快節奏的 battle，最後一關再用最緊繃的 boss。
+  if(st.isBoss){
+    document.body.classList.add('boss-mode');
+    playTone('boss_enter');
+    startBGM(idx===STAGES.length-1?'boss':'battle');
+  }else{
+    document.body.classList.remove('boss-mode');
+    startBGM('study');
+  }
 
   document.getElementById('battle-hero-svg').innerHTML=renderHero(rpgSave.hero,0.62);
   document.getElementById('battle-hero-name').innerText=rpgSave.hero.name;
