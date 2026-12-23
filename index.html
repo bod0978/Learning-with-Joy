@@ -93,14 +93,40 @@ input[type="range"]{width:100%;accent-color:#F59E0B;cursor:pointer}
 .realm-card:active{transform:scale(.97)}
 .realm-card.hell{border-color:#EF4444;background:linear-gradient(160deg,#1A0A0A,#0F172A)}
 .realm-card.hell:hover{border-color:#F87171;box-shadow:0 10px 25px rgba(239,68,68,.3)}
-.realm-card.manual{border-color:#38BDF8;background:linear-gradient(160deg,#07243A,#0F172A)}
-.realm-card.manual:hover{border-color:#7DD3FC;box-shadow:0 10px 25px rgba(56,189,248,.3)}
+/* 武功秘笈：金色流光高亮，一眼就看得到 */
+.realm-card.manual{
+  border-color:#FDE047;
+  background:linear-gradient(140deg,#4A2C02,#7C4A03 35%,#A16207 55%,#4A2C02);
+  background-size:220% 220%;
+  animation:manualShine 4s ease-in-out infinite, manualGlow 2.2s ease-in-out infinite;
+  position:relative;overflow:hidden
+}
+@keyframes manualShine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes manualGlow{
+  0%,100%{box-shadow:0 0 12px rgba(253,224,71,.45),0 0 28px rgba(245,158,11,.25),inset 0 0 14px rgba(253,224,71,.12)}
+  50%{box-shadow:0 0 24px rgba(253,224,71,.85),0 0 52px rgba(245,158,11,.5),inset 0 0 22px rgba(253,224,71,.25)}
+}
+/* 斜向掃光 */
+.realm-card.manual::after{
+  content:'';position:absolute;top:-60%;left:-80%;width:45%;height:220%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent);
+  transform:rotate(18deg);animation:manualSweep 3.4s ease-in-out infinite;pointer-events:none
+}
+@keyframes manualSweep{0%{left:-80%}55%,100%{left:150%}}
+.realm-card.manual .rm-name{color:#FEF9C3;text-shadow:0 0 10px rgba(253,224,71,.9),0 1px 2px #451A03}
+.realm-card.manual .rm-desc{color:#FDE68A}
+.realm-card.manual .rm-icon{filter:drop-shadow(0 0 8px rgba(253,224,71,.95))}
+.realm-card.manual:hover{border-color:#FEF08A;transform:translateY(-6px) scale(1.03)}
+@media(prefers-reduced-motion:reduce){
+  .realm-card.manual{animation:none;box-shadow:0 0 20px rgba(253,224,71,.6)}
+  .realm-card.manual::after{display:none}
+}
 .realm-card.shop{border-color:#A3E635;background:linear-gradient(160deg,#14240A,#0F172A)}
 .realm-card.shop:hover{border-color:#BEF264;box-shadow:0 10px 25px rgba(163,230,53,.28)}
 .rm-icon{font-size:40px;margin-bottom:6px;line-height:1}
 .rm-name{font-size:16px;font-weight:900;color:#F8FAFC;margin-bottom:5px;line-height:1.25}
 .rm-desc{font-size:11.5px;color:#94A3B8;line-height:1.45;margin-bottom:9px;flex:1}
-.manual-tag{color:#7DD3FC!important;border-color:#38BDF8!important}
+.manual-tag{color:#451A03!important;border-color:#FDE047!important;background:#FDE047!important;font-weight:900}
 .shop-tag{color:#BEF264!important;border-color:#A3E635!important}
 /* 武功秘笈 */
 #manual-view{display:none}
@@ -123,6 +149,8 @@ input[type="range"]{width:100%;accent-color:#F59E0B;cursor:pointer}
 .m-row:first-child{border-top:none}
 .m-row-k{font-weight:bold;color:#FBBF24}
 .m-row-v{color:#CBD5E1;word-break:break-word}
+.m-fig{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px 10px;background:#0B1220;border-bottom:1px solid #1E293B}
+.m-fig svg{max-width:100%;height:auto;border-radius:10px}
 .m-empty{text-align:center;color:#64748B;padding:30px;font-size:14px}
 .m-hit{background:#78350F;color:#FDE68A;border-radius:3px;padding:0 2px}
 @media(max-width:620px){
@@ -152,6 +180,8 @@ body.mobile-mode .manual-body{max-height:56vh}
 #map-view{display:none;text-align:center}
 .map-top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .sub-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+/* 分頁分排顯示時，每一排各自佔滿一整行 */
+.sub-tabs .tab-row{flex:0 0 100%;width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .s-tab{padding:8px 12px;font-size:13px;font-weight:bold;background:#0F172A;color:#94A3B8;border:1.5px solid #334155;border-radius:12px;cursor:pointer}
 .s-tab.act{background:#1D4ED8;color:#FFF;border-color:#60A5FA}
 .grade-bar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;background:#0F172A;padding:6px;border-radius:14px}
@@ -268,8 +298,6 @@ body.boss-mode .ct{background:#DC2626}
     <div class="hud-stats">
       <div class="bg">⭐ 總星數: <span id="tot-stars">0</span></div>
       <div class="bg">💰 榮譽分: <span id="tot-score">0</span></div>
-      <button class="btn-top" style="background:#B45309;border-color:#F59E0B;color:#FEF3C7" onclick="openShop()">🏪 裝備商店</button>
-      <button class="btn-top" onclick="openCreator()">🧙 更換造型</button>
       <button class="btn-top" style="background:#6D28D9;border-color:#A78BFA" onclick="openJobChange()">🎖️ 轉職</button>
       <button class="btn-top" style="background:#1D4ED8;border-color:#60A5FA" onclick="backupSave()">💾 存檔備份</button>
       <button id="snd-btn" class="btn-top on" onclick="toggleSnd()">🔊 音效: 開</button>
@@ -456,6 +484,316 @@ const parseFrac=s=>{
 };
 const card=(t1,t2,bg='#1E293B',bd='#38BDF8',c='#E0F2FE')=>`<svg width="260" height="84"><rect x="10" y="10" width="240" height="64" rx="10" fill="${bg}" stroke="${bd}" stroke-width="2"/><text x="130" y="37" text-anchor="middle" font-size="15" font-weight="bold" fill="${c}">${t1}</text><text x="130" y="59" text-anchor="middle" font-size="14" fill="${c}">${t2}</text></svg>`;
 
+// ================= 幾何圖解 SVG =================
+// 讓長寬高等尺寸等比例反映在圖上，但限制在好看的範圍內
+const gScale=(v,min,max,lo,hi)=>{
+  if(max===min)return (lo+hi)/2;
+  return lo+(Math.min(Math.max(v,min),max)-min)/(max-min)*(hi-lo);
+};
+const G={bg:'#0F172A',line:'#38BDF8',fill:'rgba(56,189,248,.16)',txt:'#E0F2FE',dim:'#FBBF24',hint:'#94A3B8'};
+const gWrap=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${Math.min(w,320)}px;height:auto" xmlns="http://www.w3.org/2000/svg"><rect width="${w}" height="${h}" rx="12" fill="${G.bg}"/>${inner}</svg>`;
+const gLabel=(x,y,t,fill=G.dim,size=13,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="bold" fill="${fill}">${t}</text>`;
+// 雙箭頭尺寸線
+const gDim=(x1,y1,x2,y2)=>`<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="${G.dim}"/></marker></defs>
+  <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G.dim}" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+
+// 長方形／正方形：標長與寬
+const svgRect=(l,w,unit='公分')=>{
+  const W=gScale(l,1,40,70,200), H=gScale(w,1,40,45,120);
+  const x=(260-W)/2, y=30;
+  return gWrap(260,H+80,
+    `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="${G.fill}" stroke="${G.line}" stroke-width="2.5"/>
+     ${gDim(x,y-12,x+W,y-12)}${gLabel(x+W/2,y-18,`長 ${l} ${unit}`)}
+     ${gDim(x+W+12,y,x+W+12,y+H)}${gLabel(x+W+18,y+H/2+4,`寬 ${w}`,G.dim,13,'start')}
+     ${gLabel(x+W/2,y+H/2+5,'面積 = ?',G.txt,14)}`);
+};
+// 三角形：標底與高（高畫成虛線）
+const svgTriangle=(b,h,unit='公分')=>{
+  const W=gScale(b,1,30,80,190), H=gScale(h,1,30,50,120);
+  const x=(260-W)/2, yB=H+40, apex=x+W*0.38;
+  return gWrap(260,H+80,
+    `<polygon points="${x},${yB} ${x+W},${yB} ${apex},${40}" fill="${G.fill}" stroke="${G.line}" stroke-width="2.5"/>
+     <line x1="${apex}" y1="40" x2="${apex}" y2="${yB}" stroke="${G.dim}" stroke-width="1.6" stroke-dasharray="5,4"/>
+     <rect x="${apex}" y="${yB-10}" width="10" height="10" fill="none" stroke="${G.dim}" stroke-width="1.2"/>
+     ${gDim(x,yB+16,x+W,yB+16)}${gLabel(x+W/2,yB+32,`底 ${b} ${unit}`)}
+     ${gLabel(apex+8,40+H/2,`高 ${h}`,G.dim,13,'start')}`);
+};
+// 圓：標半徑或直徑
+const svgCircle=(r,showDia,unit='公分')=>{
+  const R=gScale(r,1,30,45,78), cx=130, cy=R+28;
+  return gWrap(260,R*2+78,
+    `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${G.fill}" stroke="${G.line}" stroke-width="2.5"/>
+     <circle cx="${cx}" cy="${cy}" r="3" fill="${G.dim}"/>
+     ${showDia
+       ? `${gDim(cx-R,cy,cx+R,cy)}${gLabel(cx,cy-10,`直徑 ${r*2} ${unit}`)}`
+       : `${gDim(cx,cy,cx+R,cy)}${gLabel(cx+R/2,cy-10,`半徑 ${r} ${unit}`)}`}
+     ${gLabel(cx,cy*2+R-R+40>cy+R+24?cy+R+24:cy+R+24,'面積 = ?',G.txt,14)}`);
+};
+// 扇形：標半徑與圓心角
+const svgSector=(r,deg,unit='公分')=>{
+  const R=gScale(r,1,30,52,82), cx=130, cy=R+30;
+  const rad=deg*Math.PI/180;
+  const ex=cx+R*Math.cos(-rad), ey=cy+R*Math.sin(-rad);
+  const large=deg>180?1:0;
+  return gWrap(260,R*2+70,
+    `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${G.hint}" stroke-width="1" stroke-dasharray="3,3"/>
+     <path d="M${cx},${cy} L${cx+R},${cy} A${R},${R} 0 ${large},0 ${ex.toFixed(1)},${ey.toFixed(1)} Z" fill="${G.fill}" stroke="${G.line}" stroke-width="2.5"/>
+     ${gDim(cx,cy,cx+R,cy)}${gLabel(cx+R/2,cy+16,`r = ${r}`)}
+     ${gLabel(cx+16,cy-10,`${deg}°`,G.dim,13,'start')}
+     ${gLabel(cx,cy+R+30,'扇形面積 = ?',G.txt,14)}`);
+};
+// 梯形：標上底、下底、高
+const svgTrapezoid=(a,b,h,unit='公分')=>{
+  const B=gScale(b,1,25,90,190), A=gScale(a,1,25,45,B-20), H=gScale(h,1,25,45,100);
+  const xB=(260-B)/2, xA=(260-A)/2, yT=34, yB=yT+H;
+  return gWrap(260,H+84,
+    `<polygon points="${xA},${yT} ${xA+A},${yT} ${xB+B},${yB} ${xB},${yB}" fill="${G.fill}" stroke="${G.line}" stroke-width="2.5"/>
+     ${gDim(xA,yT-12,xA+A,yT-12)}${gLabel(130,yT-18,`上底 ${a}`)}
+     ${gDim(xB,yB+16,xB+B,yB+16)}${gLabel(130,yB+32,`下底 ${b} ${unit}`)}
+     <line x1="${xA+4}" y1="${yT}" x2="${xA+4}" y2="${yB}" stroke="${G.dim}" stroke-width="1.6" stroke-dasharray="5,4"/>
+     ${gLabel(xA+10,yT+H/2,`高 ${h}`,G.dim,12,'start')}`);
+};
+// 直角三角形：畢氏定理，標三邊（未知邊標問號）
+const svgPyth=(a,b,c,ask)=>{
+  // a 為垂直股、b 為水平股，依實際比例畫
+  const long=Math.max(a,b), W=gScale(long,1,70,100,170);
+  const Wb=W*(b/long), Ha=W*(a/long);
+  const x=46, yT=36, yB=yT+Ha;
+  return gWrap(260,Ha+92,
+    `<polygon points="${x},${yB} ${x+Wb},${yB} ${x},${yT}" fill="${G.fill}" stroke="${G.line}" stroke-width="2.5"/>
+     <rect x="${x}" y="${yB-13}" width="13" height="13" fill="none" stroke="${G.dim}" stroke-width="1.3"/>
+     ${gLabel(x-10,yT+Ha/2+5,ask==='a'?'?':`${a}`,ask==='a'?'#F87171':G.dim,15,'end')}
+     ${gLabel(x+Wb/2,yB+22,ask==='b'?'?':`${b}`,ask==='b'?'#F87171':G.dim,15)}
+     ${gLabel(x+Wb/2+22,yT+Ha/2-4,ask==='c'?'?':`${c}`,ask==='c'?'#F87171':G.dim,15,'start')}
+     ${gLabel(130,Ha+82,'a² + b² = c²（c 是斜邊）',G.hint,12)}`);
+};
+// 三角形內角和：標兩個已知角與未知角
+const svgAngles=(a1,a2)=>{
+  const x=35,W=190,yB=120,apex=x+W*0.45;
+  return gWrap(260,160,
+    `<polygon points="${x},${yB} ${x+W},${yB} ${apex},40" fill="${G.fill}" stroke="${G.line}" stroke-width="2.5"/>
+     <path d="M${x+22},${yB} A22,22 0 0,0 ${x+14},${yB-16}" fill="none" stroke="${G.dim}" stroke-width="1.8"/>
+     ${gLabel(x+26,yB-8,`${a1}°`,G.dim,13,'start')}
+     <path d="M${x+W-22},${yB} A22,22 0 0,1 ${x+W-12},${yB-18}" fill="none" stroke="${G.dim}" stroke-width="1.8"/>
+     ${gLabel(x+W-28,yB-8,`${a2}°`,G.dim,13,'end')}
+     <path d="M${apex-14},${58} A18,18 0 0,0 ${apex+14},${58}" fill="none" stroke="#F87171" stroke-width="1.8"/>
+     ${gLabel(apex,76,'?','#F87171',16)}
+     ${gLabel(130,148,'三個內角加起來 = 180°',G.hint,12)}`);
+};
+// 長方體：立體圖標長寬高
+const svgCuboid=(l,w,h,unit='公分')=>{
+  const L=gScale(l,1,20,70,120), H=gScale(h,1,20,40,75), D=gScale(w,1,20,20,40);
+  const x=55,y=40+D;
+  return gWrap(260,H+D+86,
+    `<polygon points="${x},${y} ${x+L},${y} ${x+L+D},${y-D} ${x+D},${y-D}" fill="rgba(56,189,248,.28)" stroke="${G.line}" stroke-width="2"/>
+     <polygon points="${x+L},${y} ${x+L+D},${y-D} ${x+L+D},${y-D+H} ${x+L},${y+H}" fill="rgba(56,189,248,.1)" stroke="${G.line}" stroke-width="2"/>
+     <rect x="${x}" y="${y}" width="${L}" height="${H}" fill="${G.fill}" stroke="${G.line}" stroke-width="2.5"/>
+     ${gLabel(x+L/2,y+H+20,`長 ${l} ${unit}`)}
+     ${gLabel(x-6,y+H/2,`高 ${h}`,G.dim,12,'end')}
+     ${gLabel(x+L+D+4,y-D/2+6,`寬 ${w}`,G.dim,12,'start')}
+     ${gLabel(130,H+D+76,'體積 = 長 × 寬 × 高',G.hint,12)}`);
+};
+// 圓柱：標底面半徑與高
+const svgCylinder=(r,h,unit='公分')=>{
+  const R=gScale(r,1,15,36,60), H=gScale(h,1,25,55,105), cx=130, yT=50, yB=yT+H, ry=R*0.33;
+  return gWrap(260,H+110,
+    `<ellipse cx="${cx}" cy="${yB}" rx="${R}" ry="${ry}" fill="${G.fill}" stroke="${G.line}" stroke-width="2.5"/>
+     <rect x="${cx-R}" y="${yT}" width="${R*2}" height="${H}" fill="${G.fill}" stroke="none"/>
+     <line x1="${cx-R}" y1="${yT}" x2="${cx-R}" y2="${yB}" stroke="${G.line}" stroke-width="2.5"/>
+     <line x1="${cx+R}" y1="${yT}" x2="${cx+R}" y2="${yB}" stroke="${G.line}" stroke-width="2.5"/>
+     <ellipse cx="${cx}" cy="${yT}" rx="${R}" ry="${ry}" fill="rgba(56,189,248,.3)" stroke="${G.line}" stroke-width="2.5"/>
+     ${gDim(cx,yT,cx+R,yT)}${gLabel(cx+R/2,yT-14,`r = ${r}`)}
+     ${gDim(cx+R+16,yT,cx+R+16,yB)}${gLabel(cx+R+22,yT+H/2,`高 ${h}`,G.dim,12,'start')}
+     ${gLabel(130,yB+ry+34,'體積 = 底面積 × 高',G.hint,12)}`);
+};
+// ========== 武功秘笈圖解 ==========
+// 元素週期表前 20 號，依族群上色
+const MFIG={};
+MFIG.periodic=()=>{
+  const E=[
+    ['H',1,1,1,'nm'],['He',2,18,1,'ng'],
+    ['Li',3,1,2,'am'],['Be',4,2,2,'ae'],['B',5,13,2,'ml'],['C',6,14,2,'nm'],['N',7,15,2,'nm'],['O',8,16,2,'nm'],['F',9,17,2,'hl'],['Ne',10,18,2,'ng'],
+    ['Na',11,1,3,'am'],['Mg',12,2,3,'ae'],['Al',13,13,3,'pm'],['Si',14,14,3,'ml'],['P',15,15,3,'nm'],['S',16,16,3,'nm'],['Cl',17,17,3,'hl'],['Ar',18,18,3,'ng'],
+    ['K',19,1,4,'am'],['Ca',20,2,4,'ae']
+  ];
+  const C={am:'#F87171',ae:'#FB923C',ml:'#A3E635',nm:'#38BDF8',hl:'#C084FC',ng:'#FBBF24',pm:'#94A3B8'};
+  const NM={am:'鹼金屬',ae:'鹼土族',ml:'類金屬',nm:'非金屬',hl:'鹵素',ng:'惰性氣體',pm:'金屬'};
+  const cw=26,ch=26,ox=8,oy=26;
+  let cells=E.map(([sym,z,g,p,t])=>{
+    const x=ox+(g-1)*cw, y=oy+(p-1)*ch;
+    return `<rect x="${x}" y="${y}" width="${cw-2}" height="${ch-2}" rx="3" fill="${C[t]}" opacity="0.88"/>
+      <text x="${x+2}" y="${y+8}" font-size="6" fill="#0F172A">${z}</text>
+      <text x="${x+(cw-2)/2}" y="${y+19}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">${sym}</text>`;
+  }).join('');
+  let legend=Object.keys(NM).map((k,i)=>{
+    const x=10+(i%4)*120, y=150+Math.floor(i/4)*16;
+    return `<rect x="${x}" y="${y-7}" width="9" height="9" rx="2" fill="${C[k]}"/><text x="${x+13}" y="${y+1}" font-size="9" fill="#CBD5E1">${NM[k]}</text>`;
+  }).join('');
+  return gWrap(488,186,
+    `<text x="244" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">元素週期表（前 20 號）</text>
+     ${cells}${legend}
+     <text x="244" y="182" text-anchor="middle" font-size="9" fill="${G.hint}">同一直行（族）最外層電子數相同，性質相似</text>`);
+};
+// 高斯定律：封閉曲面與電力線
+MFIG.gauss=()=>gWrap(380,210,
+  `<text x="190" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">高斯定律：Φ = Q內 / ε₀</text>
+   <ellipse cx="150" cy="110" rx="86" ry="70" fill="rgba(56,189,248,.08)" stroke="${G.line}" stroke-width="2" stroke-dasharray="6,4"/>
+   <text x="150" y="195" text-anchor="middle" font-size="10" fill="${G.line}">封閉曲面（高斯面）</text>
+   <circle cx="130" cy="106" r="11" fill="#F87171"/><text x="130" y="110" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">+Q</text>
+   ${[0,45,90,135,180,225,270,315].map(d=>{const a=d*Math.PI/180;const x1=130+14*Math.cos(a),y1=106+14*Math.sin(a);const x2=130+74*Math.cos(a),y2=106+62*Math.sin(a);
+     return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#FBBF24" stroke-width="1.5" marker-end="url(#ar)"/>`;}).join('')}
+   <circle cx="320" cy="56" r="10" fill="#60A5FA"/><text x="320" y="60" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">+q</text>
+   <text x="320" y="80" text-anchor="middle" font-size="9" fill="${G.hint}">曲面外的電荷</text>
+   <text x="320" y="93" text-anchor="middle" font-size="9" fill="${G.hint}">不影響總電通量</text>
+   <text x="190" y="206" text-anchor="middle" font-size="9" fill="${G.hint}">穿出曲面的電力線總數只由「內部」電荷決定</text>`);
+// 三角函數單位圓
+MFIG.unitCircle=()=>{
+  const cx=150,cy=118,R=78;
+  const ang=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];
+  const pts=ang.map(d=>{const a=d*Math.PI/180;const x=cx+R*Math.cos(a),y=cy-R*Math.sin(a);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${G.dim}"/>`;}).join('');
+  const a60=60*Math.PI/180, px=cx+R*Math.cos(a60), py=cy-R*Math.sin(a60);
+  return gWrap(360,236,
+    `<text x="180" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">單位圓與三角函數</text>
+     <line x1="${cx-R-14}" y1="${cy}" x2="${cx+R+14}" y2="${cy}" stroke="${G.hint}" stroke-width="1"/>
+     <line x1="${cx}" y1="${cy-R-14}" x2="${cx}" y2="${cy+R+14}" stroke="${G.hint}" stroke-width="1"/>
+     <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${G.line}" stroke-width="2"/>
+     ${pts}
+     <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#F87171" stroke-width="2"/>
+     <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${cy}" stroke="#A3E635" stroke-width="1.8" stroke-dasharray="4,3"/>
+     <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${cy}" stroke="#FBBF24" stroke-width="2.4"/>
+     <text x="${px+6}" y="${py-4}" font-size="10" fill="#F87171">(cosθ, sinθ)</text>
+     <text x="${px+6}" y="${(py+cy)/2}" font-size="10" fill="#A3E635">sinθ</text>
+     <text x="${(cx+px)/2}" y="${cy+14}" text-anchor="middle" font-size="10" fill="#FBBF24">cosθ</text>
+     <text x="${cx+22}" y="${cy-6}" font-size="10" fill="#F87171">θ</text>
+     <text x="262" y="60" font-size="10" fill="#CBD5E1">Ⅰ 全正</text>
+     <text x="262" y="78" font-size="10" fill="#CBD5E1">Ⅱ sin 正</text>
+     <text x="262" y="96" font-size="10" fill="#CBD5E1">Ⅲ tan 正</text>
+     <text x="262" y="114" font-size="10" fill="#CBD5E1">Ⅳ cos 正</text>
+     <text x="180" y="228" text-anchor="middle" font-size="9" fill="${G.hint}">半徑為 1，橫座標是 cosθ、縱座標是 sinθ</text>`);
+};
+// 牛頓運動定律受力示意
+MFIG.force=()=>gWrap(380,180,
+  `<text x="190" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">受力分析與 F = ma</text>
+   <line x1="30" y1="118" x2="350" y2="118" stroke="${G.hint}" stroke-width="2"/>
+   <rect x="140" y="78" width="70" height="40" rx="5" fill="rgba(56,189,248,.25)" stroke="${G.line}" stroke-width="2"/>
+   <text x="175" y="103" text-anchor="middle" font-size="13" font-weight="bold" fill="${G.txt}">m</text>
+   <line x1="210" y1="98" x2="300" y2="98" stroke="#F87171" stroke-width="2.6" marker-end="url(#ar)"/>
+   <text x="255" y="90" text-anchor="middle" font-size="11" fill="#F87171">F 施力</text>
+   <line x1="140" y1="98" x2="78" y2="98" stroke="#FB923C" stroke-width="2.2" marker-end="url(#ar)"/>
+   <text x="104" y="90" text-anchor="middle" font-size="10" fill="#FB923C">f 摩擦力</text>
+   <line x1="175" y1="118" x2="175" y2="162" stroke="#A3E635" stroke-width="2.2" marker-end="url(#ar)"/>
+   <text x="175" y="175" text-anchor="middle" font-size="10" fill="#A3E635">W = mg 重力</text>
+   <line x1="175" y1="78" x2="175" y2="38" stroke="#60A5FA" stroke-width="2.2" marker-end="url(#ar)"/>
+   <text x="175" y="32" text-anchor="middle" font-size="10" fill="#60A5FA">N 正向力</text>
+   <text x="190" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}"></text>
+   <text x="330" y="60" text-anchor="end" font-size="10" fill="${G.hint}">淨力 = F − f</text>
+   <text x="330" y="76" text-anchor="end" font-size="10" fill="${G.hint}">a = 淨力 ÷ m</text>`);
+// 動物與植物細胞對照
+MFIG.cell=()=>gWrap(420,210,
+  `<text x="210" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">動物細胞 vs 植物細胞</text>
+   <ellipse cx="105" cy="110" rx="78" ry="62" fill="rgba(248,113,113,.14)" stroke="#F87171" stroke-width="2"/>
+   <circle cx="92" cy="100" r="20" fill="rgba(248,113,113,.4)" stroke="#F87171" stroke-width="1.5"/>
+   <text x="92" y="104" text-anchor="middle" font-size="9" fill="#FECACA">細胞核</text>
+   <ellipse cx="140" cy="130" rx="15" ry="8" fill="#FB923C" opacity=".8"/>
+   <text x="140" y="133" text-anchor="middle" font-size="7" fill="#1E293B">粒線體</text>
+   <text x="105" y="190" text-anchor="middle" font-size="11" font-weight="bold" fill="#F87171">動物細胞</text>
+   <rect x="238" y="50" width="155" height="122" rx="6" fill="rgba(163,230,53,.14)" stroke="#A3E635" stroke-width="3"/>
+   <text x="316" y="44" text-anchor="middle" font-size="9" fill="#A3E635">細胞壁（植物才有）</text>
+   <circle cx="282" cy="92" r="18" fill="rgba(163,230,53,.35)" stroke="#A3E635" stroke-width="1.5"/>
+   <text x="282" y="96" text-anchor="middle" font-size="9" fill="#ECFCCB">細胞核</text>
+   <ellipse cx="352" cy="84" rx="16" ry="9" fill="#22C55E"/>
+   <text x="352" y="87" text-anchor="middle" font-size="7" fill="#052e16">葉綠體</text>
+   <rect x="262" y="118" width="100" height="40" rx="6" fill="rgba(56,189,248,.28)" stroke="#38BDF8" stroke-width="1.5"/>
+   <text x="312" y="142" text-anchor="middle" font-size="9" fill="#E0F2FE">大液泡</text>
+   <text x="316" y="190" text-anchor="middle" font-size="11" font-weight="bold" fill="#A3E635">植物細胞</text>
+   <text x="210" y="205" text-anchor="middle" font-size="9" fill="${G.hint}">植物多了：細胞壁、葉綠體、大液泡</text>`);
+// 光合作用與呼吸作用循環
+MFIG.photo=()=>gWrap(400,190,
+  `<text x="200" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">光合作用 ⇄ 呼吸作用</text>
+   <rect x="22" y="48" width="130" height="92" rx="10" fill="rgba(163,230,53,.14)" stroke="#A3E635" stroke-width="2"/>
+   <text x="87" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#A3E635">光合作用</text>
+   <text x="87" y="90" text-anchor="middle" font-size="9" fill="#ECFCCB">6CO₂ + 6H₂O</text>
+   <text x="87" y="106" text-anchor="middle" font-size="9" fill="#FBBF24">＋ 光能</text>
+   <text x="87" y="126" text-anchor="middle" font-size="9" fill="#ECFCCB">→ C₆H₁₂O₆ + 6O₂</text>
+   <rect x="248" y="48" width="130" height="92" rx="10" fill="rgba(248,113,113,.14)" stroke="#F87171" stroke-width="2"/>
+   <text x="313" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#F87171">呼吸作用</text>
+   <text x="313" y="90" text-anchor="middle" font-size="9" fill="#FECACA">C₆H₁₂O₆ + 6O₂</text>
+   <text x="313" y="110" text-anchor="middle" font-size="9" fill="#FECACA">→ 6CO₂ + 6H₂O</text>
+   <text x="313" y="126" text-anchor="middle" font-size="9" fill="#FBBF24">＋ 能量(ATP)</text>
+   <line x1="156" y1="76" x2="244" y2="76" stroke="#38BDF8" stroke-width="2" marker-end="url(#ar)"/>
+   <text x="200" y="70" text-anchor="middle" font-size="9" fill="#38BDF8">葡萄糖、O₂</text>
+   <line x1="244" y1="116" x2="156" y2="116" stroke="#FB923C" stroke-width="2" marker-end="url(#ar)"/>
+   <text x="200" y="131" text-anchor="middle" font-size="9" fill="#FB923C">CO₂、H₂O</text>
+   <text x="200" y="166" text-anchor="middle" font-size="9" fill="${G.hint}">白天兩者都進行，夜晚只有呼吸作用</text>
+   <text x="200" y="181" text-anchor="middle" font-size="9" fill="${G.hint}">兩者互為逆反應，構成自然界的碳氧循環</text>`);
+// 電路串聯與並聯
+MFIG.circuit=()=>gWrap(400,190,
+  `<text x="200" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">串聯 vs 並聯</text>
+   <text x="100" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#38BDF8">串聯</text>
+   <rect x="28" y="50" width="144" height="60" rx="4" fill="none" stroke="${G.line}" stroke-width="2"/>
+   <rect x="58" y="42" width="26" height="16" rx="2" fill="#FBBF24"/><text x="71" y="54" text-anchor="middle" font-size="9" fill="#1E293B">R₁</text>
+   <rect x="116" y="42" width="26" height="16" rx="2" fill="#FBBF24"/><text x="129" y="54" text-anchor="middle" font-size="9" fill="#1E293B">R₂</text>
+   <text x="100" y="128" text-anchor="middle" font-size="9" fill="#CBD5E1">R總 = R₁ + R₂</text>
+   <text x="100" y="142" text-anchor="middle" font-size="9" fill="${G.hint}">電流處處相同</text>
+   <text x="300" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#A3E635">並聯</text>
+   <rect x="228" y="50" width="144" height="60" rx="4" fill="none" stroke="#A3E635" stroke-width="2"/>
+   <line x1="270" y1="50" x2="270" y2="110" stroke="#A3E635" stroke-width="2"/>
+   <line x1="330" y1="50" x2="330" y2="110" stroke="#A3E635" stroke-width="2"/>
+   <rect x="257" y="72" width="26" height="16" rx="2" fill="#FBBF24"/><text x="270" y="84" text-anchor="middle" font-size="9" fill="#1E293B">R₁</text>
+   <rect x="317" y="72" width="26" height="16" rx="2" fill="#FBBF24"/><text x="330" y="84" text-anchor="middle" font-size="9" fill="#1E293B">R₂</text>
+   <text x="300" y="128" text-anchor="middle" font-size="9" fill="#CBD5E1">1/R總 = 1/R₁ + 1/R₂</text>
+   <text x="300" y="142" text-anchor="middle" font-size="9" fill="${G.hint}">電壓處處相同</text>
+   <text x="200" y="172" text-anchor="middle" font-size="9" fill="${G.hint}">歐姆定律 V = IR；電功率 P = VI</text>`);
+// 遺傳：旁氏表
+MFIG.punnett=()=>{
+  const cells=[['AA','Aa'],['Aa','aa']];
+  const x0=130,y0=56,s=52;
+  let grid='';
+  cells.forEach((row,i)=>row.forEach((v,j)=>{
+    const x=x0+j*s,y=y0+i*s, isRec=v==='aa';
+    grid+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${isRec?'rgba(248,113,113,.3)':'rgba(56,189,248,.25)'}" stroke="${G.line}" stroke-width="1.5"/>
+      <text x="${x+s/2}" y="${y+s/2+6}" text-anchor="middle" font-size="16" font-weight="bold" fill="${isRec?'#FCA5A5':'#E0F2FE'}">${v}</text>`;
+  }));
+  return gWrap(380,208,
+    `<text x="190" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">旁氏表：Aa × Aa</text>
+     <text x="${x0+s/2}" y="${y0-8}" text-anchor="middle" font-size="13" font-weight="bold" fill="#FBBF24">A</text>
+     <text x="${x0+s*1.5}" y="${y0-8}" text-anchor="middle" font-size="13" font-weight="bold" fill="#FBBF24">a</text>
+     <text x="${x0-12}" y="${y0+s/2+5}" text-anchor="middle" font-size="13" font-weight="bold" fill="#FBBF24">A</text>
+     <text x="${x0-12}" y="${y0+s*1.5+5}" text-anchor="middle" font-size="13" font-weight="bold" fill="#FBBF24">a</text>
+     ${grid}
+     <text x="190" y="180" text-anchor="middle" font-size="10" fill="#CBD5E1">基因型 AA : Aa : aa = 1 : 2 : 1</text>
+     <text x="190" y="197" text-anchor="middle" font-size="10" fill="#A3E635">表現型 顯性 : 隱性 = 3 : 1</text>`);
+};
+// 分數概念圓餅圖
+MFIG.fraction=()=>{
+  const draw=(cx,cy,R,n,k,color)=>{
+    let p='';
+    for(let i=0;i<n;i++){
+      const a1=(i/n)*2*Math.PI-Math.PI/2, a2=((i+1)/n)*2*Math.PI-Math.PI/2;
+      const x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2);
+      p+=`<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${i<k?color:'rgba(148,163,184,.14)'}" stroke="#0F172A" stroke-width="1.5"/>`;
+    }
+    return p;
+  };
+  return gWrap(380,170,
+    `<text x="190" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="${G.dim}">分數就是「把整體平分後取幾份」</text>
+     ${draw(70,88,44,2,1,'#38BDF8')}<text x="70" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#E0F2FE">1/2</text>
+     ${draw(180,88,44,4,3,'#A3E635')}<text x="180" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#E0F2FE">3/4</text>
+     ${draw(292,88,44,8,5,'#FBBF24')}<text x="292" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#E0F2FE">5/8</text>
+     <text x="190" y="166" text-anchor="middle" font-size="9" fill="${G.hint}">分母＝平分成幾份　分子＝取了幾份</text>`);
+};
+// 圓周長
+const svgCircum=(r,showDia,unit='公分')=>{
+  const R=gScale(r,1,30,45,75), cx=130, cy=R+30;
+  return gWrap(260,R*2+74,
+    `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${G.line}" stroke-width="4"/>
+     <circle cx="${cx}" cy="${cy}" r="3" fill="${G.dim}"/>
+     ${showDia?`${gDim(cx-R,cy,cx+R,cy)}${gLabel(cx,cy-10,`直徑 ${r*2} ${unit}`)}`
+               :`${gDim(cx,cy,cx+R,cy)}${gLabel(cx+R/2,cy-10,`半徑 ${r} ${unit}`)}`}
+     ${gLabel(cx,cy+R+28,'外圍一圈的長度 = ?',G.txt,13)}`);
+};
+
 
 
 // 日系 Q 版奇幻 RPG 精緻角色生成器（保留精緻臉型 ＋ 強化男生胸肌二頭肌／女生胸部與纖腰曲線）
@@ -464,13 +802,50 @@ const card=(t1,t2,bg='#1E293B',bd='#38BDF8',c='#E0F2FE')=>`<svg width="260" heig
 const JOB_STYLE={
   villager:{main:'#92400E',sub:'#78350F',trim:'#A16207',crest:'',aura:''},
   swordsman:{main:'#B91C1C',sub:'#7F1D1D',trim:'#E5E7EB',crest:'blade',aura:''},
-  archer:{main:'#15803D',sub:'#14532D',trim:'#86EFAC',crest:'feather',aura:''},
+  archer:{main:'#15803D',sub:'#14532D',trim:'#86EFAC',crest:'ranger',aura:''},
   mage:{main:'#6D28D9',sub:'#4C1D95',trim:'#C4B5FD',crest:'hood',aura:'magic'},
   paladin:{main:'#B45309',sub:'#78350F',trim:'#FDE68A',crest:'cross',aura:'holy'},
   assassin:{main:'#312E81',sub:'#1E1B4B',trim:'#6366F1',crest:'mask',aura:''},
   healer:{main:'#047857',sub:'#064E3B',trim:'#A7F3D0',crest:'cross',aura:'holy'},
   sage:{main:'#A16207',sub:'#713F12',trim:'#FDE047',crest:'hood',aura:'rainbow'}
 };
+// ================= 角色立繪（使用 images/ 下的手繪圖） =================
+// 裝備不畫在人物身上（立繪已含武器），改用外框光暈＋角落徽章呈現
+const EQ_BADGE={
+  wpn:{flame_sword:'🔥',thunder_axe:'⚡',star_staff:'✨'},
+  hat:{crown:'👑',wizard:'🧙',catears:'🐱'},
+  cape:{wings:'🪽',royal:'🧣',shadow:'🌑'},
+  armor:{gold:'🛡️',crystal:'💎',dragon:'🐉'},
+  mount:{horse:'🐎',dragon:'🐲',unicorn:'🦄'}
+};
+function renderHero(hero,scale=1){
+  const j=jobById(hero.job||'villager');
+  const eq=hero.equip||{};
+  const W=Math.round(170*scale), H=Math.round(226*scale);
+  // 有裝備時外框發光，顏色跟著職業走
+  const badges=Object.keys(EQ_BADGE).map(slot=>{
+    const v=eq[slot];
+    return (v&&v!=='default'&&EQ_BADGE[slot]&&EQ_BADGE[slot][v])?EQ_BADGE[slot][v]:'';
+  }).filter(Boolean);
+  const glow=badges.length
+    ? `box-shadow:0 0 ${Math.round(10*scale)}px ${j.color},0 0 ${Math.round(26*scale)}px ${j.color}55;`
+    : '';
+  const badgeRow=badges.length
+    ? `<div style="position:absolute;left:0;right:0;bottom:${Math.round(3*scale)}px;display:flex;justify-content:center;gap:${Math.round(2*scale)}px;font-size:${Math.round(15*scale)}px;line-height:1;text-shadow:0 1px 3px #000">${badges.join('')}</div>`
+    : '';
+  const tierMark=j.tier===2
+    ? `<div style="position:absolute;top:${Math.round(3*scale)}px;right:${Math.round(4*scale)}px;background:${j.color};color:#0F172A;font-size:${Math.round(10*scale)}px;font-weight:900;padding:1px ${Math.round(5*scale)}px;border-radius:${Math.round(8*scale)}px">二轉</div>`
+    : '';
+  return `<div style="position:relative;display:inline-block;width:${W}px;height:${H}px;border-radius:${Math.round(14*scale)}px;overflow:hidden;background:linear-gradient(160deg,#1E293B,#0F172A);border:${Math.max(1,Math.round(2*scale))}px solid ${j.color}99;${glow}">
+    <img src="${heroImgSrc(hero)}" alt="${j.name}" loading="lazy"
+         style="width:100%;height:100%;object-fit:contain;display:block"
+         onerror="this.style.display='none';this.parentNode.querySelector('.hero-fb').style.display='flex'">
+    <div class="hero-fb" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;color:${j.color};font-size:${Math.round(34*scale)}px">${j.icon}
+      <div style="font-size:${Math.round(12*scale)}px;color:#94A3B8;margin-top:4px">${j.name}</div></div>
+    ${tierMark}${badgeRow}
+  </div>`;
+}
+// 舊的 SVG 版本保留備用（圖片載入失敗時不會用到，但避免其他地方呼叫出錯）
 function renderHeroSVG(hero, scale=1){
   const hRatio=(hero.height-110)/80;
   const legLen=17 + Math.round(hRatio*15);
@@ -629,18 +1004,69 @@ function renderHeroSVG(hero, scale=1){
     weaponInner=`<line x1="0" y1="-28" x2="0" y2="11" stroke="#A855F7" stroke-width="3.5" stroke-linecap="round"/>
       <polygon points="0,-36 3,-29 10,-29 4,-24 6,-17 0,-21 -6,-17 -4,-24 -10,-29 -3,-29" fill="#FDE047" stroke="#F59E0B" stroke-width="1.2"/>`;
   }else if(isVillager){
-    weaponInner=`<line x1="0" y1="-22" x2="0" y2="10" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>`;
+    // 村民：鋤頭
+    weaponInner=`<line x1="0" y1="-22" x2="0" y2="10" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M-1,-22 L-9,-20 L-9,-15 L-1,-17 Z" fill="#94A3B8" stroke="#475569" stroke-width="1"/>`;
   }else{
-    weaponInner=isBoy
-      ?`<polygon points="-3.5,-4 3.5,-4 2.5,-28 0,-33 -2.5,-28" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
-        <line x1="0" y1="-28" x2="0" y2="-4" stroke="#0284C7" stroke-width="1.5"/>
-        <rect x="-8" y="-4" width="16" height="4" rx="1.5" fill="#F59E0B"/>
-        <rect x="-2" y="0" width="4" height="8" fill="#451A03"/>`
-      :`<line x1="0" y1="-24" x2="0" y2="10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="0" cy="-26" r="6" fill="#FDE047" stroke="#F59E0B" stroke-width="1.5"/>
-        <circle cx="0" cy="-26" r="3" fill="#EC4899"/>`;
+    // 未另外裝備武器時，依職業給專屬武器
+    const jw=hero.job||'villager';
+    if(jw==='archer'){
+      // 遊俠長弓與箭袋
+      weaponInner=`<path d="M0,-34 Q-13,-12 0,10" stroke="#78350F" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M0,-34 Q-13,-12 0,10" stroke="#A16207" stroke-width="1.2" fill="none" transform="translate(1.5,0)"/>
+        <line x1="0" y1="-34" x2="0" y2="10" stroke="#E2E8F0" stroke-width="1" opacity="0.9"/>
+        <line x1="-2" y1="-12" x2="12" y2="-12" stroke="#CBD5E1" stroke-width="1.4"/>
+        <polygon points="12,-12 7,-15 7,-9" fill="#94A3B8"/>
+        <path d="M-2,-12 L-6,-15 M-2,-12 L-6,-9" stroke="#86EFAC" stroke-width="1.2"/>`;
+    }else if(jw==='mage'||jw==='sage'){
+      // 法杖：長杖頂端寶珠
+      const orb=jw==='sage'?'#FDE047':'#C4B5FD', orbEdge=jw==='sage'?'#F59E0B':'#7C3AED';
+      weaponInner=`<line x1="0" y1="-26" x2="0" y2="12" stroke="#6D28D9" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M-7,-26 Q0,-33 7,-26 Q0,-22 -7,-26 Z" fill="${orbEdge}" opacity="0.85"/>
+        <circle cx="0" cy="-29" r="6.5" fill="${orb}" stroke="${orbEdge}" stroke-width="1.6"/>
+        <circle cx="-2" cy="-31" r="2" fill="#FFF" opacity="0.8"/>`;
+    }else if(jw==='healer'){
+      // 牧師權杖
+      weaponInner=`<line x1="0" y1="-24" x2="0" y2="12" stroke="#A7F3D0" stroke-width="3.2" stroke-linecap="round"/>
+        <rect x="-1.6" y="-34" width="3.2" height="12" rx="1" fill="#10B981"/>
+        <rect x="-6" y="-30" width="12" height="3.2" rx="1" fill="#10B981"/>
+        <circle cx="0" cy="-22" r="3" fill="#A7F3D0" stroke="#047857" stroke-width="1.2"/>`;
+    }else if(jw==='assassin'){
+      // 刺客雙短刃
+      weaponInner=`<polygon points="-2.5,-2 2.5,-2 1.5,-20 0,-24 -1.5,-20" fill="#C7D2FE" stroke="#4338CA" stroke-width="1.1"/>
+        <rect x="-6" y="-2" width="12" height="3.2" rx="1" fill="#312E81"/>
+        <rect x="-1.6" y="1" width="3.2" height="7" fill="#1E1B4B"/>
+        <g transform="translate(-9,4) rotate(-28)">
+          <polygon points="-2,-1 2,-1 1.2,-14 0,-17 -1.2,-14" fill="#A5B4FC" stroke="#4338CA" stroke-width="1"/>
+          <rect x="-4.5" y="-1" width="9" height="2.6" rx="1" fill="#312E81"/>
+        </g>`;
+    }else if(jw==='paladin'){
+      // 聖騎士劍與盾
+      weaponInner=`<polygon points="-3.5,-4 3.5,-4 2.5,-28 0,-33 -2.5,-28" fill="#FDE68A" stroke="#B45309" stroke-width="1.3"/>
+        <line x1="0" y1="-28" x2="0" y2="-4" stroke="#FFF7ED" stroke-width="1.4"/>
+        <rect x="-9" y="-4" width="18" height="4.5" rx="1.5" fill="#B45309"/>
+        <rect x="-2" y="0" width="4" height="8" fill="#451A03"/>
+        <path d="M-20,0 L-20,8 Q-20,15 -14,18 Q-8,15 -8,8 L-8,0 Z" fill="#FDE68A" stroke="#B45309" stroke-width="1.3"/>
+        <path d="M-14,3 L-14,13 M-18,7 L-10,7" stroke="#B45309" stroke-width="1.4"/>`;
+    }else if(jw==='swordsman'){
+      // 劍士闊劍
+      weaponInner=`<polygon points="-4.5,-4 4.5,-4 3,-30 0,-36 -3,-30" fill="#F1F5F9" stroke="#64748B" stroke-width="1.3"/>
+        <line x1="0" y1="-30" x2="0" y2="-4" stroke="#CBD5E1" stroke-width="1.6"/>
+        <rect x="-10" y="-4" width="20" height="5" rx="1.5" fill="#B91C1C"/>
+        <rect x="-2.2" y="1" width="4.4" height="9" fill="#450A0A"/>
+        <circle cx="0" cy="10" r="2.6" fill="#E5E7EB" stroke="#B91C1C" stroke-width="1"/>`;
+    }else{
+      weaponInner=isBoy
+        ?`<polygon points="-3.5,-4 3.5,-4 2.5,-28 0,-33 -2.5,-28" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+          <line x1="0" y1="-28" x2="0" y2="-4" stroke="#0284C7" stroke-width="1.5"/>
+          <rect x="-8" y="-4" width="16" height="4" rx="1.5" fill="#F59E0B"/>
+          <rect x="-2" y="0" width="4" height="8" fill="#451A03"/>`
+        :`<line x1="0" y1="-24" x2="0" y2="10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="0" cy="-26" r="6" fill="#FDE047" stroke="#F59E0B" stroke-width="1.5"/>
+          <circle cx="0" cy="-26" r="3" fill="#EC4899"/>`;
+    }
   }
-  const weapon=`<g transform="translate(${cx+shoulderW/2+7},${bodyY+bodyH-5}) rotate(20)">${weaponInner}</g>`;
+  const weapon=`<g transform="translate(${cx+shoulderW/2+7},${bodyY+bodyH-5}) rotate(${(hero.job==='archer')?-8:20})">${weaponInner}</g>`;
 
   // 腿部
   const legs=isBoy
@@ -669,9 +1095,29 @@ function renderHeroSVG(hero, scale=1){
   }else if(js.crest==='blade'){
     jobCrest=`<path d="M${cx-5},${chestY-1} L${cx+5},${chestY+8} M${cx+5},${chestY-1} L${cx-5},${chestY+8}" stroke="${js.trim}" stroke-width="1.6" stroke-linecap="round"/>`;
   }else if(js.crest==='hood'){
-    jobBehind=`<path d="M${cx-14},${headY+1} Q${cx-16},${headY-21} ${cx},${headY-24} Q${cx+16},${headY-21} ${cx+14},${headY+1} Q${cx+7},${headY-10} ${cx},${headY-10} Q${cx-7},${headY-10} ${cx-14},${headY+1} Z" fill="${js.main}" stroke="${js.trim}" stroke-width="1.2"/>`;
-  }else if(js.crest==='feather'){
-    jobOver=`<path d="M${cx+10},${headY-11} Q${cx+15},${headY-23} ${cx+19},${headY-12} Q${cx+14},${headY-11} ${cx+10},${headY-11} Z" fill="${js.trim}" stroke="${js.sub}" stroke-width="0.9"/>`;
+    // 法師／賢者：寬大法袍兜帽，臉部陷在陰影裡
+    jobBehind=`<path d="M${cx-16},${headY+6} Q${cx-19},${headY-22} ${cx},${headY-26} Q${cx+19},${headY-22} ${cx+16},${headY+6} Q${cx+8},${headY-9} ${cx},${headY-9} Q${cx-8},${headY-9} ${cx-16},${headY+6} Z" fill="${js.main}" stroke="${js.trim}" stroke-width="1.3"/>
+      <path d="M${cx-16},${headY+6} Q${cx-11},${headY+1} ${cx-8},${headY+7}" stroke="${js.sub}" stroke-width="1.6" fill="none"/>
+      <path d="M${cx+16},${headY+6} Q${cx+11},${headY+1} ${cx+8},${headY+7}" stroke="${js.sub}" stroke-width="1.6" fill="none"/>`;
+    // 法袍下襬，蓋住腿部拉長身形
+    jobOver=`<path d="M${cx-waistW/2-4},${legY+1} Q${cx-waistW/2-13},${legY+legLen*0.75} ${cx-waistW/2-9},${legY+legLen+9} L${cx+waistW/2+9},${legY+legLen+9} Q${cx+waistW/2+13},${legY+legLen*0.75} ${cx+waistW/2+4},${legY+1} Z" fill="${js.main}" stroke="${js.trim}" stroke-width="1.3" opacity="0.97"/>
+      <path d="M${cx-waistW/2-7},${legY+legLen+4} Q${cx},${legY+legLen+8} ${cx+waistW/2+7},${legY+legLen+4}" stroke="${js.trim}" stroke-width="1.6" fill="none"/>
+      <line x1="${cx-4}" y1="${legY+6}" x2="${cx-7}" y2="${legY+legLen+6}" stroke="${js.sub}" stroke-width="1.1"/>
+      <line x1="${cx+4}" y1="${legY+6}" x2="${cx+7}" y2="${legY+legLen+6}" stroke="${js.sub}" stroke-width="1.1"/>`;
+  }else if(js.crest==='ranger'){
+    // 弓箭手：遊俠兜帽＋羽飾＋斜背箭袋
+    jobBehind=`<path d="M${cx-14},${headY+3} Q${cx-16},${headY-20} ${cx},${headY-23} Q${cx+16},${headY-20} ${cx+14},${headY+3} Q${cx+7},${headY-10} ${cx},${headY-10} Q${cx-7},${headY-10} ${cx-14},${headY+3} Z" fill="${js.main}" stroke="${js.trim}" stroke-width="1.2"/>
+      <path d="M${cx-14},${headY+3} L${cx-18},${headY+13} Q${cx},${headY+9} ${cx+18},${headY+13} L${cx+14},${headY+3}" fill="${js.sub}" stroke="${js.trim}" stroke-width="1"/>`;
+    jobOver=`<path d="M${cx+11},${headY-14} Q${cx+17},${headY-27} ${cx+22},${headY-15} Q${cx+16},${headY-13} ${cx+11},${headY-14} Z" fill="${js.trim}" stroke="${js.sub}" stroke-width="0.9"/>
+      <line x1="${cx+11}" y1="${headY-14}" x2="${cx+21}" y2="${headY-17}" stroke="${js.sub}" stroke-width="0.8"/>`;
+    // 斜背箭袋（畫在身體後方）
+    jobBehind+=`<g transform="translate(${cx-shoulderW/2-5},${bodyY+8}) rotate(-22)">
+      <rect x="-4" y="0" width="8" height="${bodyH*0.8}" rx="3" fill="${js.sub}" stroke="${js.trim}" stroke-width="1"/>
+      <line x1="-2" y1="-6" x2="-2" y2="0" stroke="#CBD5E1" stroke-width="1.2"/>
+      <line x1="0" y1="-7" x2="0" y2="0" stroke="#CBD5E1" stroke-width="1.2"/>
+      <line x1="2" y1="-5" x2="2" y2="0" stroke="#CBD5E1" stroke-width="1.2"/>
+      <path d="M-3,-6 L-1,-9 M-1,-7 L1,-10 M1,-5 L3,-8" stroke="${js.trim}" stroke-width="1"/>
+    </g>`;
   }else if(js.crest==='mask'){
     jobOver=`<rect x="${cx-10}" y="${headY+5}" width="20" height="6" rx="2" fill="${js.sub}" stroke="${js.trim}" stroke-width="0.9" opacity="0.95"/>`;
   }
@@ -856,55 +1302,71 @@ const MATH_QB=[
   (sc=1)=>{let s=r(1,sc*3+2),e=s+r(4,sc*4+5);return{mode:'num',c:"小二・長度測量",t:`魔法杖從尺的刻度 <b>${s} 公分</b>對齊到 <b>${e} 公分</b>，請問魔法杖實際長幾公分？`,a:e-s,h:`結束刻度減去開始刻度：${e} - ${s}`,s:`${e} - ${s} = <b>${e-s}</b> 公分`,v:card(`起點 ${s} cm ➔ 終點 ${e} cm`,`長度 = ? cm`)}},
   (sc=1)=>{let g=r(3,sc*2+4),e=r(4,sc*3+5),tot=g*e;return{mode:'num',c:"小三・除法平分",t:`共有 <b>${tot} 塊</b>能量餅乾，平分給 <b>${g} 位</b>隊友，每人可以分到幾塊？`,a:e,h:`平分用除法：${tot} ÷ ${g}`,s:`${tot} ÷ ${g} = <b>${e}</b> 塊`,v:card(`${tot} 塊平分給 ${g} 人`,`每人 = ? 塊`)}},
   (sc=1)=>{let d=pk([3,4,5,6]),n=r(1,d-1),m=r(2,sc*2+2),tot=d*m;return{mode:'num',c:"小三・分數的意義",t:`一盒藥草有 <b>${tot} 株</b>，用掉了整盒的 <b>${n}/${d}</b>，請問用掉了幾株？`,a:n*m,h:`先除以 ${d} 算出一份，再乘以 ${n}`,s:`(${tot} ÷ ${d}) × ${n} = <b>${n*m}</b> 株`,v:card(`整盒 ${tot} 株`,`用掉 ${n}/${d} = ? 株`)}},
-  (sc=1)=>{let w=r(4,sc*4+6),h=r(3,sc*3+5);return{mode:'num',c:"小四・長方形面積",t:`一面長方形盾牌長 <b>${w} 公分</b>、寬 <b>${h} 公分</b>，面積是多少平方公分？`,a:w*h,h:`長方形面積 = 長 × 寬`,s:`${w} × ${h} = <b>${w*h}</b> 平方公分`,v:card(`長 ${w} cm × 寬 ${h} cm`,`面積 = ? 平方公分`)}},
-  (sc=1)=>{let a1=r(35,75),a2=r(40,80),a3=180-a1-a2;return{mode:'num',c:"小四・三角形內角和",t:`三角形的三個內角中，已知兩角為 <b>${a1}°</b> 和 <b>${a2}°</b>，第三角是幾度？`,a:a3,h:`三角形內角和為 180 度`,s:`180 - ${a1} - ${a2} = <b>${a3}</b> 度`,v:card(`已知兩角 ${a1}° 與 ${a2}°`,`第三角 = ? 度`)}},
-  (sc=1)=>{let b=r(4,sc*4+6),h=r(4,sc*4+6),ans=(b*h)/2;return{mode:'num',c:"小五・三角形面積",t:`三角形旗幟底邊長 <b>${b} 公分</b>、高 <b>${h} 公分</b>，面積是多少平方公分？`,a:ans,h:`三角形面積 = 底 × 高 ÷ 2`,s:`${b} × ${h} ÷ 2 = <b>${ans}</b> 平方公分`,v:card(`底 ${b} cm，高 ${h} cm`,`面積 = ? 平方公分`)}},
-  (sc=1)=>{let l=r(3,sc*3+5),w=r(2,sc*2+4),h=r(2,sc*2+4);return{mode:'num',c:"小五・長方體體積",t:`長方體寶箱長 <b>${l} 公分</b>、寬 <b>${w} 公分</b>、高 <b>${h} 公分</b>，體積是多少立方公分？`,a:l*w*h,h:`長方體體積 = 長 × 寬 × 高`,s:`${l} × ${w} × ${h} = <b>${l*w*h}</b> 立方公分`,v:card(`長方體 ${l}×${w}×${h} cm`,`體積 = ? 立方公分`)}},
-  (sc=1)=>{let rad=r(2,sc*3+4),ans=Number((rad*rad*3.14).toFixed(2));return{mode:'num',c:"小六・圓面積",t:`半徑為 <b>${rad} 公分</b>的魔法陣圓盤，面積是多少平方公分？（圓周率 3.14）`,a:ans,h:`圓面積 = 半徑 × 半徑 × 3.14`,s:`${rad} × ${rad} × 3.14 = <b>${ans}</b> 平方公分`,v:card(`圓半徑 = ${rad} cm`,`面積 = ? 平方公分`)}},
-  (sc=1)=>{let rad=r(2,sc+3),h=r(4,sc*3+6),b=rad*rad*3.14,ans=Number((b*h).toFixed(2));return{mode:'num',c:"小六・圓柱體積",t:`圓柱體能量柱底面半徑 <b>${rad} 公分</b>、柱高 <b>${h} 公分</b>，體積是多少立方公分？`,a:ans,h:`圓柱體積 = 底面積 × 柱高`,s:`(${rad} × ${rad} × 3.14) × ${h} = <b>${ans}</b> 立方公分`,v:card(`圓柱半徑 ${rad} cm，高 ${h} cm`,`體積 = ? 立方公分`)}},
-  (sc=1)=>{let sp=r(40,sc*15+50),tm=r(2,sc+3);return{mode:'num',c:"小六・速率問題",t:`飛空艇時速 <b>${sp} 公里/時</b>，連續飛行 <b>${tm} 小時</b>，共飛行了多少公里？`,a:sp*tm,h:`距離 = 速率 × 時間`,s:`${sp} × ${tm} = <b>${sp*tm}</b> 公里`,v:card(`時速 ${sp} km/h × ${tm} 小時`,`距離 = ? 公里`)}},
+  (sc=1)=>{let w=r(4,sc*4+6),h=r(3,sc*3+5);return{mode:'num',c:"小四・長方形面積",t:`一面長方形盾牌長 <b>${w} 公分</b>、寬 <b>${h} 公分</b>，面積是多少平方公分？`,a:w*h,h:`長方形面積 = 長 × 寬`,s:`${w} × ${h} = <b>${w*h}</b> 平方公分`,v:svgRect(w,h)}},
+  (sc=1)=>{let a1=r(25,85),a2=r(30,88),a3=180-a1-a2;while(a3<15){a1=r(25,85);a2=r(30,88);a3=180-a1-a2;}return{mode:'num',c:"小五・三角形內角和",t:`三角形的三個內角中，已知兩角為 <b>${a1}°</b> 和 <b>${a2}°</b>，第三角是幾度？`,a:a3,h:`三角形內角和為 180 度`,s:`180 − ${a1} − ${a2} = <b>${a3}</b> 度`,v:svgAngles(a1,a2)}},
+  (sc=1)=>{let b=r(4,sc*4+6),h=r(4,sc*4+6),ans=(b*h)/2;return{mode:'num',c:"小五・三角形面積",t:`三角形旗幟底邊長 <b>${b} 公分</b>、高 <b>${h} 公分</b>，面積是多少平方公分？`,a:ans,h:`三角形面積 = 底 × 高 ÷ 2`,s:`${b} × ${h} ÷ 2 = <b>${ans}</b> 平方公分`,v:svgTriangle(b,h)}},
+  (sc=1)=>{let l=r(3,sc*3+5),w=r(2,sc*2+4),h=r(2,sc*2+4);return{mode:'num',c:"小五・長方體體積",t:`長方體寶箱長 <b>${l} 公分</b>、寬 <b>${w} 公分</b>、高 <b>${h} 公分</b>，體積是多少立方公分？`,a:l*w*h,h:`長方體體積 = 長 × 寬 × 高`,s:`${l} × ${w} × ${h} = <b>${l*w*h}</b> 立方公分`,v:svgCuboid(l,w,h)}},
+  (sc=1)=>{let useD=Math.random()<0.4,rad=r(3,sc*6+14),dia=rad*2,ans=Number((rad*rad*3.14).toFixed(2));return{mode:'num',c:"小六・圓面積",t:useD?`魔法陣圓盤的<b>直徑</b>是 <b>${dia} 公分</b>，面積是多少平方公分？（圓周率 3.14）`:`半徑為 <b>${rad} 公分</b>的魔法陣圓盤，面積是多少平方公分？（圓周率 3.14）`,a:ans,h:useD?`先把直徑除以 2 得半徑 ${rad}，再用 半徑×半徑×3.14`:`圓面積 = 半徑 × 半徑 × 3.14`,s:`${rad} × ${rad} × 3.14 = <b>${ans}</b> 平方公分`,v:svgCircle(rad,useD)}},
+  (sc=1)=>{let rad=r(2,sc+3),h=r(4,sc*3+6),b=rad*rad*3.14,ans=Number((b*h).toFixed(2));return{mode:'num',c:"小六・圓柱體積",t:`圓柱體能量柱底面半徑 <b>${rad} 公分</b>、柱高 <b>${h} 公分</b>，體積是多少立方公分？`,a:ans,h:`圓柱體積 = 底面積 × 柱高`,s:`(${rad} × ${rad} × 3.14) × ${h} = <b>${ans}</b> 立方公分`,v:svgCylinder(rad,h)}},
+  (sc=1)=>{let a=r(103,sc*220+480),b=r(12,sc*16+42);return{mode:'num',c:"小四・多位數乘法",t:`每個寶箱裝 <b>${a} 枚</b>金幣，共有 <b>${b} 個</b>寶箱，總共有幾枚金幣？`,a:a*b,h:`用直式乘法計算 ${a} × ${b}`,s:`${a} × ${b} = <b>${(a*b).toLocaleString()}</b> 枚`,v:card(`${b} 箱 × 每箱 ${a} 枚`,`總共 = ? 枚`)}},
   (sc=1)=>{let ch=r(3,sc*3+5),rb=r(2,sc*3+4),hd=ch+rb,lg=ch*2+rb*4;return{mode:'num',c:"小六・雞兔同籠",t:`籠子裡雞和兔子共有 <b>${hd} 個頭</b>、<b>${lg} 隻腳</b>，請問有幾隻<b>兔子</b>？`,a:rb,h:`假設全是雞有 ${hd*2} 隻腳，多出的腳 ÷ 2 就是兔子數量`,s:`(${lg} - ${hd*2}) ÷ 2 = <b>${rb}</b> 隻`,v:card(`🐔 + 🐰 共 ${hd} 隻`,`總腳數 = ${lg} 隻`)}},
   (sc=1)=>{let tr=r(6,sc*4+10),gp=r(3,sc*2+5),d=(tr-1)*gp;return{mode:'num',c:"小六・間隔植樹問題",t:`道路一旁<b>兩端都種樹</b>，每隔 <b>${gp} 公尺</b>種一棵，共種 <b>${tr} 棵</b>，道路長多少公尺？`,a:d,h:`間隔數 = 樹的棵數 - 1`,s:`${gp} × (${tr} - 1) = <b>${d}</b> 公尺`,v:card(`兩端都種共 ${tr} 棵 (間隔 ${gp}m)`,`全長 = ? 公尺`)}},
-  (sc=1)=>{let a=r(2,sc*3+4),b=r(2,sc*3+4),ans=a*10+b;return{mode:'num',c:"小一・十位數組合",t:`用數字 <b>${a}</b> 和 <b>${b}</b> 組成一個兩位數，十位是 ${a}，個位是 ${b}，這個數是多少？`,a:ans,h:`十位的數字 × 10 再加上個位的數字`,s:`${a} × 10 + ${b} = <b>${ans}</b>`,v:card(`十位 ${a}，個位 ${b}`,`= ? `)}},
+  (sc=1)=>{const t10=r(1,9),o1=r(0,9),num=t10*10+o1,kind=r(1,3);
+    if(kind===1)return{mode:'num',c:"小一・位值",t:`<b>${t10} 個十</b>和 <b>${o1} 個一</b>合起來是多少？`,a:num,h:`${t10} 個十就是 ${t10*10}，再加上 ${o1}`,s:`${t10*10} + ${o1} = <b>${num}</b>`,v:card(`${t10} 個十 + ${o1} 個一`,`= ? `)};
+    if(kind===2)return{mode:'num',c:"小一・位值",t:`<b>${num}</b> 的<b>十位</b>數字是多少？`,a:t10,h:`從右邊數過來第二位就是十位`,s:`${num} 的十位是 <b>${t10}</b>`,v:card(`${num}`,`十位數字 = ?`)};
+    return{mode:'num',c:"小一・位值",t:`<b>${num}</b> 裡面有幾個十？`,a:t10,h:`把 ${num} 拆成幾個十和幾個一`,s:`${num} = ${t10} 個十 + ${o1} 個一，所以有 <b>${t10}</b> 個十`,v:card(`${num}`,`有幾個十 = ?`)}},
   (sc=1)=>{let a=r(10,sc*15+20),b=r(5,sc*10+15),c=r(3,sc*5+8),ans=a+b+c;return{mode:'num',c:"小二・三數連加",t:`勇者在三場戰鬥中分別獲得 <b>${a}</b>、<b>${b}</b>、<b>${c}</b> 枚金幣，總共獲得幾枚？`,a:ans,h:`把三個數字加在一起：${a} + ${b} + ${c}`,s:`${a} + ${b} + ${c} = <b>${ans}</b> 枚`,v:card(`${a} + ${b} + ${c}`,`= ? 枚`)}},
   (sc=1)=>{let h=r(1,sc+2),m=r(1,5)*10,tot=h*60+m;return{mode:'num',c:"小二・時間換算",t:`魔法藥水需要煉製 <b>${h} 小時 ${m} 分鐘</b>，請問總共要幾分鐘？`,a:tot,h:`1 小時 = 60 分鐘，所以 ${h} 小時 = ${h*60} 分鐘`,s:`${h} × 60 + ${m} = <b>${tot}</b> 分鐘`,v:card(`${h} 小時 ${m} 分鐘`,`= ? 分鐘`)}},
   (sc=1)=>{let p=r(10,sc*20+30),n=r(2,sc*2+4),pay=p*n,coin=r(1,3)*100,chg=coin-pay;while(chg<0){coin+=100;chg=coin-pay;}return{mode:'num',c:"小三・找零問題",t:`每瓶藥水 <b>${p} 元</b>，買了 <b>${n} 瓶</b>，付了 <b>${coin} 元</b>，應找回多少元？`,a:chg,h:`先算總價 ${p} × ${n}，再用付的錢減掉`,s:`${coin} - (${p} × ${n}) = ${coin} - ${pay} = <b>${chg}</b> 元`,v:card(`${n} 瓶 × ${p} 元 = ${pay} 元`,`${coin} - ${pay} = ? 元`)}},
-  (sc=1)=>{let u=r(3,sc*3+5),d=r(3,sc*3+5),ans=(u+d)*2;return{mode:'num',c:"小三・長方形周長",t:`盾牌的長為 <b>${u} 公分</b>、寬為 <b>${d} 公分</b>，周長是多少公分？`,a:ans,h:`長方形周長 =（長 + 寬）× 2`,s:`(${u} + ${d}) × 2 = <b>${ans}</b> 公分`,v:card(`長 ${u} cm，寬 ${d} cm`,`周長 = ? cm`)}},
+  (sc=1)=>{let u=r(3,sc*3+5),d=r(3,sc*3+5),ans=(u+d)*2;return{mode:'num',c:"小三・長方形周長",t:`盾牌的長為 <b>${u} 公分</b>、寬為 <b>${d} 公分</b>，周長是多少公分？`,a:ans,h:`長方形周長 =（長 + 寬）× 2`,s:`(${u} + ${d}) × 2 = <b>${ans}</b> 公分`,v:svgRect(u,d)}},
   (sc=1)=>{let a=r(100,sc*200+300),b=r(50,sc*100+200),big=Math.max(a,b),small=Math.min(a,b),ans=big-small;return{mode:'num',c:"小四・大數比較與差",t:`紅隊得到 <b>${a} 分</b>，藍隊得到 <b>${b} 分</b>，兩隊相差多少分？`,a:ans,h:`較大的減去較小的`,s:`${big} - ${small} = <b>${ans}</b> 分`,v:card(`紅 ${a} 分，藍 ${b} 分`,`差距 = ? 分`)}},
   (sc=1)=>{let n1=r(20,sc*20+40),n2=r(15,sc*15+30),n3=r(10,sc*10+25),sum=n1+n2+n3,avg=Number((sum/3).toFixed(2));return{mode:'num',c:"小五・平均數",t:`三位勇者的分數分別是 <b>${n1}</b>、<b>${n2}</b>、<b>${n3}</b>，請問平均分數是多少？（四捨五入到小數第二位）`,a:avg,h:`平均 = 全部加起來 ÷ 人數`,s:`(${n1} + ${n2} + ${n3}) ÷ 3 = <b>${avg}</b>`,v:card(`${n1} + ${n2} + ${n3} = ${sum}`,`${sum} ÷ 3 = ?`)}},
   (sc=1)=>{let w=r(2,sc*2+4),pct=pk([10,20,25,50]),off=w*100*pct/100,ans=w*100-off;return{mode:'num',c:"小六・百分率折扣",t:`魔法書原價 <b>${w*100} 元</b>，打 <b>${100-pct} 折</b>（折扣 ${pct}%），特價是多少元？`,a:ans,h:`折扣金額 = 原價 × ${pct}%，特價 = 原價 - 折扣`,s:`${w*100} - ${w*100} × ${pct}% = <b>${ans}</b> 元`,v:card(`原價 ${w*100} 元，折扣 ${pct}%`,`特價 = ? 元`)}},
-  (sc=1)=>{let u=r(3,sc*2+5),d=r(2,sc*2+4),ans=(u+d)*u/2*2;let tu=u+d;return{mode:'num',c:"小五・梯形面積",t:`梯形的上底 <b>${d} 公分</b>、下底 <b>${u} 公分</b>、高 <b>${u} 公分</b>，面積是多少平方公分？`,a:(d+u)*u/2,h:`梯形面積 =（上底 + 下底）× 高 ÷ 2`,s:`(${d} + ${u}) × ${u} ÷ 2 = <b>${(d+u)*u/2}</b> 平方公分`,v:card(`上底 ${d}，下底 ${u}，高 ${u}`,`面積 = ? 平方公分`)}},
+  (sc=1)=>{const top=r(2,sc*3+5),bot=top+r(2,sc*3+6),hgt=r(2,sc*3+6);const ans=(top+bot)*hgt/2;return{mode:'num',c:"小五・梯形面積",t:`梯形的上底 <b>${top} 公分</b>、下底 <b>${bot} 公分</b>、高 <b>${hgt} 公分</b>，面積是多少平方公分？`,a:ans,h:`梯形面積 =（上底 + 下底）× 高 ÷ 2`,s:`(${top} + ${bot}) × ${hgt} ÷ 2 = <b>${ans}</b> 平方公分`,v:svgTrapezoid(top,bot,hgt)}},
   // === 國中數學（index 25-36） ===
   (sc=1)=>{let a=r(2,9),b=r(1,9)*(Math.random()>0.5?1:-1),x=r(-10,10),ans=a*x+b;return{mode:'num',c:"國一・一元一次方程式",t:`若 ${a}x ${b>=0?'+ '+b:'- '+(-b)} = ${ans}，求 x = ?`,a:x,h:`移項：${a}x = ${ans} - ${b>=0?'('+b+')':'('+b+')'} = ${ans-b}，x = ${ans-b}÷${a}`,s:`x = <b>${x}</b>`,v:card(`${a}x + ${b} = ${ans}`,`x = ?`)}},
   (sc=1)=>{let a=r(-5,5),b=r(-10,10),c=r(2,8);while(a===0)a=r(-5,5);let ans=a*c+b;return{mode:'num',c:"國一・正負數運算",t:`計算：(${a}) × (${c}) + (${b}) = ?`,a:ans,h:`先乘除後加減：(${a})×(${c})=${a*c}，再 +${b>=0?b:'('+b+')'}`,s:`= <b>${ans}</b>`,v:''}},
   (sc=1)=>{let a=r(2,9),b=r(2,9),c=r(2,9),d=r(2,9);let n=a*d+b*c,dn=b*d,g=function gcd(x,y){return y?gcd(y,x%y):x;}(Math.abs(n),dn);let sn=n/g,sd=dn/g,ans=fracStr(sn,sd);return{mode:'text',c:"國一・分數四則",t:`計算 <b>${a}/${b} + ${c}/${d}</b> = ?（請化為最簡分數${sd===1?'，若為整數直接寫整數':''}）`,a:ans,h:`通分後相加，再約分`,s:`${a}/${b} + ${c}/${d} = ${n}/${dn} = <b>${ans}</b>`,v:''}},
   (sc=1)=>{let a=r(1,6),b=r(-10,10),x1=r(-5,5),x2=r(-5,5);while(x1===x2)x2=r(-5,5);let p=-(x1+x2)*a,q=x1*x2*a;return{mode:'text',c:"國二・因式分解",t:`將 ${a===1?'':a}x² ${p>=0?'+ '+p:'- '+(-p)}x ${q>=0?'+ '+q:'- '+(-q)} 因式分解`,a:`${a===1?'':''+a}(x${x1>=0?'-'+x1:'+'+(-x1)})(x${x2>=0?'-'+x2:'+'+(-x2)})`,h:`找兩個數相加 = ${-(p/a)}，相乘 = ${q/a}`,s:`= <b>${a===1?'':''+a}(x${x1>=0?'-'+x1:'+'+(-x1)})(x${x2>=0?'-'+x2:'+'+(-x2)})</b>`,v:''}},
-  (sc=1)=>{let a=r(3,12),b=r(3,12),c=Number(Math.sqrt(a*a+b*b).toFixed(2));if(Math.sqrt(a*a+b*b)%1!==0){b=4;a=3;c=5;}else{c=Math.sqrt(a*a+b*b);}return{mode:'num',c:"國二・畢氏定理",t:`直角三角形兩股為 <b>${a}</b> 和 <b>${b}</b>，斜邊長是多少？`,a:c,h:`c² = a² + b² = ${a}² + ${b}² = ${a*a+b*b}`,s:`c = <b>${c}</b>`,v:card(`a=${a}, b=${b}`,`c = ?`)}},
+  (sc=1)=>{const base=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41],[12,35,37],[11,60,61],[28,45,53],[33,56,65],[16,63,65],[48,55,73]];const t0=pk(base),k=r(1,Math.max(1,sc));let[a,b,c]=[t0[0]*k,t0[1]*k,t0[2]*k];if(Math.random()<0.35){/* 反過來求股長 */return{mode:'num',c:"國二・畢氏定理",t:`直角三角形斜邊長 <b>${c}</b>，一股長 <b>${a}</b>，另一股長是多少？`,a:b,h:`b² = c² − a² = ${c}² − ${a}² = ${c*c-a*a}，再開根號`,s:`√${c*c-a*a} = <b>${b}</b>`,v:svgPyth(a,b,c,'b')};}if(Math.random()<0.5)[a,b]=[b,a];return{mode:'num',c:"國二・畢氏定理",t:`直角三角形兩股為 <b>${a}</b> 和 <b>${b}</b>，斜邊長是多少？`,a:c,h:`c² = a² + b² = ${a}² + ${b}² = ${a*a+b*b}`,s:`c = √${a*a+b*b} = <b>${c}</b>`,v:svgPyth(a,b,c,'c')}},
   (sc=1)=>{let m=r(-5,5),b=r(-10,10);while(m===0)m=r(-5,5);return{mode:'text',c:"國二・直線方程式",t:`直線通過 (0, ${b}) 且斜率為 ${m}，方程式 y = ?`,a:`${m}x${b>=0?'+'+b:b}`,h:`y = mx + b，m=${m}，b=${b}`,s:`y = <b>${m}x${b>=0?'+'+b:b}</b>`,v:''}},
   (sc=1)=>{let a=r(1,5),b=r(1,10),x=r(1,8),y=a*x*x+b;return{mode:'num',c:"國三・二次函數",t:`f(x) = ${a}x² + ${b}，求 f(${x}) = ?`,a:y,h:`代入 x=${x}：${a}×${x}²+${b} = ${a*x*x}+${b}`,s:`f(${x}) = <b>${y}</b>`,v:''}},
-  (sc=1)=>{let r1=r(2,15),ans=Number((3.14*r1*r1).toFixed(2));return{mode:'num',c:"國三・圓的面積",t:`圓的半徑為 <b>${r1}</b>，面積是多少？（π≈3.14，到小數第二位）`,a:ans,h:`A = πr² = 3.14 × ${r1}²`,s:`= <b>${ans}</b>`,v:''}},
-  (sc=1)=>{let n=r(2,8),rr=r(2,5),a1=r(1,10),an=a1+(n-1)*rr;return{mode:'num',c:"國三・等差數列",t:`等差數列首項 ${a1}、公差 ${rr}，第 ${n} 項是多少？`,a:an,h:`a_n = a₁ + (n-1)d = ${a1} + ${n-1}×${rr}`,s:`= <b>${an}</b>`,v:''}},
+  (sc=1)=>{function gcd(x,y){return y?gcd(y,x%y):x;}const kind=r(1,3);if(kind===1){const red=r(2,9),blue=r(2,9),yel=r(1,7),tot=red+blue+yel,g=gcd(red,tot);return{mode:'text',c:"國三・機率",t:`袋中有紅球 <b>${red}</b> 顆、藍球 <b>${blue}</b> 顆、黃球 <b>${yel}</b> 顆。隨機抽一顆，抽到紅球的機率是？（最簡分數，整數直接寫整數）`,a:fracStr(red/g,tot/g),h:`機率 = 紅球數 ÷ 總球數 = ${red}/${tot}，再約分`,s:`${red}/${tot} = <b>${fracStr(red/g,tot/g)}</b>`,v:''};}if(kind===2){const n=r(2,4),fav=n===2?1:(n===3?3:6),tot2=n===2?4:(n===3?8:16);const g=gcd(fav,tot2);return{mode:'text',c:"國三・機率",t:`連續擲 <b>${n} 次</b>公正硬幣，<b>恰好出現 1 次正面</b>的機率是？（最簡分數）`,a:fracStr(fav/g,tot2/g),h:`全部有 2^${n}=${tot2} 種結果，恰好一次正面有 ${fav} 種`,s:`${fav}/${tot2} = <b>${fracStr(fav/g,tot2/g)}</b>`,v:''};}const target=r(2,12);const ways=[0,0,1,2,3,4,5,6,5,4,3,2,1][target];const g2=gcd(ways,36);return{mode:'text',c:"國三・機率",t:`擲兩顆公正骰子，兩數之和為 <b>${target}</b> 的機率是？（最簡分數）`,a:fracStr(ways/g2,36/g2),h:`總共 6×6=36 種，和為 ${target} 的有 ${ways} 種`,s:`${ways}/36 = <b>${fracStr(ways/g2,36/g2)}</b>`,v:''}},
+  (sc=1)=>{const k=pk([2,3,4,5]),a=r(3,12),b=r(4,15),c=r(5,16);const kind=r(1,2);if(kind===1){return{mode:'num',c:"國三・相似三角形",t:`△ABC 與 △DEF 相似，對應邊比為 <b>1：${k}</b>。若 AB = <b>${a}</b>，則對應邊 DE = ?`,a:a*k,h:`相似形對應邊成比例，DE = AB × ${k}`,s:`${a} × ${k} = <b>${a*k}</b>`,v:''};}return{mode:'num',c:"國三・相似形面積比",t:`兩個相似圖形的邊長比是 <b>1：${k}</b>，若小圖形面積是 <b>${b}</b>，大圖形面積是多少？`,a:b*k*k,h:`面積比 = 邊長比的平方 = 1：${k*k}`,s:`${b} × ${k*k} = <b>${b*k*k}</b>`,v:''}},
   // === 高中數學（index 34-43） ===
   (sc=1)=>{let n=r(2,10),k=r(1,n-1);function C(n,k){let res=1;for(let i=0;i<k;i++){res=res*(n-i)/(i+1);}return Math.round(res);}let ans=C(n,k);return{mode:'num',c:"高一・排列組合 C",t:`C(${n},${k}) = ?`,a:ans,h:`C(n,k) = n! / (k!(n-k)!)`,s:`C(${n},${k}) = <b>${ans}</b>`,v:''}},
-  (sc=1)=>{let a=r(2,5),rr=r(2,4),n=r(3,6),ans=a*(Math.pow(rr,n)-1)/(rr-1);return{mode:'num',c:"高一・等比數列和",t:`等比數列首項 ${a}、公比 ${rr}，前 ${n} 項和 S = ?`,a:ans,h:`S = a(rⁿ-1)/(r-1)`,s:`= <b>${ans}</b>`,v:''}},
+  (sc=1)=>{let a=r(2,5),rr=r(2,4),n=r(3,6),ans=a*(Math.pow(rr,n)-1)/(rr-1);return{mode:'num',c:"高二・等比數列和",t:`等比數列首項 ${a}、公比 ${rr}，前 ${n} 項和 S = ?`,a:ans,h:`S = a(rⁿ-1)/(r-1)`,s:`= <b>${ans}</b>`,v:''}},
   (sc=1)=>{let base=r(2,9),exp=r(2,5);let ans=Number(Math.log(Math.pow(base,exp))/Math.log(base)).toFixed(0);return{mode:'num',c:"高一・對數",t:`log<sub>${base}</sub>(${Math.pow(base,exp)}) = ?`,a:Number(ans),h:`${base}^? = ${Math.pow(base,exp)}`,s:`= <b>${ans}</b>`,v:''}},
-  (sc=1)=>{let angles=[30,45,60,120,135,150];let a=pk(angles);let sinV={30:'1/2',45:'√2/2',60:'√3/2',120:'√3/2',135:'√2/2',150:'1/2'};return{mode:'text',c:"高二・三角函數 sin",t:`sin ${a}° = ?`,a:sinV[a],h:`特殊角的 sin 值`,s:`sin ${a}° = <b>${sinV[a]}</b>`,v:''}},
-  (sc=1)=>{let a=r(1,5),b=r(1,5),c=r(1,10);let disc=b*b-4*a*c;return{mode:'num',c:"高二・判別式",t:`${a}x² + ${b}x + ${c} = 0 的判別式 D = ?`,a:disc,h:`D = b²-4ac = ${b}²-4×${a}×${c}`,s:`D = <b>${disc}</b>`,v:''}},
-  (sc=1)=>{let x1=r(-5,5),y1=r(-5,5),x2=r(-5,5),y2=r(-5,5);while(x1===x2&&y1===y2){x2=r(-5,5);y2=r(-5,5);}let d=Number(Math.sqrt((x2-x1)**2+(y2-y1)**2).toFixed(2));return{mode:'num',c:"高二・兩點距離",t:`A(${x1},${y1}) 與 B(${x2},${y2}) 的距離是？（到小數第二位）`,a:d,h:`d = √[(x₂-x₁)²+(y₂-y₁)²]`,s:`= <b>${d}</b>`,v:''}},
-  (sc=1)=>{let n=r(3,8),ans=1;for(let i=2;i<=n;i++)ans*=i;return{mode:'num',c:"高三・階乘",t:`${n}! = ?`,a:ans,h:`${n}! = ${n}×${n-1}×...×1`,s:`= <b>${ans}</b>`,v:''}},
-  (sc=1)=>{let a1=r(1,10),d=r(1,5),n=r(5,15),sn=n*a1+n*(n-1)*d/2;return{mode:'num',c:"高三・數列求和",t:`等差數列 a₁=${a1}，d=${d}，前 ${n} 項和 S = ?`,a:sn,h:`S = n×a₁ + n(n-1)d/2`,s:`= <b>${sn}</b>`,v:''}},
-  (sc=1)=>{let a=r(1,5),b=r(1,5);let det=a*b-0;return{mode:'num',c:"高三・矩陣行列式",t:`矩陣 |${a} 0; 0 ${b}| 的行列式 = ?`,a:a*b,h:`2×2 行列式 = ad - bc`,s:`= ${a}×${b} - 0 = <b>${a*b}</b>`,v:''}},
+  (sc=1)=>{const TAB={0:['0','1','0'],30:['1/2','√3/2','√3/3'],45:['√2/2','√2/2','1'],60:['√3/2','1/2','√3'],90:['1','0','不存在'],120:['√3/2','-1/2','-√3'],135:['√2/2','-√2/2','-1'],150:['1/2','-√3/2','-√3/3'],180:['0','-1','0'],210:['-1/2','-√3/2','√3/3'],225:['-√2/2','-√2/2','1'],240:['-√3/2','-1/2','√3'],270:['-1','0','不存在'],300:['-√3/2','1/2','-√3'],315:['-√2/2','√2/2','-1'],330:['-1/2','√3/2','-√3/3']};const angs=Object.keys(TAB);const a=pk(angs),fi=r(0,2),fn=['sin','cos','tan'][fi];return{mode:'text',c:"高一・三角函數特殊角",t:`${fn} ${a}° = ?`,a:TAB[a][fi],h:`特殊角的 ${fn} 值；可先判斷象限決定正負號`,s:`${fn} ${a}° = <b>${TAB[a][fi]}</b>`,v:''}},
+  (sc=1)=>{let a=r(1,6),b=r(-9,9),c=r(-9,9);let disc=b*b-4*a*c;const ask=Math.random()<0.45;if(ask){return{mode:'choice',c:"國三・判別式與根",t:`${a}x² ${b>=0?'+ '+b:'− '+(-b)}x ${c>=0?'+ '+c:'− '+(-c)} = 0 有幾個實數根？`,a:disc>0?'兩個相異實根':(disc===0?'一個重根':'沒有實數根'),o:['兩個相異實根','一個重根','沒有實數根','無法判斷'],h:`先算判別式 D = b²−4ac = ${b*b} − ${4*a*c} = ${disc}`,s:`D = ${disc} ${disc>0?'> 0 → 兩個相異實根':(disc===0?'= 0 → 一個重根':'&lt; 0 → 沒有實數根')}`,v:''};}return{mode:'num',c:"國三・判別式",t:`${a}x² ${b>=0?'+ '+b:'− '+(-b)}x ${c>=0?'+ '+c:'− '+(-c)} = 0 的判別式 D = ?`,a:disc,h:`D = b²−4ac = ${b}² − 4×${a}×${c}`,s:`${b*b} − ${4*a*c} = <b>${disc}</b>`,v:''}},
+  (sc=1)=>{let x1=r(-9,9),y1=r(-9,9),x2=r(-9,9),y2=r(-9,9);while(x1===x2&&y1===y2){x2=r(-9,9);y2=r(-9,9);}const kind=Math.random();if(kind<0.35){return{mode:'text',c:"國三・中點座標",t:`A(${x1}, ${y1}) 與 B(${x2}, ${y2}) 的中點座標是？（格式：x,y）`,a:`${(x1+x2)/2},${(y1+y2)/2}`,h:`中點 = ((x₁+x₂)/2, (y₁+y₂)/2)`,s:`中點 = <b>(${(x1+x2)/2}, ${(y1+y2)/2})</b>`,v:''};}let d=Number(Math.sqrt((x2-x1)**2+(y2-y1)**2).toFixed(2));return{mode:'num',c:"國三・兩點距離",t:`A(${x1}, ${y1}) 與 B(${x2}, ${y2}) 的距離是？（到小數第二位）`,a:d,h:`d = √[(x₂−x₁)² + (y₂−y₁)²] = √[${(x2-x1)**2} + ${(y2-y1)**2}]`,s:`√${(x2-x1)**2+(y2-y1)**2} ≈ <b>${d}</b>`,v:''}},
+  (sc=1)=>{const kind=r(1,3);if(kind===1){const n=r(2,6),co=r(2,9);return{mode:'text',c:"高三・微分（冪次法則）",t:`f(x) = ${co}x<sup>${n}</sup>，求 f′(x) = ?<br>（格式範例：12x^3）`,a:`${co*n}x^${n-1}`,h:`冪次法則：d/dx(x^n) = n·x^(n−1)，係數照乘`,s:`f′(x) = ${co}×${n}·x^${n-1} = <b>${co*n}x^${n-1}</b>`,v:''};}if(kind===2){const a=r(2,8),b=r(2,9),c=r(1,9),x0=r(1,5);const ans=2*a*x0+b;return{mode:'num',c:"高三・微分求切線斜率",t:`f(x) = ${a}x² + ${b}x + ${c}，求曲線在 x = ${x0} 處的切線斜率 f′(${x0}) = ?`,a:ans,h:`f′(x) = ${2*a}x + ${b}，再代入 x = ${x0}`,s:`${2*a}×${x0} + ${b} = <b>${ans}</b>`,v:''};}const a2=r(2,6),b2=r(2,9);const ansX=Number((-b2/(2*a2)).toFixed(2));return{mode:'num',c:"高三・微分求極值",t:`f(x) = ${a2}x² ${b2>=0?'+ '+b2:'− '+(-b2)}x 的最小值發生在 x = ?（到小數第二位）`,a:ansX,h:`令 f′(x) = ${2*a2}x + ${b2} = 0 解 x`,s:`x = −${b2} ÷ ${2*a2} = <b>${ansX}</b>`,v:''}},
+  (sc=1)=>{let a1=r(1,10),d=r(1,5),n=r(5,15),sn=n*a1+n*(n-1)*d/2;return{mode:'num',c:"高二・等差級數和",t:`等差數列 a₁=${a1}，d=${d}，前 ${n} 項和 S = ?`,a:sn,h:`S = n×a₁ + n(n-1)d/2`,s:`= <b>${sn}</b>`,v:''}},
+  (sc=1)=>{const a=r(-9,12),b=r(-9,12),c=r(-9,12),d=r(-9,12);const det=a*d-b*c;return{mode:'num',c:"高二・矩陣行列式",t:`矩陣 A = [ ${a}　${b} ; ${c}　${d} ] 的行列式 |A| = ?`,a:det,h:`2×2 行列式 = ad − bc = (${a})(${d}) − (${b})(${c})`,s:`${a*d} − ${b*c} = <b>${det}</b>`,v:''}},
   // === 小四補充（index 42-44） ===
-  (sc=1)=>{let a=r(10,sc*30+50),b=r(10,sc*20+30),x=Math.round(a/10)*10;return{mode:'num',c:"小四・四捨五入",t:`將 <b>${a}</b> 四捨五入到十位，結果是多少？`,a:x,h:`看個位數，≥5 就進位，<5 就捨去`,s:`${a} → <b>${x}</b>`,v:card(`${a} 的個位是 ${a%10}`,`四捨五入 = ?`)}},
+  (sc=1)=>{let a=r(10,sc*30+50),b=r(10,sc*20+30),x=Math.round(a/10)*10;return{mode:'num',c:"小四・四捨五入",t:`將 <b>${a}</b> 四捨五入到十位，結果是多少？`,a:x,h:`看個位數，≥5 就進位，&lt;5 就捨去`,s:`${a} → <b>${x}</b>`,v:card(`${a} 的個位是 ${a%10}`,`四捨五入 = ?`)}},
   (sc=1)=>{let a=r(10,sc*20+40),b=r(1,sc*5+9),x=Number((a+b/10).toFixed(1)),y=r(1,sc*5+9),z=Number((x+y/10).toFixed(1));let ans=Number((x+z).toFixed(1));return{mode:'num',c:"小四・小數加減",t:`計算 <b>${x} + ${z}</b> = ?`,a:ans,h:`先對齊小數點再相加`,s:`${x} + ${z} = <b>${ans}</b>`,v:card(`${x} + ${z}`,`= ?`)}},
-  (sc=1)=>{let a=r(12,sc*20+36),factors=[];for(let i=2;i<=a;i++)if(a%i===0)factors.push(i);let b=pk(factors);let g=function gcd(x,y){return y?gcd(y,x%y):x;}(a,b);return{mode:'num',c:"小四・因數與倍數",t:`<b>${a}</b> 和 <b>${b}</b> 的最大公因數是多少？`,a:g,h:`分別列出兩數的因數，找最大的共同因數`,s:`GCD(${a}, ${b}) = <b>${g}</b>`,v:card(`${a} 和 ${b}`,`最大公因數 = ?`)}},
+  (sc=1)=>{function gcd(x,y){return y?gcd(y,x%y):x;}const g0=pk([2,3,4,6,8,9,12]),m=r(2,9),n=r(2,11);let a=g0*m,b=g0*n;if(a===b)b=g0*(n+1);const g=gcd(a,b);const ask=Math.random()<0.4;if(ask){const l=a*b/g;return{mode:'num',c:"小五・最小公倍數",t:`<b>${a}</b> 和 <b>${b}</b> 的最小公倍數是多少？`,a:l,h:`用短除法先找出公因數，或用 兩數相乘 ÷ 最大公因數`,s:`${a} × ${b} ÷ ${g} = <b>${l}</b>`,v:card(`${a} 和 ${b}`,`最小公倍數 = ?`)};}return{mode:'num',c:"小五・最大公因數",t:`<b>${a}</b> 和 <b>${b}</b> 的最大公因數是多少？`,a:g,h:`分別列出兩數的因數，找最大的共同因數`,s:`GCD(${a}, ${b}) = <b>${g}</b>`,v:card(`${a} 和 ${b}`,`最大公因數 = ?`)}},
   // === 小六補充（index 45-50） ===
-  (sc=1)=>{let rad=r(3,sc*4+8),ans=Number((2*rad*3.14).toFixed(2));return{mode:'num',c:"小六・圓周長",t:`圓的半徑為 <b>${rad} 公分</b>，圓周長是多少公分？（圓周率 3.14）`,a:ans,h:`圓周長 = 2 × 半徑 × 3.14`,s:`2 × ${rad} × 3.14 = <b>${ans}</b> 公分`,v:card(`半徑 ${rad} cm`,`周長 = ?`)}},
+  (sc=1)=>{const rad=r(3,sc*8+18),dia=rad*2,useD=Math.random()<0.45,ans=Number((2*rad*3.14).toFixed(2));return{mode:'num',c:"小六・圓周長",t:useD?`圓的<b>直徑</b>為 <b>${dia} 公分</b>，圓周長是多少公分？（圓周率 3.14）`:`圓的半徑為 <b>${rad} 公分</b>，圓周長是多少公分？（圓周率 3.14）`,a:ans,h:useD?`圓周長 = 直徑 × 3.14 = ${dia} × 3.14`:`圓周長 = 2 × 半徑 × 3.14`,s:`${dia} × 3.14 = <b>${ans}</b> 公分`,v:svgCircum(rad,useD)}},
   (sc=1)=>{let a=r(12,sc*20+48),b=r(8,sc*15+36);let g=function gcd(x,y){return y?gcd(y,x%y):x;}(a,b);let l=a*b/g;return{mode:'num',c:"小六・最小公倍數",t:`<b>${a}</b> 和 <b>${b}</b> 的最小公倍數是多少？`,a:l,h:`LCM = 兩數相乘 ÷ 最大公因數`,s:`${a} × ${b} ÷ ${g} = <b>${l}</b>`,v:card(`${a} 和 ${b}`,`最小公倍數 = ?`)}},
-  (sc=1)=>{let rad=r(4,sc*5+10),deg=pk([30,45,60,90,120,180,270]),ans=Number((3.14*rad*rad*deg/360).toFixed(2));return{mode:'num',c:"小六・扇形面積",t:`半徑 <b>${rad} 公分</b>、圓心角 <b>${deg}°</b> 的扇形，面積是多少平方公分？（π≈3.14，到小數第二位）`,a:ans,h:`扇形面積 = π × r² × (角度/360)`,s:`3.14 × ${rad}² × ${deg}/360 = <b>${ans}</b>`,v:card(`半徑${rad}cm，圓心角${deg}°`,`面積 = ?`)}},
+  (sc=1)=>{let rad=r(4,sc*5+10),deg=pk([30,45,60,90,120,180,270]),ans=Number((3.14*rad*rad*deg/360).toFixed(2));return{mode:'num',c:"小六・扇形面積",t:`半徑 <b>${rad} 公分</b>、圓心角 <b>${deg}°</b> 的扇形，面積是多少平方公分？（π≈3.14，到小數第二位）`,a:ans,h:`扇形面積 = π × r² × (角度/360)`,s:`3.14 × ${rad}² × ${deg}/360 = <b>${ans}</b>`,v:svgSector(rad,deg)}},
   (sc=1)=>{let a=r(2,sc*3+5),b=r(3,sc*4+8),c=a*b,d=r(2,sc*2+4);let ans=c*d;return{mode:'num',c:"小六・比例問題",t:`甲和乙的比是 <b>${a}：${b}</b>。若甲有 <b>${a*d} 個</b>，乙有幾個？`,a:b*d,h:`甲 ÷ ${a} = ${d}，乙 = ${b} × ${d}`,s:`乙 = ${b} × ${d} = <b>${b*d}</b> 個`,v:card(`${a}：${b} = ${a*d}：?`,`? = ?`)}},
   (sc=1)=>{let sp=r(40,sc*20+80),dist=r(100,sc*100+300),ans=Number((dist/sp).toFixed(2));return{mode:'num',c:"小六・速率進階",t:`飛空艇以時速 <b>${sp} 公里</b>飛行 <b>${dist} 公里</b>，需要幾小時？（到小數第二位）`,a:ans,h:`時間 = 距離 ÷ 速率`,s:`${dist} ÷ ${sp} = <b>${ans}</b> 小時`,v:card(`距離 ${dist}km，時速 ${sp}km/h`,`時間 = ?`)}},
-  (sc=1)=>{let n=r(2,sc+3),d=r(2,sc+4),n2=r(2,sc+3),d2=r(2,sc+4);let num=n*n2,den=d*d2,g=function gcd(x,y){return y?gcd(y,x%y):x;}(num,den);let sn=num/g,sd=den/g,ans=fracStr(sn,sd);return{mode:'text',c:"小六・分數乘法",t:`計算 <b>${n}/${d} × ${n2}/${d2}</b> = ?（最簡分數${sd===1?'，若為整數直接寫整數':''}）`,a:ans,h:`分子乘分子，分母乘分母，再約分`,s:`(${n}×${n2})/(${d}×${d2}) = ${num}/${den} = <b>${ans}</b>`,v:''}}
+  (sc=1)=>{function gcd(x,y){return y?gcd(y,x%y):x;}
+    // 真分數：分子一定小於分母，避免出現 2/2 這種等於 1 的題目
+    const d=pk([3,4,5,6,7,8,9,10,12]),n=r(1,d-1);
+    const d2=pk([3,4,5,6,7,8,9,10,12]),n2=r(1,d2-1);
+    const div=Math.random()<0.35;
+    let num,den,label;
+    if(div){num=n*d2;den=d*n2;label=`${n}/${d} ÷ ${n2}/${d2}`;}
+    else{num=n*n2;den=d*d2;label=`${n}/${d} × ${n2}/${d2}`;}
+    const g=gcd(num,den),sn=num/g,sd=den/g,ans=fracStr(sn,sd);
+    return{mode:'text',c:div?"小六・分數除法":"小六・分數乘法",t:`計算 <b>${label}</b> = ?（最簡分數${sd===1?'，若為整數直接寫整數':''}）`,a:ans,h:div?`除以一個分數等於乘以它的倒數：${n}/${d} × ${d2}/${n2}`:`分子乘分子，分母乘分母，再約分`,s:`= ${num}/${den} = <b>${ans}</b>`,v:''}},
+  // === index 51～53：補足高二、高三 ===
+  (sc=1)=>{const a1=r(-9,12),a2=r(-9,12),b1=r(-9,12),b2=r(-9,12);const kind=r(1,3);if(kind===1){return{mode:'num',c:"高二・向量內積",t:`向量 ā = (${a1}, ${a2})、b̄ = (${b1}, ${b2})，求內積 ā·b̄ = ?`,a:a1*b1+a2*b2,h:`ā·b̄ = a₁b₁ + a₂b₂ = ${a1}×${b1} + ${a2}×${b2}`,s:`${a1*b1} + ${a2*b2} = <b>${a1*b1+a2*b2}</b>`,v:''};}if(kind===2){const tri=pk([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);return{mode:'num',c:"高二・向量長度",t:`向量 ā = (${tri[0]}, ${tri[1]})，求 |ā| = ?`,a:tri[2],h:`|ā| = √(a₁² + a₂²) = √(${tri[0]*tri[0]} + ${tri[1]*tri[1]})`,s:`√${tri[0]*tri[0]+tri[1]*tri[1]} = <b>${tri[2]}</b>`,v:''};}const k=r(2,9);return{mode:'choice',c:"高二・向量垂直判定",t:`向量 ā = (${k}, ${k+1}) 與 b̄ = (${-(k+1)}, ${k})，兩者的關係是？`,a:"互相垂直",o:["互相垂直","互相平行","方向相同","無法判斷"],h:`算內積：${k}×${-(k+1)} + ${k+1}×${k} = 0，內積為 0 代表垂直`,s:`ā·b̄ = 0 → <b>互相垂直</b>`,v:''}},
+  (sc=1)=>{const kind=r(1,2);if(kind===1){const a=r(2,9),b=r(1,9),c=r(1,9),x0=r(1,6);const ans=a*x0*x0+b*x0+c;return{mode:'num',c:"高三・函數極限",t:`求 lim<sub>x→${x0}</sub> (${a}x² ${b>=0?'+ '+b:'− '+(-b)}x ${c>=0?'+ '+c:'− '+(-c)}) = ?`,a:ans,h:`多項式函數連續，可直接把 x = ${x0} 代入`,s:`${a}×${x0*x0} + ${b}×${x0} + ${c} = <b>${ans}</b>`,v:''};}const m=r(2,9);return{mode:'num',c:"高三・極限（因式消去）",t:`求 lim<sub>x→${m}</sub> (x² − ${m*m}) / (x − ${m}) = ?`,a:2*m,h:`分子可因式分解為 (x−${m})(x+${m})，約掉 (x−${m}) 後代入`,s:`lim (x+${m}) = ${m}+${m} = <b>${2*m}</b>`,v:''}},
+  (sc=1)=>{const n=r(1,4),co=r(2,6),up=r(1,4);const F=x=>co*Math.pow(x,n+1)/(n+1);const ans=Number((F(up)-F(0)).toFixed(2));return{mode:'num',c:"高三・定積分",t:`計算定積分 ∫<sub>0</sub><sup>${up}</sup> ${co}x<sup>${n}</sup> dx = ?（到小數第二位）`,a:ans,h:`先求反導函數 ${co}x^${n+1}/${n+1}，再代入上下限相減`,s:`[${co}x^${n+1}/${n+1}] 從 0 到 ${up} = <b>${ans}</b>`,v:''}}
 ];
 
 
@@ -1009,6 +1471,198 @@ function makeEngSpell(catKey,label,full=false){
   return{mode:'spell',c:label+'（單字拼寫）',voice:w,t:`<div style="font-size:40px">${item.e}</div>請拼出「<b>${item.zh}</b>」的完整英文單字：<br><span style="font-size:15px;color:#94A3B8">提示：${w[0]} 開頭、${w[w.length-1]} 結尾（共 ${w.length} 字母）</span>`,a:w,h:`開頭是 <b>${w[0]}</b>，聽發音把單字拼出來！`,s:`正確拼法是 <b>${w}</b>（${item.zh}）`,v:''};
 }
 
+// ================= 國高中英語題庫：真正的中學程度 =================
+const HS_ENG={
+  // ---- 國三：關係代名詞、完成式、被動、間接問句 ----
+  j3_grammar:[
+    {q:'The girl ___ is wearing a red dress is my cousin.',a:'who',o:['who','which','whose','whom'],h:'先行詞 the girl 是人，且在子句中當主詞 → who'},
+    {q:'This is the house ___ roof was damaged by the typhoon.',a:'whose',o:['whose','which','who','that'],h:'表示「房子的屋頂」，所有格關係代名詞用 whose'},
+    {q:'I have lived here ___ 2015.',a:'since',o:['since','for','from','in'],h:'since + 時間點；for + 一段時間'},
+    {q:'She has studied English ___ five years.',a:'for',o:['for','since','during','at'],h:'for + 一段時間（five years）'},
+    {q:'The window ___ by the boys yesterday.',a:'was broken',o:['was broken','broke','is broken','has broken'],h:'窗戶被打破＝被動語態，yesterday 用過去式 → was + p.p.'},
+    {q:'Do you know ___ ?',a:'where he lives',o:['where he lives','where does he live','where he live','where lives he'],h:'間接問句用「疑問詞 + 主詞 + 動詞」，不倒裝'},
+    {q:'I don\'t know ___ she will come or not.',a:'whether',o:['whether','that','what','which'],h:'whether … or not 表示「是否」'},
+    {q:'He asked me ___ I had finished my homework.',a:'if',o:['if','that','what','which'],h:'間接問句中「是否」可用 if 或 whether'},
+    {q:'Neither John ___ Mary was at the party.',a:'nor',o:['nor','or','and','but'],h:'neither … nor … 表示「兩者皆不」'},
+    {q:'Not only Tom but also his brothers ___ good at math.',a:'are',o:['are','is','was','be'],h:'not only A but also B 的動詞跟 B（his brothers）一致'},
+    {q:'The movie was ___ boring that I fell asleep.',a:'so',o:['so','such','very','too'],h:'so + 形容詞 + that；such + a/an + 形容詞 + 名詞 + that'},
+    {q:'It was ___ an exciting game that everyone cheered.',a:'such',o:['such','so','very','too'],h:'such + a/an + 形容詞 + 名詞 + that'},
+    {q:'He is the only student ___ passed the exam.',a:'that',o:['that','who','which','whose'],h:'先行詞被 the only / the first / 最高級修飾時，關係代名詞慣用 that'},
+    {q:'My father has ___ to Japan three times.',a:'been',o:['been','gone','went','being'],h:'have been to = 曾經去過（已回來）；have gone to = 去了還沒回來'},
+    {q:'The letter ___ last week has not arrived yet.',a:'sent',o:['sent','sending','sends','to send'],h:'信「被寄出」，用過去分詞 sent 作後位修飾'},
+    {q:'If it ___ tomorrow, we will cancel the trip.',a:'rains',o:['rains','will rain','rained','is raining'],h:'表條件的副詞子句用現在式代替未來式'},
+    {q:'She is used to ___ up early.',a:'getting',o:['getting','get','got','gets'],h:'be used to + V-ing（習慣於）；used to + V（過去習慣）'},
+    {q:'I would rather ___ at home than go out tonight.',a:'stay',o:['stay','to stay','staying','stayed'],h:'would rather + 原形動詞 + than + 原形動詞'}
+  ],
+  // ---- 高一：關係子句、時態、被動、動名詞不定詞、比較 ----
+  h1_grammar:[
+    {q:'The reason ___ he was late is still unknown.',a:'why',o:['why','which','where','when'],h:'先行詞是 reason，用關係副詞 why'},
+    {q:'2020 was the year ___ the pandemic began.',a:'when',o:['when','which','where','why'],h:'先行詞是時間 the year，用關係副詞 when'},
+    {q:'This is the village ___ I grew up.',a:'where',o:['where','which','that','when'],h:'先行詞是地點且子句不缺主受詞，用 where'},
+    {q:'___ he said surprised everyone.',a:'What',o:['What','That','Which','Who'],h:'what = the thing which，本身帶先行詞，引導名詞子句當主詞'},
+    {q:'By the time we arrived, the movie ___ already started.',a:'had',o:['had','has','have','was'],h:'過去的過去 → 過去完成式 had + p.p.'},
+    {q:'He ___ English for ten years before he moved abroad.',a:'had studied',o:['had studied','has studied','studied','was studying'],h:'在過去某時間點之前已完成，用過去完成式'},
+    {q:'The project ___ by the end of this month.',a:'will be finished',o:['will be finished','will finish','is finishing','has finished'],h:'專案「被完成」→ 未來式被動 will be + p.p.'},
+    {q:'I remember ___ him somewhere before.',a:'meeting',o:['meeting','to meet','met','meets'],h:'remember + V-ing 記得做過；remember + to V 記得要去做'},
+    {q:'Don\'t forget ___ the door when you leave.',a:'to lock',o:['to lock','locking','locked','lock'],h:'forget + to V 忘記要去做（還沒做）'},
+    {q:'He stopped ___ because the doctor warned him.',a:'smoking',o:['smoking','to smoke','smoke','smoked'],h:'stop + V-ing 停止做某事；stop + to V 停下來去做別的事'},
+    {q:'The harder you work, ___ you will get.',a:'the more',o:['the more','more','the most','much more'],h:'The + 比較級…, the + 比較級… 表示「越…越…」'},
+    {q:'This question is ___ difficult than that one.',a:'far more',o:['far more','very more','so more','too more'],h:'修飾比較級用 much / far / even / a lot，不用 very'},
+    {q:'She is one of the ___ students in our class.',a:'smartest',o:['smartest','smarter','smart','most smart'],h:'one of the + 最高級 + 複數名詞'},
+    {q:'My teacher made me ___ the essay again.',a:'rewrite',o:['rewrite','to rewrite','rewriting','rewrote'],h:'使役動詞 make / let / have + 受詞 + 原形動詞'},
+    {q:'I had my bike ___ yesterday.',a:'repaired',o:['repaired','repair','repairing','to repair'],h:'have + 物 + p.p. 表示「請人把某物…」'},
+    {q:'I saw him ___ the street when the accident happened.',a:'crossing',o:['crossing','cross to','to cross','crossed'],h:'感官動詞 see + 受詞 + V-ing 強調當時正在進行'},
+    {q:'Hardly ___ I sat down when the phone rang.',a:'had',o:['had','have','did','was'],h:'Hardly had + 主詞 + p.p. … when …（一…就…），否定副詞置首要倒裝'},
+    {q:'The number of students ___ increasing every year.',a:'is',o:['is','are','were','have been'],h:'the number of + 複數名詞 視為單數；a number of 才當複數'},
+    {q:'Each of the boys ___ a different opinion.',a:'has',o:['has','have','having','are having'],h:'each of + 複數名詞，動詞用單數'},
+    {q:'It is important that he ___ on time.',a:'be',o:['be','is','was','will be'],h:'important/necessary/essential 後的 that 子句用 (should) + 原形動詞'}
+  ],
+  // ---- 高二：假設語氣、倒裝、分詞構句、名詞子句 ----
+  h2_grammar:[
+    {q:'If I ___ you, I would accept the offer.',a:'were',o:['were','am','was','will be'],h:'與現在事實相反的假設，be 動詞一律用 were'},
+    {q:'If she had studied harder, she ___ the exam.',a:'would have passed',o:['would have passed','would pass','will pass','passed'],h:'與過去事實相反：If + had p.p., 主詞 + would have + p.p.'},
+    {q:'I wish I ___ more time to finish it.',a:'had',o:['had','have','will have','would have'],h:'wish + 過去式表示與現在事實相反的願望'},
+    {q:'He talks as if he ___ everything.',a:'knew',o:['knew','knows','has known','will know'],h:'as if + 過去式，表示與現在事實相反'},
+    {q:'Were I rich, I ___ around the world.',a:'would travel',o:['would travel','will travel','traveled','had traveled'],h:'省略 If 時把 were 移到句首，形成倒裝'},
+    {q:'Never ___ such a beautiful sunset before.',a:'have I seen',o:['have I seen','I have seen','did I saw','I saw'],h:'否定副詞 Never 置句首，助動詞要移到主詞前面'},
+    {q:'Not until he apologized ___ forgive him.',a:'did she',o:['did she','she did','she would','would she not'],h:'Not until 置句首，主要子句要倒裝'},
+    {q:'Only after the war ___ the truth.',a:'did people learn',o:['did people learn','people learned','people did learn','learned people'],h:'Only + 副詞片語置首，主要子句倒裝'},
+    {q:'___ in 1990, the bridge is still in good condition.',a:'Built',o:['Built','Building','To build','Build'],h:'分詞構句：橋「被建造」，用過去分詞 Built'},
+    {q:'___ the exam, she felt relieved.',a:'Having finished',o:['Having finished','Finishing','Finished','To finish'],h:'動作先完成再發生後句，用完成式分詞 Having + p.p.'},
+    {q:'___ it was raining, we decided to stay home.',a:'Since',o:['Since','Despite','Although','Unless'],h:'Since 在此表示「既然、因為」，引導原因子句'},
+    {q:'___ his illness, he still went to work.',a:'Despite',o:['Despite','Although','However','Because'],h:'Despite / In spite of + 名詞；Although + 子句'},
+    {q:'___ he was tired, he kept working.',a:'Although',o:['Although','Despite','In spite of','Because of'],h:'Although + 完整子句；Despite + 名詞片語'},
+    {q:'The fact ___ he lied shocked us all.',a:'that',o:['that','which','what','whether'],h:'同位語子句用 that，說明 the fact 的內容'},
+    {q:'___ wins the race will receive the prize.',a:'Whoever',o:['Whoever','Whomever','Whatever','However'],h:'複合關係代名詞 Whoever = anyone who，在子句中當主詞'},
+    {q:'He gave the book to ___ needed it most.',a:'whoever',o:['whoever','whomever','whatever','whichever'],h:'whoever 在子句中當主詞，不受前面介系詞影響'},
+    {q:'It was not until midnight ___ he came home.',a:'that',o:['that','when','which','then'],h:'It was not until … that … 為強調句型'},
+    {q:'Had it not been for your help, I ___ failed.',a:'would have',o:['would have','will have','would','had'],h:'Had it not been for = If it had not been for（若非）'},
+    {q:'So tired ___ that he fell asleep instantly.',a:'was he',o:['was he','he was','did he','he did'],h:'So + 形容詞置句首時要倒裝'},
+    {q:'No sooner had he arrived ___ it started to rain.',a:'than',o:['than','when','then','that'],h:'No sooner … than …；Hardly … when …（一…就…）'}
+  ],
+  // ---- 高三：進階字彙辨析、片語、慣用語 ----
+  h3_vocab:[
+    {q:'The government decided to ___ the old law and create a new one.',a:'abolish',o:['abolish','establish','maintain','preserve'],h:'abolish 廢除；establish 建立；maintain 維持；preserve 保存'},
+    {q:'Scientists are trying to ___ the cause of the disease.',a:'identify',o:['identify','ignore','imitate','imply'],h:'identify 辨識出；ignore 忽視；imitate 模仿；imply 暗示'},
+    {q:'His argument was so ___ that nobody could refute it.',a:'convincing',o:['convincing','confusing','concerning','conflicting'],h:'convincing 有說服力的'},
+    {q:'The company offers ___ benefits to attract talent.',a:'generous',o:['generous','genuine','generic','gentle'],h:'generous benefits 優渥的福利'},
+    {q:'She showed great ___ in dealing with the crisis.',a:'competence',o:['competence','competition','complaint','compliment'],h:'competence 能力；competition 競爭；compliment 稱讚'},
+    {q:'The witness gave a ___ account of what happened.',a:'detailed',o:['detailed','detached','determined','deteriorated'],h:'a detailed account 詳盡的描述'},
+    {q:'Air pollution has a negative ___ on public health.',a:'impact',o:['impact','impression','import','improvement'],h:'have an impact on 對…有影響'},
+    {q:'We must take ___ measures to prevent further damage.',a:'immediate',o:['immediate','immense','immune','immortal'],h:'immediate measures 立即的措施'},
+    {q:'The two countries finally reached an ___ after long talks.',a:'agreement',o:['agreement','argument','arrangement','advertisement'],h:'reach an agreement 達成協議'},
+    {q:'His behavior was totally ___ with what he had promised.',a:'inconsistent',o:['inconsistent','independent','indifferent','inevitable'],h:'be inconsistent with 與…不一致'},
+    {q:'Poverty remains a ___ problem in many regions.',a:'persistent',o:['persistent','permanent','personal','peculiar'],h:'persistent problem 持續存在的問題'},
+    {q:'The new policy aims to ___ economic growth.',a:'stimulate',o:['stimulate','simulate','situate','saturate'],h:'stimulate 刺激、促進；simulate 模擬；situate 使位於；saturate 使飽和'},
+    {q:'She was ___ for her outstanding contribution to science.',a:'recognized',o:['recognized','recommended','recorded','recovered'],h:'be recognized for 因…而受到肯定'},
+    {q:'The data ___ that the theory may be wrong.',a:'suggests',o:['suggests','suggest to','is suggesting to','suggested of'],h:'data 在此視為單數集合名詞，suggest that 表示「顯示」'},
+    {q:'We should ___ between facts and opinions.',a:'distinguish',o:['distinguish','extinguish','diminish','demolish'],h:'distinguish A from B / between A and B 區分'}
+  ],
+  h3_idiom:[
+    {q:'After months of practice, the skill finally became ___ to him.',a:'second nature',o:['second nature','a piece of mind','cold feet','the last straw'],h:'second nature 第二天性、駕輕就熟'},
+    {q:'Don\'t worry, the exam will be ___ for someone as prepared as you.',a:'a piece of cake',o:['a piece of cake','a hot potato','a white elephant','a red herring'],h:'a piece of cake 輕而易舉'},
+    {q:'He got ___ right before the performance and almost quit.',a:'cold feet',o:['cold feet','a big head','a green thumb','an open mind'],h:'get cold feet 臨陣退縮'},
+    {q:'Missing the deadline was ___ ; the client cancelled the contract.',a:'the last straw',o:['the last straw','a blessing in disguise','a close call','food for thought'],h:'the last straw 壓垮駱駝的最後一根稻草'},
+    {q:'Losing that job turned out to be ___ — he found a better one.',a:'a blessing in disguise',o:['a blessing in disguise','a wild goose chase','a slap in the face','a thorn in the side'],h:'a blessing in disguise 因禍得福'},
+    {q:'Let\'s ___ and discuss the real issue.',a:'cut to the chase',o:['cut to the chase','beat around the bush','spill the beans','take a rain check'],h:'cut to the chase 直接講重點；beat around the bush 拐彎抹角'},
+    {q:'She accidentally ___ about the surprise party.',a:'spilled the beans',o:['spilled the beans','broke the ice','hit the books','called it a day'],h:'spill the beans 洩漏秘密'},
+    {q:'He always ___ before an important exam.',a:'hits the books',o:['hits the books','hits the road','hits the roof','hits the sack'],h:'hit the books 用功讀書；hit the sack 上床睡覺'},
+    {q:'The project is ___ ; we have no budget left.',a:'on hold',o:['on hold','on purpose','on edge','on end'],h:'on hold 暫停、擱置'},
+    {q:'I can\'t make it tonight — can I ___ ?',a:'take a rain check',o:['take a rain check','take it easy','take the lead','take for granted'],h:'take a rain check 改天再約'},
+    {q:'Stop ___ ; just tell me what happened.',a:'beating around the bush',o:['beating around the bush','pulling my leg','breaking the ice','keeping in touch'],h:'beat around the bush 拐彎抹角'},
+    {q:'Don\'t ___ your parents\' support for granted.',a:'take',o:['take','make','get','put'],h:'take … for granted 視…為理所當然'},
+    {q:'The new manager ___ the company after the scandal.',a:'turned around',o:['turned around','turned down','turned up','turned in'],h:'turn around 使好轉；turn down 拒絕；turn up 出現'},
+    {q:'He ___ the job offer because the salary was too low.',a:'turned down',o:['turned down','turned up','turned out','turned over'],h:'turn down 拒絕'},
+    {q:'The meeting was ___ until next Monday.',a:'put off',o:['put off','put on','put up','put out'],h:'put off 延期；put up with 忍受；put out 熄滅'}
+  ],
+  // ---- 高三：克漏字（同一段短文挖三個空） ----
+  h3_cloze:[
+    {
+      passage:'Reading is one of the most valuable habits a person can develop. It not only ___1___ our vocabulary but also broadens our perspective. Many successful people ___2___ their achievements to the books they read. ___3___ the rise of social media, reading long texts has become increasingly rare among teenagers.',
+      items:[
+        {n:1,a:'expands',o:['expands','expand','expanding','to expand'],h:'主詞 It 為單數，且 not only…but also 連接兩個動詞，與 broadens 一致'},
+        {n:2,a:'attribute',o:['attribute','contribute','distribute','tribute'],h:'attribute A to B 把 A 歸因於 B'},
+        {n:3,a:'With',o:['With','Although','Because','Despite of'],h:'With + 名詞片語表示「隨著…」；Despite of 是錯誤用法'}
+      ]
+    },
+    {
+      passage:'Climate change is no longer a distant threat. Rising sea levels ___1___ coastal cities around the world. Scientists warn that ___2___ we act now, the damage may become irreversible. Governments are therefore ___3___ under pressure to cut carbon emissions.',
+      items:[
+        {n:1,a:'are threatening',o:['are threatening','is threatening','threatens','has threatened'],h:'主詞 Rising sea levels 是複數'},
+        {n:2,a:'unless',o:['unless','if','because','since'],h:'unless = if…not，「除非我們現在行動」'},
+        {n:3,a:'increasingly',o:['increasingly','increasing','increase','increased'],h:'修飾形容詞片語 under pressure，要用副詞'}
+      ]
+    },
+    {
+      passage:'Artificial intelligence has transformed the way we work. Tasks that once ___1___ hours can now be completed in seconds. However, this convenience ___2___ concerns about job security. Experts suggest that workers ___3___ new skills to stay competitive.',
+      items:[
+        {n:1,a:'took',o:['took','take','taking','has taken'],h:'once 搭配過去式，且關係子句主詞為 Tasks'},
+        {n:2,a:'raises',o:['raises','rises','arises','arouses'],h:'raise 是及物動詞（提出、引起）；rise 是不及物'},
+        {n:3,a:'acquire',o:['acquire','acquires','acquired','to acquire'],h:'suggest that + 主詞 + (should) 原形動詞'}
+      ]
+    },
+    {
+      passage:'Volunteering offers benefits ___1___ go far beyond helping others. Studies show that people who volunteer regularly report higher levels of happiness. ___2___, volunteering helps build social connections. For students, it is also ___3___ valuable experience for future careers.',
+      items:[
+        {n:1,a:'that',o:['that','what','whose','where'],h:'先行詞 benefits 是物，關係代名詞在子句中當主詞'},
+        {n:2,a:'Moreover',o:['Moreover','However','Nevertheless','Otherwise'],h:'前後句意相承遞進，用 Moreover'},
+        {n:3,a:'a',o:['a','an','the','／'],h:'valuable 以子音開頭發音，用 a'}
+      ]
+    }
+  ],
+  // ---- 高三：短文閱讀理解 ----
+  h3_reading:[
+    {
+      passage:'In 1854, a severe cholera outbreak struck London. Most doctors believed the disease spread through "bad air." However, physician John Snow suspected contaminated water. He mapped every case and discovered that nearly all victims had drawn water from a single pump on Broad Street. When the pump handle was removed, new cases dropped sharply. Snow\'s work is now regarded as the foundation of modern epidemiology.',
+      items:[
+        {a:'He mapped where the cases occurred.',o:['He mapped where the cases occurred.','He tested the air quality of London.','He interviewed all the doctors in the city.','He invented a new medicine for cholera.'],q:'How did John Snow find the source of the outbreak?',h:'文中提到 He mapped every case'},
+        {a:'Contaminated water',o:['Contaminated water','Bad air','Rats','Unwashed food'],q:'What did Snow believe caused the disease?',h:'physician John Snow suspected contaminated water'},
+        {a:'Modern epidemiology',o:['Modern epidemiology','Modern surgery','Modern chemistry','Modern pharmacy'],q:'Snow\'s work is considered the foundation of what field?',h:'the foundation of modern epidemiology'}
+      ]
+    },
+    {
+      passage:'Bamboo is one of the fastest-growing plants on Earth. Some species can grow nearly a meter in a single day. Because it reaches full height within months and regrows from its own roots after cutting, bamboo is considered a highly renewable material. It is now widely used for flooring, furniture, and even bicycle frames. Still, critics point out that transporting bamboo over long distances can offset its environmental advantages.',
+      items:[
+        {a:'It regrows from its roots after being cut.',o:['It regrows from its roots after being cut.','It needs very little sunlight.','It can grow underwater.','It never needs to be harvested.'],q:'Why is bamboo considered renewable?',h:'regrows from its own roots after cutting'},
+        {a:'Long-distance transportation',o:['Long-distance transportation','Its weak structure','Its high price','Its short lifespan'],q:'What weakens bamboo\'s environmental benefit?',h:'transporting bamboo over long distances can offset its advantages'},
+        {a:'Nearly one meter',o:['Nearly one meter','About ten meters','Around one centimeter','Three meters'],q:'How much can some bamboo species grow in one day?',h:'grow nearly a meter in a single day'}
+      ]
+    },
+    {
+      passage:'Sleep is often the first thing students sacrifice during exam season. Yet research consistently shows that memory consolidation—the process by which the brain transfers new information into long-term storage—occurs mainly during deep sleep. In one study, students who slept eight hours after studying recalled significantly more than those who stayed up reviewing. The findings suggest that an extra hour of sleep may be more useful than an extra hour of cramming.',
+      items:[
+        {a:'During deep sleep',o:['During deep sleep','While taking the exam','During light exercise','While eating breakfast'],q:'When does memory consolidation mainly occur?',h:'occurs mainly during deep sleep'},
+        {a:'Those who slept eight hours',o:['Those who slept eight hours','Those who stayed up reviewing','Both groups equally','Neither group remembered'],q:'Who recalled more in the study?',h:'students who slept eight hours recalled significantly more'},
+        {a:'Sleep can be more valuable than extra cramming.',o:['Sleep can be more valuable than extra cramming.','Students should never sleep before exams.','Cramming is the best study method.','Exams should be abolished.'],q:'What is the main point of the passage?',h:'an extra hour of sleep may be more useful than an extra hour of cramming'}
+      ]
+    }
+  ]
+};
+// 由資料產生題目的小工具
+function hsEngPick(arr,cat){
+  const d=pk(arr);
+  return{mode:'choice',c:cat,t:d.q,a:d.a,opts:shuf(d.o),h:d.h,s:`${d.h}<br>正確答案：<b>${d.a}</b>`,v:''};
+}
+function hsEngCloze(cat){
+  const p=pk(HS_ENG.h3_cloze), it=pk(p.items);
+  // 要作答的空格用黃底方框標出，其他空格只留灰色編號，一眼就看得出要填哪一個
+  const target=`<span style="display:inline-block;background:#FBBF24;color:#1E293B;font-weight:900;padding:1px 14px;border-radius:6px;margin:0 2px">？${it.n}</span>`;
+  const shown=p.passage
+    .replace(new RegExp(`___${it.n}___`),'@@T@@')
+    .replace(/___(\d)___/g,'<span style="display:inline-block;background:#334155;color:#94A3B8;padding:1px 10px;border-radius:6px;margin:0 2px">$1</span>')
+    .replace('@@T@@',target);
+  return{mode:'choice',c:cat,
+    t:`<div style="font-size:15px;line-height:2.1;text-align:left;background:#1E293B;padding:14px;border-radius:10px;margin-bottom:10px">${shown}</div>`
+      +`請選出 <span style="background:#FBBF24;color:#1E293B;font-weight:900;padding:1px 10px;border-radius:6px">？${it.n}</span> 這一格最適合的答案：`,
+    a:it.a,opts:shuf(it.o),h:it.h,s:`${it.h}<br>正確答案：<b>${it.a}</b>`,v:''};
+}
+function hsEngReading(cat){
+  const p=pk(HS_ENG.h3_reading), it=pk(p.items);
+  return{mode:'choice',c:cat,
+    t:`<div style="font-size:15px;line-height:1.9;text-align:left;background:#1E293B;padding:12px;border-radius:10px;margin-bottom:8px">${p.passage}</div><b>${it.q}</b>`,
+    a:it.a,opts:shuf(it.o),h:it.h,s:`${it.h}<br>正確答案：<b>${it.a}</b>`,v:''};
+}
+
 const ENG_QB=[
   ()=>pk([()=>makeEngChoice('animals','小一英語・可愛動物'),()=>makeEngChoice('colors','小一英語・繽紛顏色'),()=>makeEngChoice('numbers','小一英語・數字'),()=>makeEngChoice('family','小一英語・家人稱呼'),()=>makeEngChoice('shapes','小一英語・形狀'),()=>makeEngChoice('verbs','小一英語・動作')])(),
   ()=>pk([()=>makeEngChoice('colors','小一英語・繽紛顏色'),()=>makeEngChoice('body','小一英語・身體部位'),()=>makeEngSpell('animals','小一英語・動物拼字',false),()=>makeEngChoice('time_words','小一英語・時間'),()=>makeEngSpell('verbs','小一英語・動作拼字',false)])(),
@@ -1025,15 +1679,28 @@ const ENG_QB=[
   ()=>{let d=pk(ENG_TALK.slice(16,45));return{mode:'choice',c:'國一英語・文法',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`${d.h}<br><b>${d.a}</b>`,v:''}},
   ()=>{let d=pk(ENG_TALK.slice(27,50));return{mode:'choice',c:'國二英語・文法句型',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`${d.h}<br><b>${d.a}</b>`,v:''}},
   ()=>pk([()=>makeEngSpell('weather_job','國二英語・進階拼寫',true),()=>makeEngSpell('emotions','國二英語・情緒拼寫',true),()=>makeEngSpell('places','國二英語・地點拼寫',true),()=>makeEngSpell('nature','國二英語・自然拼寫',true),()=>makeEngSpell('time_words','國二英語・時間拼寫',true),()=>makeEngSpell('verbs','國二英語・動詞拼寫',true)])(),
-  ()=>{let d=pk(ENG_TALK.slice(35));return{mode:'choice',c:'國三英語・進階文法',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`${d.h}<br><b>${d.a}</b>`,v:''}},
-  ()=>pk([()=>makeEngSpell('transport','國三英語・進階拼寫',true),()=>makeEngSpell('food','國三英語・食物拼寫',true),()=>makeEngSpell('clothes','國三英語・衣物拼寫',true),()=>makeEngSpell('body','國三英語・身體拼寫',true),()=>makeEngSpell('school','國三英語・學用品拼寫',true),()=>makeEngSpell('animals','國三英語・動物拼寫',true)])(),
-  // === 高中英語（index 16-21） ===
-  ()=>{let d=pk(ENG_TALK.slice(27));return{mode:'choice',c:'高一英語・文法總複習',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`${d.h}<br><b>${d.a}</b>`,v:''}},
-  ()=>pk([()=>makeEngSpell('weather_job','高一英語・進階拼寫',true),()=>makeEngSpell('places','高一英語・地點拼寫',true),()=>makeEngSpell('verbs','高一英語・動詞拼寫',true),()=>makeEngSpell('nature','高一英語・自然拼寫',true),()=>makeEngSpell('time_words','高一英語・時間拼寫',true)])(),
-  ()=>{let d=pk(ENG_TALK.slice(35));return{mode:'choice',c:'高二英語・進階句型',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`${d.h}<br><b>${d.a}</b>`,v:''}},
-  ()=>pk([()=>makeEngSpell('transport','高二英語・交通拼寫',true),()=>makeEngSpell('emotions','高二英語・情緒拼寫',true),()=>makeEngSpell('food','高二英語・食物拼寫',true),()=>makeEngSpell('body','高二英語・身體拼寫',true),()=>makeEngSpell('animals','高二英語・動物拼寫',true),()=>makeEngSpell('clothes','高二英語・衣物拼寫',true)])(),
-  ()=>{let d=pk(ENG_TALK.slice(40));return{mode:'choice',c:'高三英語・高階文法',voice:d.v,t:d.q,a:d.a,opts:shuf(d.opts),h:d.h,s:`${d.h}<br><b>${d.a}</b>`,v:''}},
-  ()=>pk([()=>makeEngSpell('places','高三英語・地點拼寫',true),()=>makeEngSpell('verbs','高三英語・動詞拼寫',true),()=>makeEngSpell('school','高三英語・學用品拼寫',true),()=>makeEngSpell('time_words','高三英語・時間拼寫',true),()=>makeEngSpell('colors','高三英語・顏色拼寫',true),()=>makeEngSpell('shapes','高三英語・形狀拼寫',true)])()
+  // 國三：關係代名詞、完成式、被動、間接問句
+  ()=>hsEngPick(HS_ENG.j3_grammar,'國三英語・文法'),
+  ()=>Math.random()<0.5
+      ? hsEngPick(HS_ENG.j3_grammar,'國三英語・句型')
+      : pk([()=>makeEngSpell('transport','國三英語・進階拼寫',true),()=>makeEngSpell('food','國三英語・食物拼寫',true),()=>makeEngSpell('clothes','國三英語・衣物拼寫',true),()=>makeEngSpell('school','國三英語・學用品拼寫',true)])(),
+  // === 高中英語（index 16-21）：關係子句、假設語氣、倒裝、分詞構句、克漏字、閱讀 ===
+  ()=>hsEngPick(HS_ENG.h1_grammar,'高一英語・文法'),
+  ()=>Math.random()<0.6
+      ? hsEngPick(HS_ENG.h1_grammar,'高一英語・句型應用')
+      : hsEngPick(HS_ENG.h3_vocab,'高一英語・進階字彙'),
+  ()=>hsEngPick(HS_ENG.h2_grammar,'高二英語・進階文法'),
+  ()=>Math.random()<0.5
+      ? hsEngPick(HS_ENG.h2_grammar,'高二英語・假設與倒裝')
+      : hsEngPick(HS_ENG.h3_idiom,'高二英語・片語慣用語'),
+  ()=>{const r3=Math.random();
+      return r3<0.4 ? hsEngCloze('高三英語・克漏字')
+           : r3<0.75 ? hsEngReading('高三英語・閱讀測驗')
+           : hsEngPick(HS_ENG.h3_vocab,'高三英語・學測字彙');},
+  ()=>{const r3=Math.random();
+      return r3<0.35 ? hsEngReading('高三英語・閱讀測驗')
+           : r3<0.7 ? hsEngPick(HS_ENG.h3_idiom,'高三英語・慣用語')
+           : hsEngPick(HS_ENG.h2_grammar,'高三英語・文法總複習');}
 ];
 
 // ================= 王國 3：國高中聖殿學院六科題庫 =================
@@ -1216,7 +1883,7 @@ const HS_BANK={
     {lv:1,c:"台灣史・原住民",q:"台灣原住民族目前經政府認定的族群有幾族？（至2024年）",a:"16 族",o:["16 族","9 族","12 族","20 族"],h:"從最初的 9 族陸續增加認定，目前為 16 個官方認定族群。"},
     {lv:1,c:"台灣史・荷西時期",q:"1624 年荷蘭人在台灣南部建立的城堡名為？",a:"熱蘭遮城",o:["熱蘭遮城","聖薩爾瓦多城","赤崁樓","安平古堡"],h:"荷蘭人在大員（今安平）建熱蘭遮城，作為統治中心。"},
     {lv:1,c:"台灣史・鄭氏",q:"鄭成功擊退荷蘭人後，將台灣改名為？",a:"東都明京",o:["東都明京","福爾摩沙","台灣府","承天府"],h:"鄭成功設承天府，以台南為政治中心。"},
-    {lv:1,c:"台灣史・清代開港",q:"1860 年清朝被迫開放台灣哪些港口通商？",a:"淡水、安平",o:["淡水、安平","基隆、高雄","台中、花蓮","澎湖、鹿港"],h:"天津條約後開放淡水與安平（台南）為通商口岸。"},
+    {lv:1,c:"台灣史・清代開港",q:"清末台灣開港後，南北各有一個正口，分別是哪兩個？",a:"北淡水、南安平",o:["北淡水、南安平","北基隆、南打狗","北宜蘭、南恆春","北桃園、南嘉義"],h:"天津條約（1858）議定、1860 年代實際開港，正口為淡水與安平，另有基隆、打狗（高雄）兩個副口。"},
     {lv:1,c:"台灣史・日治",q:"日本統治台灣時期，第一任總督是？",a:"樺山資紀",o:["樺山資紀","兒玉源太郎","後藤新平","佐久間左馬太"],h:"1895 年樺山資紀就任第一任台灣總督。"},
     {lv:1,c:"台灣史・戰後",q:"1949 年中華民國政府遷台後，實施了哪項土地改革政策？",a:"三七五減租",o:["三七五減租","土地國有化","集體農場","均田制"],h:"三七五減租（地租不超過收穫的 37.5%）→公地放領→耕者有其田。"},
     {lv:1,c:"台灣史・民主化",q:"台灣在哪一年首次舉行總統直選？",a:"1996 年",o:["1996 年","1988 年","2000 年","1991 年"],h:"1996 年第一次總統直選，李登輝當選。"},
@@ -1404,7 +2071,8 @@ const HS_BANK={
   // 每個歷史科目每個 level 加 5 個 dyn
   for(let i=0;i<5;i++) HS_BANK.hist_tw_cn.push(makeHistDynQ(1,histEvents.tw,'台灣史・年代排序'));
   for(let i=0;i<5;i++) HS_BANK.hist_tw_cn.push(makeHistDynQ(2,histEvents.cn,'中國史・年代排序'));
-  for(let i=0;i<5;i++) HS_BANK.hist_tw_cn.push(makeHistDynQ(3,histEvents.cn.concat(histEvents.tw),'近代史・年代排序'));
+  // 近代史只取 1840 年（鴉片戰爭）以後的事件，否則唐朝、秦朝也會被歸進近代史
+  for(let i=0;i<5;i++) HS_BANK.hist_tw_cn.push(makeHistDynQ(3,histEvents.cn.concat(histEvents.tw).filter(e=>e.y>=1840),'近代史・年代排序'));
   for(let i=0;i<5;i++) HS_BANK.hist_world.push(makeHistDynQ(1,histEvents.world.filter(e=>e.y<500),'上古史・年代排序'));
   for(let i=0;i<5;i++) HS_BANK.hist_world.push(makeHistDynQ(2,histEvents.world.filter(e=>e.y>=1350&&e.y<1900),'近代史・年代排序'));
   for(let i=0;i<5;i++) HS_BANK.hist_world.push(makeHistDynQ(3,histEvents.world.filter(e=>e.y>=1900),'現代史・年代排序'));
@@ -1416,9 +2084,9 @@ HS_BANK.geo=[];
   const geoStatic=[
     // lv1=國中地理
     {lv:1,c:"國中地理・經緯度",q:"赤道的緯度是幾度？",a:"0度",o:["0度","23.5度","66.5度","90度"],h:"赤道是南北半球的分界線，定義為 0° 緯線。"},
-    {lv:1,c:"國中地理・台灣位置",q:"台灣位於哪兩條緯線之間？",a:"北回歸線附近",o:["北回歸線附近","赤道附近","南回歸線附近","北極圈附近"],h:"北回歸線（約23.5°N）通過台灣嘉義。"},
+    {lv:1,c:"國中地理・台灣位置",q:"北回歸線（約 23.5°N）通過台灣的哪兩個縣市？",a:"嘉義與花蓮",o:["嘉義與花蓮","台北與宜蘭","高雄與台東","台中與南投"],h:"北回歸線在台灣本島由西到東通過嘉義縣與花蓮縣，兩地都設有北回歸線標。"},
     {lv:1,c:"國中地理・氣候帶",q:"台灣北部屬於哪一種氣候類型？",a:"副熱帶季風氣候",o:["副熱帶季風氣候","熱帶雨林氣候","溫帶海洋氣候","地中海型氣候"],h:"台灣北部冬季受東北季風影響多雨，夏季高溫。"},
-    {lv:1,c:"國中地理・地形",q:"台灣最高的山脈是？",a:"中央山脈",o:["中央山脈","雪山山脈","阿里山山脈","玉山山脈"],h:"中央山脈縱貫台灣南北，是台灣的「屋脊」。但最高峰玉山在玉山山脈。"},
+    {lv:1,c:"國中地理・地形",q:"縱貫台灣南北、被稱為「台灣屋脊」的<b>最長</b>山脈是？",a:"中央山脈",o:["中央山脈","雪山山脈","阿里山山脈","玉山山脈"],h:"中央山脈縱貫南北約 340 公里，是台灣最長的山脈；最高峰玉山（3952 公尺）則位於玉山山脈。"},
     {lv:1,c:"國中地理・水文",q:"台灣最長的河流是？",a:"濁水溪",o:["濁水溪","高屏溪","淡水河","曾文溪"],h:"濁水溪全長約 186 公里，是台灣最長的河流。"},
     {lv:1,c:"國中地理・人口",q:"台灣人口最密集的城市是？",a:"台北市",o:["台北市","新北市","高雄市","台中市"],h:"台北市面積小、人口多，人口密度全台最高。"},
     {lv:1,c:"國中地理・板塊",q:"台灣位於哪兩個板塊的交界處？",a:"歐亞板塊與菲律賓海板塊",o:["歐亞板塊與菲律賓海板塊","太平洋板塊與歐亞板塊","印澳板塊與歐亞板塊","非洲板塊與歐亞板塊"],h:"台灣正好在歐亞板塊與菲律賓海板塊碰撞擠壓處，所以地震頻繁。"},
@@ -1428,7 +2096,7 @@ HS_BANK.geo=[];
     {lv:1,c:"國中地理・產業",q:"台灣的高科技產業主要集中在哪個科學園區？",a:"新竹科學園區",o:["新竹科學園區","台南科學園區","中部科學園區","屏東科學園區"],h:"竹科成立於1980年，是台灣半導體產業的核心聚落。"},
     {lv:1,c:"國中地理・都市化",q:"台灣都市化程度最高的地區是？",a:"北部區域",o:["北部區域","南部區域","中部區域","東部區域"],h:"大台北都會區人口超過700萬，是台灣最大的都市圈。"},
     // lv2=高中地理（自然地理）
-    {lv:2,c:"高中地理・氣候分類",q:"柯乾氣候分類中，「Cfa」代表什麼氣候？",a:"副熱帶濕潤氣候",o:["副熱帶濕潤氣候","熱帶季風氣候","溫帶海洋氣候","地中海型氣候"],h:"C=溫暖帶，f=全年有雨，a=夏季炎熱。"},
+    {lv:2,c:"高中地理・氣候分類",q:"柯本（Köppen）氣候分類中，「Cfa」代表什麼氣候？",a:"副熱帶濕潤氣候",o:["副熱帶濕潤氣候","熱帶季風氣候","溫帶海洋氣候","地中海型氣候"],h:"C=溫暖帶，f=全年有雨，a=夏季炎熱。"},
     {lv:2,c:"高中地理・地形營力",q:"河流侵蝕作用中，「向源侵蝕」會使河流？",a:"向上游延長",o:["向上游延長","河床加深","河道變寬","泥沙增加"],h:"向源侵蝕使河流源頭不斷後退，河流因此向上游延伸。"},
     {lv:2,c:"高中地理・洋流",q:"黑潮是什麼性質的洋流？",a:"暖流",o:["暖流","寒流","中性","季節性"],h:"黑潮源自赤道附近，沿台灣東岸北上，水溫高於周圍。"},
     {lv:2,c:"高中地理・地圖投影",q:"麥卡托投影法最大的缺點是？",a:"高緯度地區面積嚴重變形",o:["高緯度地區面積嚴重變形","方向不正確","無法表現海洋","只能畫半球"],h:"麥卡托投影保持角度正確但犧牲面積，越往極區膨脹越大。"},
@@ -1436,14 +2104,14 @@ HS_BANK.geo=[];
     {lv:2,c:"高中地理・土壤",q:"熱帶雨林地區的土壤特徵是？",a:"淋洗作用強，養分貧瘠",o:["淋洗作用強，養分貧瘠","腐質層厚，肥沃","凍融交替，結構鬆散","鹽分高，不利農作"],h:"高溫多雨使礦物質被大量淋洗到底層，表土反而貧瘠。"},
     {lv:2,c:"高中地理・人口",q:"人口金字塔呈「倒三角形」通常代表？",a:"少子高齡化社會",o:["少子高齡化社會","高出生率社會","戰爭後恢復期","快速工業化社會"],h:"底部窄（少生）、頂部寬（老人多）→ 少子高齡化。"},
     {lv:2,c:"高中地理・都市",q:"中地理論中，「門檻人口」指的是？",a:"維持商店營運的最低消費人口",o:["維持商店營運的最低消費人口","城市能容納的最多人數","遷入城市的最低人口","政府規定的最小聚落人數"],h:"商品等級越高，需要的門檻人口越大。"},
-    {lv:2,c:"高中地理・農業",q:"馮乃尼農業區位論認為，離市場越近越適合生產？",a:"易腐壞的鮮乳、蔬菜",o:["易腐壞的鮮乳、蔬菜","穀物","林業產品","畜牧業"],h:"越容易腐壞的產品運輸成本越高，需靠近市場。"},
+    {lv:2,c:"高中地理・農業",q:"邱念（von Thünen）農業區位論認為，離市場越近越適合生產？",a:"易腐壞的鮮乳、蔬菜",o:["易腐壞的鮮乳、蔬菜","穀物","林業產品","畜牧業"],h:"越容易腐壞的產品運輸成本越高，需靠近市場。"},
     // lv3=高中地理（進階/全球議題）
     {lv:3,c:"高中地理・全球化",q:"跨國企業將生產線移到開發中國家的主要原因是？",a:"勞動成本較低",o:["勞動成本較低","技術水準高","市場規模小","運輸成本高"],h:"追求低工資是產業外移最主要的拉力。"},
     {lv:3,c:"高中地理・環境議題",q:"溫室效應加劇最主要的人為因素是？",a:"大量燃燒化石燃料",o:["大量燃燒化石燃料","火山爆發","太陽黑子活動","臭氧層破洞"],h:"燃煤、石油排放大量 CO₂ 是溫室效應加劇的主因。"},
     {lv:3,c:"高中地理・區域發展",q:"「南北差距」通常指的是？",a:"已開發國家與開發中國家的經濟差距",o:["已開發國家與開發中國家的經濟差距","南半球與北半球的氣溫差","南北方向的時差","地球南北極的磁場差"],h:"已開發國家多在北半球（歐美日），開發中國家多在南方。"},
     {lv:3,c:"高中地理・永續發展",q:"聯合國永續發展目標（SDGs）共有幾項？",a:"17項",o:["17項","10項","25項","12項"],h:"2015年聯合國通過 17 項永續發展目標，預計 2030 年達成。"},
     {lv:3,c:"高中地理・海岸",q:"珊瑚礁海岸最需要的環境條件是？",a:"水溫高、水質清澈",o:["水溫高、水質清澈","水溫低、浪大","河口泥沙多","深海高壓"],h:"珊瑚需要溫暖（>18°C）、清澈、淺水的環境才能生長。"},
-    {lv:3,c:"高中地理・能源",q:"台灣目前發電量占比最高的能源是？",a:"天然氣",o:["天然氣","燃煤","核能","再生能源"],h:"近年台灣天然氣發電占比已超過燃煤，成為最大電力來源。"},
+    {lv:3,c:"高中地理・能源",q:"台灣的電力結構中，占比最高的兩種能源類型是？",a:"天然氣與燃煤",o:["天然氣與燃煤","核能與水力","太陽能與風力","水力與燃油"],h:"台灣電力以火力發電為主，其中天然氣與燃煤合計約占八成，兩者比例逐年消長。"},
     {lv:3,c:"高中地理・災害",q:"台灣每年造成最多經濟損失的天然災害是？",a:"颱風",o:["颱風","地震","土石流","乾旱"],h:"颱風帶來的強風豪雨造成農損、水災、土石流，累計損失最高。"},
     {lv:3,c:"高中地理・地理資訊",q:"遙測（Remote Sensing）主要透過什麼收集地表資訊？",a:"衛星或飛機搭載的感測器",o:["衛星或飛機搭載的感測器","地面測量站","問卷調查","海底探測器"],h:"遙測利用電磁波從高空偵測地表狀態，不需實地接觸。"}
   ];
@@ -1451,10 +2119,17 @@ HS_BANK.geo=[];
   // 動態生成器：經緯度計算
   for(let i=0;i<3;i++){
     HS_BANK.geo.push({lv:1,c:"國中地理・時區計算",dyn:()=>{
-      const tz=r(1,11), city=pk(['倫敦','巴黎','東京','紐約','雪梨','台北','曼谷','開羅']);
-      const tw=8, diff=r(-12,12);
-      const there=(tw+diff+24)%24;
-      return{q:`台灣時間（UTC+8）下午 3 點時，UTC${diff>=0?'+'+diff:diff} 的地區是幾點？（24小時制）`,a:''+(15+diff+24)%24,o:[''+(15+diff+24)%24,''+(15+diff+25)%24,''+(15+diff+23)%24,''+(15+diff+26)%24],h:`時差 = ${diff} 小時，15${diff>=0?'+'+diff:diff} = ${(15+diff+24)%24}`};
+      const cities=[{n:'倫敦',z:0},{n:'巴黎',z:1},{n:'開羅',z:2},{n:'莫斯科',z:3},{n:'杜拜',z:4},
+                    {n:'曼谷',z:7},{n:'東京',z:9},{n:'雪梨',z:10},{n:'紐約',z:-5},{n:'洛杉磯',z:-8},{n:'里約熱內盧',z:-3}];
+      const c=pk(cities), twHour=r(0,23), diff=c.z-8;
+      const wrap=h=>((h%24)+24)%24;
+      const there=wrap(twHour+diff);
+      return{
+        q:`台灣時間（UTC+8）是 <b>${twHour} 點</b>時，${c.n}（UTC${c.z>=0?'+'+c.z:c.z}）是幾點？（24 小時制）`,
+        a:''+there,
+        o:[''+there,''+wrap(twHour+diff+1),''+wrap(twHour+diff-1),''+wrap(twHour-diff)],
+        h:`時差 = (${c.z}) − 8 = ${diff} 小時，所以 ${twHour} ${diff>=0?'+ '+diff:'− '+(-diff)}`
+      };
     }});
     HS_BANK.geo.push({lv:2,c:"高中地理・比例尺換算",dyn:()=>{
       const scale=pk([25000,50000,100000,250000]);
@@ -1473,53 +2148,742 @@ HS_BANK.geo=[];
 // ================= 國語文題庫 =================
 const CHN_QB=[
   // === 小一（index 0-2）：注音、基本國字 ===
-  ()=>{const data=[{q:'ㄅㄧˇ',a:'筆',o:['筆','比','鼻','必']},{q:'ㄒㄧㄠˇ',a:'小',o:['小','笑','校','曉']},{q:'ㄊㄧㄢ',a:'天',o:['天','田','添','甜']},{q:'ㄇㄚ',a:'媽',o:['媽','馬','罵','嗎']},{q:'ㄕㄨˇ',a:'鼠',o:['鼠','書','數','樹']},{q:'ㄏㄨㄚ',a:'花',o:['花','畫','話','華']},{q:'ㄩˊ',a:'魚',o:['魚','雨','語','玉']},{q:'ㄋㄧㄠˇ',a:'鳥',o:['鳥','牛','年','腦']}];const d=pk(data);return{mode:'choice',c:'📖 小一國語・注音',t:`「${d.q}」是哪個字的注音？`,a:d.a,o:shuf(d.o),h:'聽聽看聲母和韻母的組合',s:`${d.q} → <b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{w:'木',a:'mù',o:['mù','mǔ','mò','mā']},{w:'水',a:'shuǐ',o:['shuǐ','suǐ','shuì','shǔi']},{w:'火',a:'huǒ',o:['huǒ','hǒu','huò','hóu']},{w:'山',a:'shān',o:['shān','sān','shàn','shǎn']},{w:'日',a:'rì',o:['rì','lì','rǐ','lǐ']},{w:'月',a:'yuè',o:['yuè','yè','yüè','yué']}];const d=pk(data);return{mode:'choice',c:'📖 小一國語・認字',t:`「${d.w}」的正確讀音是？`,a:d.a,o:shuf(d.o),h:'注意聲調',s:`${d.w} 讀作 <b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'一隻___',a:'貓',o:['貓','牛奶','跑步','快樂']},{q:'一朵___',a:'花',o:['花','書','狗','車']},{q:'一本___',a:'書',o:['書','花','魚','天']},{q:'一條___',a:'魚',o:['魚','鳥','書','花']},{q:'一棵___',a:'樹',o:['樹','水','石頭','星星']},{q:'一顆___',a:'星星',o:['星星','河流','大海','花園']}];const d=pk(data);return{mode:'choice',c:'📖 小一國語・量詞',t:`${d.q}`,a:d.a,o:shuf(d.o),h:'想想看這個量詞搭配什麼東西',s:`${d.q}<b>${d.a}</b>`,v:''}},
+  // 看字選注音：一個字對一個讀音，不會有兩個正確答案
+  ()=>{const data=[
+      {w:'花',a:'ㄏㄨㄚ',o:['ㄏㄨㄚ','ㄏㄨㄚˋ','ㄍㄨㄚ','ㄈㄚ']},
+      {w:'魚',a:'ㄩˊ',o:['ㄩˊ','ㄩˇ','ㄩˋ','ㄦˊ']},
+      {w:'鳥',a:'ㄋㄧㄠˇ',o:['ㄋㄧㄠˇ','ㄋㄧㄡˊ','ㄋㄧㄢˊ','ㄋㄠˇ']},
+      {w:'水',a:'ㄕㄨㄟˇ',o:['ㄕㄨㄟˇ','ㄕㄨㄟˋ','ㄙㄨㄟˇ','ㄕㄨˇ']},
+      {w:'火',a:'ㄏㄨㄛˇ',o:['ㄏㄨㄛˇ','ㄏㄨㄛˋ','ㄏㄡˇ','ㄏㄜˇ']},
+      {w:'山',a:'ㄕㄢ',o:['ㄕㄢ','ㄕㄢˋ','ㄙㄢ','ㄕㄤ']},
+      {w:'月',a:'ㄩㄝˋ',o:['ㄩㄝˋ','ㄩㄝ','ㄧㄝˋ','ㄩˋ']},
+      {w:'日',a:'ㄖˋ',o:['ㄖˋ','ㄌㄧˋ','ㄖㄨˋ','ㄦˋ']},
+      {w:'木',a:'ㄇㄨˋ',o:['ㄇㄨˋ','ㄇㄨˇ','ㄇㄛˋ','ㄈㄨˋ']},
+      {w:'手',a:'ㄕㄡˇ',o:['ㄕㄡˇ','ㄕㄡˋ','ㄙㄡˇ','ㄓㄡˇ']},
+      {w:'耳',a:'ㄦˇ',o:['ㄦˇ','ㄦˋ','ㄜˇ','ㄧˇ']},
+      {w:'牛',a:'ㄋㄧㄡˊ',o:['ㄋㄧㄡˊ','ㄋㄧㄠˇ','ㄌㄧㄡˊ','ㄋㄧㄡˇ']},
+      {w:'雨',a:'ㄩˇ',o:['ㄩˇ','ㄩˊ','ㄩˋ','ㄨˇ']},
+      {w:'石',a:'ㄕˊ',o:['ㄕˊ','ㄕˋ','ㄙˊ','ㄔˊ']},
+      {w:'田',a:'ㄊㄧㄢˊ',o:['ㄊㄧㄢˊ','ㄊㄧㄢ','ㄉㄧㄢˋ','ㄊㄧㄢˇ']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 小一國語・注音',t:`「<b>${d.w}</b>」的注音是？`,a:d.a,o:shuf(d.o),h:'注意聲母、韻母和聲調',s:`${d.w} 的注音是 <b>${d.a}</b>`,v:''}},
+  // 看注音選字：選項確保讀音互不相同，不會有雙答案
+  ()=>{const data=[
+      {q:'ㄇㄚ',a:'媽',o:['媽','馬','罵','麻'],n:'媽ㄇㄚ、馬ㄇㄚˇ、罵ㄇㄚˋ、麻ㄇㄚˊ'},
+      {q:'ㄏㄨㄚˋ',a:'畫',o:['畫','花','滑','華'],n:'畫ㄏㄨㄚˋ、花ㄏㄨㄚ、滑ㄏㄨㄚˊ、華ㄏㄨㄚˊ'},
+      {q:'ㄕㄨ',a:'書',o:['書','樹','鼠','暑'],n:'書ㄕㄨ、樹ㄕㄨˋ、鼠ㄕㄨˇ、暑ㄕㄨˇ'},
+      {q:'ㄒㄧㄠˋ',a:'笑',o:['笑','小','消','曉'],n:'笑ㄒㄧㄠˋ、小ㄒㄧㄠˇ、消ㄒㄧㄠ、曉ㄒㄧㄠˇ'},
+      {q:'ㄊㄧㄢˊ',a:'甜',o:['甜','天','鐵','聽'],n:'甜ㄊㄧㄢˊ、天ㄊㄧㄢ、鐵ㄊㄧㄝˇ、聽ㄊㄧㄥ'},
+      {q:'ㄅㄧˋ',a:'必',o:['必','筆','鼻','冰'],n:'必ㄅㄧˋ、筆ㄅㄧˇ、鼻ㄅㄧˊ、冰ㄅㄧㄥ'},
+      {q:'ㄍㄡˇ',a:'狗',o:['狗','夠','勾','高'],n:'狗ㄍㄡˇ、夠ㄍㄡˋ、勾ㄍㄡ、高ㄍㄠ'},
+      {q:'ㄇㄠ',a:'貓',o:['貓','毛','帽','茅'],n:'貓ㄇㄠ、毛ㄇㄠˊ、帽ㄇㄠˋ、茅ㄇㄠˊ'},
+      {q:'ㄙㄢ',a:'三',o:['三','傘','散','山'],n:'三ㄙㄢ、傘ㄙㄢˇ、散ㄙㄢˋ、山ㄕㄢ'},
+      {q:'ㄒㄧㄣ',a:'心',o:['心','信','星','行'],n:'心ㄒㄧㄣ、信ㄒㄧㄣˋ、星ㄒㄧㄥ、行ㄒㄧㄥˊ'},
+      {q:'ㄌㄞˊ',a:'來',o:['來','累','老','藍'],n:'來ㄌㄞˊ、累ㄌㄟˋ、老ㄌㄠˇ、藍ㄌㄢˊ'},
+      {q:'ㄈㄥ',a:'風',o:['風','鳳','飛','方'],n:'風ㄈㄥ、鳳ㄈㄥˋ、飛ㄈㄟ、方ㄈㄤ'},
+      {q:'ㄉㄨㄛ',a:'多',o:['多','朵','躲','大'],n:'多ㄉㄨㄛ、朵ㄉㄨㄛˇ、躲ㄉㄨㄛˇ、大ㄉㄚˋ'},
+      {q:'ㄅㄞˊ',a:'白',o:['白','百','拜','杯'],n:'白ㄅㄞˊ、百ㄅㄞˇ、拜ㄅㄞˋ、杯ㄅㄟ'},
+      {q:'ㄍㄠ',a:'高',o:['高','告','狗','鍋'],n:'高ㄍㄠ、告ㄍㄠˋ、狗ㄍㄡˇ、鍋ㄍㄨㄛ'}
+    ];const d=pk(data);return{mode:'choice',c:'📖 小一國語・認字',t:`「<b>${d.q}</b>」是哪個字？`,a:d.a,o:shuf(d.o),h:'特別注意聲調的差別',s:`${d.q} → <b>${d.a}</b><br><span style="font-size:12px">${d.n}</span>`,v:''}},
+  ()=>{const data=[
+      {m:'隻',a:'貓',o:['貓','牛奶','歌曲','快樂']},{m:'朵',a:'花',o:['花','書','狗','車']},
+      {m:'本',a:'書',o:['書','花','魚','傘']},{m:'條',a:'魚',o:['魚','鳥','書','花']},
+      {m:'棵',a:'樹',o:['樹','水','石頭','星星']},{m:'顆',a:'星星',o:['星星','河流','大海','花園']},
+      {m:'張',a:'紙',o:['紙','筆','山','風']},{m:'枝',a:'鉛筆',o:['鉛筆','杯子','房子','衣服']},
+      {m:'把',a:'雨傘',o:['雨傘','蘋果','牛奶','公園']},{m:'件',a:'衣服',o:['衣服','饅頭','月亮','馬路']},
+      {m:'座',a:'山',o:['山','貓','筷子','餅乾']},{m:'艘',a:'船',o:['船','鳥','樹葉','手套']},
+      {m:'輛',a:'汽車',o:['汽車','香蕉','白雲','課本']},{m:'頭',a:'牛',o:['牛','魚','鳥','蝴蝶']},
+      {m:'匹',a:'馬',o:['馬','狗','雞','鴨']},{m:'群',a:'綿羊',o:['綿羊','月亮','橋梁','鉛筆']},
+      {m:'碗',a:'白飯',o:['白飯','電視','球鞋','字典']},{m:'杯',a:'牛奶',o:['牛奶','桌子','皮球','雨傘']},
+      {m:'雙',a:'筷子',o:['筷子','西瓜','太陽','紙張']},{m:'塊',a:'橡皮擦',o:['橡皮擦','河流','星星','小鳥']},
+      {m:'片',a:'葉子',o:['葉子','椅子','書包','腳踏車']},{m:'間',a:'教室',o:['教室','鉛筆','蘋果','小狗']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 小一國語・量詞',t:`一<b>${d.m}</b>＿＿＿　該填哪一個？`,a:d.a,o:shuf(d.o),h:`想想看「一${d.m}」通常用來數什麼東西`,s:`一${d.m}<b>${d.a}</b>`,v:''}},
   // === 小二（index 3-5）：部首、相似字 ===
-  ()=>{const data=[{w:'河',a:'水（氵）',o:['水（氵）','火（灬）','土（土）','口（口）']},{w:'燈',a:'火（灬）',o:['火（灬）','水（氵）','金（釒）','竹（⺮）']},{w:'村',a:'木（木）',o:['木（木）','水（氵）','人（亻）','土（土）']},{w:'鋼',a:'金（釒）',o:['金（釒）','木（木）','水（氵）','土（土）']},{w:'城',a:'土（土）',o:['土（土）','水（氵）','金（釒）','人（亻）']},{w:'伴',a:'人（亻）',o:['人（亻）','木（木）','口（口）','手（扌）']},{w:'晴',a:'日（日）',o:['日（日）','月（月）','目（目）','田（田）']},{w:'聽',a:'耳（耳）',o:['耳（耳）','目（目）','口（口）','心（心）']}];const d=pk(data);return{mode:'choice',c:'📖 小二國語・部首',t:`「${d.w}」的部首是什麼？`,a:d.a,o:shuf(d.o),h:'看看哪個偏旁代表這個字的意思類別',s:`${d.w} 的部首是 <b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'「在」和「再」：我___家裡',a:'在',o:['在','再']},{q:'「在」和「再」：___見！',a:'再',o:['再','在']},{q:'「的」和「得」：跑___很快',a:'得',o:['得','的']},{q:'「的」和「得」：漂亮___花',a:'的',o:['的','得']},{q:'「做」和「作」：___功課',a:'做',o:['做','作']},{q:'「坐」和「座」：請___下',a:'坐',o:['坐','座']},{q:'「坐」和「座」：___位',a:'座',o:['座','坐']},{q:'「以後」和「已後」哪個正確？',a:'以後',o:['以後','已後']}];const d=pk(data);return{mode:'choice',c:'📖 小二國語・相似字',t:d.q,a:d.a,o:shuf(d.o),h:'注意這兩個字的用法差異',s:`正確答案：<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'數一數：「花」有幾畫？',a:'7',o:['7','8','6','9']},{q:'數一數：「學」有幾畫？',a:'16',o:['16','15','14','17']},{q:'數一數：「明」有幾畫？',a:'8',o:['8','9','7','10']},{q:'數一數：「國」有幾畫？',a:'11',o:['11','10','12','9']},{q:'數一數：「書」有幾畫？',a:'10',o:['10','9','11','8']},{q:'數一數：「風」有幾畫？',a:'9',o:['9','8','10','7']}];const d=pk(data);return{mode:'choice',c:'📖 小二國語・筆畫',t:d.q,a:d.a,o:shuf(d.o),h:'一筆一畫慢慢數',s:`正確答案：<b>${d.a}</b> 畫`,v:''}},
+  ()=>{const R={水:'水（氵）',火:'火（灬）',木:'木（木）',金:'金（釒）',土:'土（土）',人:'人（亻）',
+      日:'日（日）',月:'月（月）',耳:'耳（耳）',口:'口（口）',手:'手（扌）',心:'心（忄）',
+      艸:'艸（艹）',言:'言（訁）',足:'足（𧾷）',食:'食（飠）',糸:'糸（糹）',雨:'雨（⻗）',
+      疒:'疒（疒）',辵:'辵（辶）',目:'目（目）',魚:'魚（魚）',鳥:'鳥（鳥）',竹:'竹（⺮）'};
+    const data=[
+      ['河','水'],['海','水'],['洗','水'],['清','水'],['燈','火'],['煮','火'],
+      ['村','木'],['橋','木'],['樹','木'],['鋼','金'],['銀','金'],['城','土'],
+      ['地','土'],['伴','人'],['住','人'],['晴','日'],['時','日'],['聽','耳'],
+      ['唱','口'],['吃','口'],['打','手'],['提','手'],['想','心'],['快','心'],
+      ['花','艸'],['茶','艸'],['說','言'],['讀','言'],['跑','足'],['跳','足'],
+      ['飯','食'],['餓','食'],['紙','糸'],['線','糸'],['雪','雨'],['電','雨'],
+      ['病','疒'],['痛','疒'],['進','辵'],['送','辵'],['看','目'],['眼','目'],
+      ['鮮','魚'],['鴨','鳥']
+    ];const d=pk(data),key=d[1],ans=R[key];
+    const others=shuf(Object.keys(R).filter(k=>k!==key)).slice(0,3).map(k=>R[k]);
+    return{mode:'choice',c:'📖 小二國語・部首',t:`「<b>${d[0]}</b>」的部首是什麼？`,a:ans,o:shuf([ans,...others]),h:'看看哪個偏旁代表這個字的意思類別',s:`${d[0]} 的部首是 <b>${ans}</b>`,v:''}},
+  ()=>{const data=[
+      {q:'我＿＿家裡寫功課。',a:'在',o:['在','再'],n:'「在」表示地點或狀態'},
+      {q:'明天＿＿見！',a:'再',o:['再','在'],n:'「再」表示又一次'},
+      {q:'他跑＿＿很快。',a:'得',o:['得','的'],n:'「得」用在動詞後面接補語'},
+      {q:'漂亮＿＿花朵。',a:'的',o:['的','得'],n:'「的」用來修飾名詞'},
+      {q:'慢慢＿＿走過來。',a:'地',o:['地','的'],n:'「地」用在動詞前面'},
+      {q:'我要＿＿功課了。',a:'做',o:['做','作'],n:'「做」用於具體的事'},
+      {q:'老師出了一篇＿＿文。',a:'作',o:['作','做'],n:'「作文、作業」用「作」'},
+      {q:'請＿＿下休息。',a:'坐',o:['坐','座'],n:'「坐」是動作'},
+      {q:'這個＿＿位有人嗎？',a:'座',o:['座','坐'],n:'「座」是名詞'},
+      {q:'吃飽＿＿後去散步。',a:'以',o:['以','已'],n:'「以後、以前」用「以」'},
+      {q:'功課＿＿經寫完了。',a:'已',o:['已','以'],n:'「已經」表示完成'},
+      {q:'他＿＿經很努力了。',a:'已',o:['已','己'],n:'「已」是已經；「己」是自己'},
+      {q:'自＿＿的事自＿＿做。',a:'己',o:['己','已'],n:'「自己」用「己」'},
+      {q:'天氣很熱，要多喝＿＿。',a:'水',o:['水','冰'],n:'一般說喝水'},
+      {q:'我們＿＿起去公園。',a:'一',o:['一','以'],n:'「一起」'},
+      {q:'這本書很有＿＿思。',a:'意',o:['意','義'],n:'「意思」用「意」'},
+      {q:'他是我最好的朋＿＿。',a:'友',o:['友','有'],n:'「朋友」用「友」'},
+      {q:'媽媽買了很多東＿＿。',a:'西',o:['西','兮'],n:'「東西」用「西」'},
+      {q:'太陽從東邊升＿＿。',a:'起',o:['起','氣'],n:'「升起」用「起」'},
+      {q:'弟弟哭得很傷＿＿。',a:'心',o:['心','新'],n:'「傷心」用「心」'}
+    ];const d=pk(data);return{mode:'choice',c:'📖 小二國語・相似字',t:d.q,a:d.a,o:shuf(d.o),h:'想想這兩個字用法有什麼不同',s:`正確答案：<b>${d.a}</b><br><span style="font-size:12px">${d.n}</span>`,v:''}},
+  ()=>{const data=[
+      ['一',1],['二',2],['十',2],['人',2],['大',3],['小',3],['山',3],['口',3],['子',3],
+      ['水',4],['火',4],['手',4],['日',4],['月',4],['木',4],['牛',4],['天',4],['心',4],
+      ['石',5],['目',5],['白',5],['田',5],['生',5],['玉',5],
+      ['耳',6],['米',6],['羊',6],['竹',6],['年',6],['有',6],
+      ['花',7],['牙',4],['車',7],['足',7],['貝',7],['言',7],['我',7],
+      ['雨',8],['金',8],['明',8],['朋',8],['爸',8],['狗',8],
+      ['風',9],['星',9],['春',9],['很',9],['前',9],
+      ['海',10],['書',10],['笑',10],['家',10],['真',10],
+      ['國',11],['魚',11],['鳥',11],['教',11],
+      ['黑',12],['等',12],['晴',12],['雲',12],
+      ['媽',13],['園',13],['路',13],
+      ['歌',14],['說',14],['語',14],
+      ['學',16],['樹',16],['燈',16],
+      ['聽',22],['歡',22]
+    ].filter(x=>x[0]&&x[0].length===1);
+    const d=pk(data),ans=String(d[1]);
+    const cand=new Set([ans]);
+    while(cand.size<4){const v=d[1]+r(-3,3);if(v>0)cand.add(String(v));}
+    return{mode:'choice',c:'📖 小二國語・筆畫',t:`數一數，「<b>${d[0]}</b>」這個字有幾畫？`,a:ans,o:shuf([...cand]),h:'一筆一畫慢慢數，注意連筆的地方',s:`「${d[0]}」共有 <b>${ans}</b> 畫`,v:''}},
   // === 小三（index 6-8）：成語、標點符號 ===
-  ()=>{const data=[{q:'___目寸光',a:'鼠',o:['鼠','牛','虎','兔']},{q:'九牛一___',a:'毛',o:['毛','角','尾','頭']},{q:'___頭蛇尾',a:'虎',o:['虎','龍','獅','牛']},{q:'守株待___',a:'兔',o:['兔','鹿','鼠','鳥']},{q:'畫蛇添___',a:'足',o:['足','手','翼','尾']},{q:'一箭雙___',a:'鵰',o:['鵰','鳥','鷹','雕']},{q:'亡羊補___',a:'牢',o:['牢','圈','欄','籠']},{q:'對牛彈___',a:'琴',o:['琴','笛','歌','曲']},{q:'三人成___',a:'虎',o:['虎','龍','眾','群']},{q:'___耳盜鈴',a:'掩',o:['掩','偷','搶','摘']}];const d=pk(data);return{mode:'choice',c:'📖 小三國語・成語填空',t:`成語填空：「${d.q}」`,a:d.a,o:shuf(d.o),h:'想想這個成語的故事',s:`完整成語含 <b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'表示說話',a:'冒號（：）',o:['冒號（：）','句號（。）','逗號（，）','問號（？）']},{q:'一句話說完了',a:'句號（。）',o:['句號（。）','逗號（，）','驚嘆號（！）','冒號（：）']},{q:'句子中間要停頓',a:'逗號（，）',o:['逗號（，）','句號（。）','頓號（、）','分號（；）']},{q:'表示疑問',a:'問號（？）',o:['問號（？）','驚嘆號（！）','句號（。）','冒號（：）']},{q:'表示驚訝或感嘆',a:'驚嘆號（！）',o:['驚嘆號（！）','問號（？）','句號（。）','逗號（，）']},{q:'並列的詞語之間',a:'頓號（、）',o:['頓號（、）','逗號（，）','分號（；）','句號（。）']}];const d=pk(data);return{mode:'choice',c:'📖 小三國語・標點符號',t:`什麼時候用這個標點？「${d.q}」`,a:d.a,o:shuf(d.o),h:'每個標點符號都有特定的使用場合',s:`${d.q} → 用 <b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{w:'快樂',a:'高興',o:['高興','悲傷','生氣','害怕'],type:'近'},{w:'美麗',a:'漂亮',o:['漂亮','醜陋','普通','奇怪'],type:'近'},{w:'開心',a:'難過',o:['難過','快樂','高興','愉快'],type:'反'},{w:'勇敢',a:'膽怯',o:['膽怯','勇猛','英勇','大膽'],type:'反'},{w:'聰明',a:'愚笨',o:['愚笨','智慧','靈巧','機靈'],type:'反'},{w:'寒冷',a:'炎熱',o:['炎熱','冰冷','涼爽','溫暖'],type:'反'},{w:'巨大',a:'龐大',o:['龐大','渺小','微小','細小'],type:'近'},{w:'迅速',a:'緩慢',o:['緩慢','飛快','急速','敏捷'],type:'反'}];const d=pk(data);return{mode:'choice',c:'📖 小三國語・近反義詞',t:`「${d.w}」的<b>${d.type==='近'?'近':'反'}義詞</b>是？`,a:d.a,o:shuf(d.o),h:`想想意思${d.type==='近'?'相近':'相反'}的詞`,s:`${d.w} 的${d.type==='近'?'近':'反'}義詞是 <b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      {f:'＿目寸光',a:'鼠',o:['鼠','牛','虎','兔'],m:'比喻眼光短淺'},
+      {f:'九牛一＿',a:'毛',o:['毛','角','尾','頭'],m:'比喻極小的一部分'},
+      {f:'＿頭蛇尾',a:'虎',o:['虎','龍','獅','牛'],m:'開始積極、後來草率'},
+      {f:'守株待＿',a:'兔',o:['兔','鹿','鼠','鳥'],m:'死守經驗不知變通'},
+      {f:'畫蛇添＿',a:'足',o:['足','手','翼','尾'],m:'多此一舉反而壞事'},
+      {f:'一箭雙＿',a:'鵰',o:['鵰','鳥','鷹','雁'],m:'一舉兩得'},
+      {f:'亡羊補＿',a:'牢',o:['牢','圈','欄','籠'],m:'出事後及時補救還不晚'},
+      {f:'對牛彈＿',a:'琴',o:['琴','笛','歌','鼓'],m:'對不懂的人講道理，白費力氣'},
+      {f:'三人成＿',a:'虎',o:['虎','龍','眾','群'],m:'謠言說多了就被當真'},
+      {f:'＿耳盜鈴',a:'掩',o:['掩','偷','搶','摘'],m:'自欺欺人'},
+      {f:'井底之＿',a:'蛙',o:['蛙','魚','龜','蟲'],m:'見識狹小'},
+      {f:'狐假＿威',a:'虎',o:['虎','狼','獅','龍'],m:'倚仗他人權勢欺人'},
+      {f:'杯弓＿影',a:'蛇',o:['蛇','鳥','魚','貓'],m:'疑神疑鬼自己嚇自己'},
+      {f:'指＿為馬',a:'鹿',o:['鹿','牛','羊','豬'],m:'顛倒是非混淆黑白'},
+      {f:'＿臂當車',a:'螳',o:['螳','蜂','蟻','蝶'],m:'不自量力'},
+      {f:'＿門弄斧',a:'班',o:['班','斑','搬','頒'],m:'在行家面前賣弄'},
+      {f:'雨後春＿',a:'筍',o:['筍','草','花','樹'],m:'事物大量湧現'},
+      {f:'滴水穿＿',a:'石',o:['石','土','木','金'],m:'持之以恆終能成功'},
+      {f:'雪中送＿',a:'炭',o:['炭','花','禮','米'],m:'在人急需時給予幫助'},
+      {f:'錦上添＿',a:'花',o:['花','葉','香','色'],m:'在好事上再加好處'},
+      {f:'胸有成＿',a:'竹',o:['竹','松','梅','蘭'],m:'事前已有完整計畫'},
+      {f:'草木皆＿',a:'兵',o:['兵','敵','將','軍'],m:'驚慌過度疑神疑鬼'},
+      {f:'＿上談兵',a:'紙',o:['紙','書','字','筆'],m:'只會理論不能實作'},
+      {f:'畫龍點＿',a:'睛',o:['睛','晴','精','情'],m:'在關鍵處加一筆使全局生動'},
+      {f:'＿苗助長',a:'揠',o:['揠','拔','壓','押'],m:'急於求成反而壞事'},
+      {f:'一石二＿',a:'鳥',o:['鳥','兔','魚','獸'],m:'做一件事得到兩種好處'},
+      {f:'馬到成＿',a:'功',o:['功','工','公','攻'],m:'事情很快就成功'},
+      {f:'千鈞一＿',a:'髮',o:['髮','法','罰','伐'],m:'情況非常危急'},
+      {f:'汗流＿背',a:'浹',o:['浹','夾','峽','狹'],m:'形容非常辛苦或緊張'},
+      {f:'水落石＿',a:'出',o:['出','落','現','見'],m:'真相終於顯露'}
+    ];const d=pk(data);return{mode:'choice',c:'📖 小三國語・成語填空',t:`成語填空：「<b>${d.f}</b>」`,a:d.a,o:shuf(d.o),h:d.m,s:`<b>${d.f.replace('＿',d.a)}</b>：${d.m}`,v:''}},
+  ()=>{const data=[
+      {s:'他問我：＿＿「你吃飽了嗎？」',a:'冒號（：）',n:'冒號用在提示下文，常用在說話前'},
+      {s:'今天天氣真好＿＿',a:'句號（。）',n:'一句話說完了用句號'},
+      {s:'下課了＿＿同學們衝出教室。',a:'逗號（，）',n:'句子中間停頓用逗號'},
+      {s:'你今天為什麼遲到＿＿',a:'問號（？）',n:'表示疑問用問號'},
+      {s:'這風景實在太美了＿＿',a:'驚嘆號（！）',n:'表示驚訝或強烈感情用驚嘆號'},
+      {s:'我喜歡蘋果＿＿香蕉＿＿葡萄。',a:'頓號（、）',n:'並列的詞語之間用頓號'},
+      {s:'白天出太陽＿＿晚上會下雨。',a:'分號（；）',n:'兩個並列且較長的句子之間用分號'},
+      {s:'我最喜歡的書是＿＿西遊記＿＿。',a:'書名號（《》）',n:'書名、篇名用書名號'},
+      {s:'他說他「明天一定會來」＿＿但是沒出現。',a:'逗號（，）',n:'句中停頓'},
+      {s:'老師說＿＿「明天要考試。」',a:'冒號（：）',n:'引出說的話'},
+      {s:'爸爸＿＿媽媽＿＿哥哥都來了。',a:'頓號（、）',n:'並列的人名之間用頓號'},
+      {s:'這是什麼東西呢＿＿',a:'問號（？）',n:'疑問語氣'},
+      {s:'小心＿＿前面有車！',a:'驚嘆號（！）',n:'提醒、呼喊用驚嘆號'},
+      {s:'他想了很久＿＿終於想出辦法。',a:'逗號（，）',n:'前後有先後順序的停頓'},
+      {s:'我讀了＿＿論語＿＿這本書。',a:'書名號（《》）',n:'書名要用書名號'}
+    ];const all=['冒號（：）','句號（。）','逗號（，）','問號（？）','驚嘆號（！）','頓號（、）','分號（；）','書名號（《》）'];
+    const d=pk(data);const others=shuf(all.filter(x=>x!==d.a)).slice(0,3);
+    return{mode:'choice',c:'📖 小三國語・標點符號',t:`句子中的「＿＿」該填哪個標點？<br><b>${d.s}</b>`,a:d.a,o:shuf([d.a,...others]),h:d.n,s:`正確答案：<b>${d.a}</b><br><span style="font-size:12px">${d.n}</span>`,v:''}},
+  ()=>{const near=[
+      ['快樂','高興'],['美麗','漂亮'],['巨大','龐大'],['安靜','寧靜'],['著急','焦急'],
+      ['仔細','細心'],['忽然','突然'],['漂亮','美麗'],['害怕','恐懼'],['優秀','傑出'],
+      ['幫助','協助'],['喜歡','喜愛'],['困難','艱難'],['明白','了解'],['寒冷','冰冷']
+    ];const opp=[
+      ['開心','難過'],['勇敢','膽怯'],['聰明','愚笨'],['寒冷','炎熱'],['迅速','緩慢'],
+      ['巨大','渺小'],['明亮','黑暗'],['乾淨','骯髒'],['複雜','簡單'],['誠實','虛偽'],
+      ['勤勞','懶惰'],['成功','失敗'],['危險','安全'],['濃密','稀疏'],['謙虛','驕傲'],
+      ['嚴肅','活潑'],['節儉','浪費'],['容易','困難'],['增加','減少'],['出發','抵達']
+    ];
+    const isNear=Math.random()<0.45;
+    const pool=isNear?near:opp, d=pk(pool);
+    const wrongPool=(isNear?opp:near).flat().concat((isNear?near:opp).flat());
+    const others=shuf([...new Set(wrongPool)].filter(x=>x!==d[1]&&x!==d[0])).slice(0,3);
+    return{mode:'choice',c:'📖 小三國語・近反義詞',t:`「<b>${d[0]}</b>」的<b>${isNear?'近':'反'}義詞</b>是哪一個？`,a:d[1],o:shuf([d[1],...others]),h:`找出意思${isNear?'相近':'相反'}的詞`,s:`${d[0]} 的${isNear?'近':'反'}義詞是 <b>${d[1]}</b>`,v:''}},
   // === 小四（index 9-11）：修辭、字音字形 ===
-  ()=>{const data=[{q:'她的笑容像太陽一樣溫暖',a:'譬喻（明喻）',o:['譬喻（明喻）','擬人','誇飾','排比']},{q:'花兒在風中跳舞',a:'擬人',o:['擬人','譬喻','誇飾','對偶']},{q:'等了一萬年那麼久',a:'誇飾',o:['誇飾','譬喻','擬人','排比']},{q:'春天來了，花開了；夏天到了，蟬叫了',a:'排比',o:['排比','對偶','譬喻','擬人']},{q:'他跑得跟風一樣快',a:'譬喻（明喻）',o:['譬喻（明喻）','誇飾','擬人','轉化']},{q:'月亮悄悄地爬上了樹梢',a:'擬人',o:['擬人','譬喻','誇飾','排比']},{q:'這個消息讓他高興得要飛起來了',a:'誇飾',o:['誇飾','譬喻','擬人','對偶']}];const d=pk(data);return{mode:'choice',c:'📖 小四國語・修辭法',t:`「${d.q}」用了什麼修辭？`,a:d.a,o:shuf(d.o),h:'注意句子中特殊的表達方式',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'「琵琶」的「琶」讀音是？',a:'pá',o:['pá','bā','bà','pà']},{q:'「蝴蝶」的「蝶」讀音是？',a:'dié',o:['dié','tiě','dǐe','tiē']},{q:'「勉強」的「強」讀音是？',a:'qiǎng',o:['qiǎng','qiáng','jiàng','jiāng']},{q:'「供給」的「給」讀音是？',a:'jǐ',o:['jǐ','gěi','jí','gēi']},{q:'「似乎」的「似」讀音是？',a:'sì',o:['sì','shì','cì','sī']},{q:'「處理」的「處」讀音是？',a:'chǔ',o:['chǔ','chù','cǔ','cù']}];const d=pk(data);return{mode:'choice',c:'📖 小四國語・字音',t:d.q,a:d.a,o:shuf(d.o),h:'注意多音字的不同讀法',s:`正確讀音：<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'哪個是正確的？',a:'「慌」張',o:['「慌」張','「荒」張','「晃」張','「謊」張']},{q:'哪個是正確的？',a:'「辛」苦',o:['「辛」苦','「心」苦','「新」苦','「薪」苦']},{q:'哪個是正確的？',a:'「即」使',o:['「即」使','「既」使','「及」使','「急」使']},{q:'哪個是正確的？',a:'「竟」然',o:['「竟」然','「競」然','「境」然','「鏡」然']},{q:'哪個是正確的？',a:'一「副」眼鏡',o:['一「副」眼鏡','一「幅」眼鏡','一「付」眼鏡','一「附」眼鏡']},{q:'哪個是正確的？',a:'「厲」害',o:['「厲」害','「利」害','「歷」害','「力」害']}];const d=pk(data);return{mode:'choice',c:'📖 小四國語・字形辨別',t:d.q,a:d.a,o:shuf(d.o),h:'注意容易混淆的同音字',s:`正確寫法：<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      ['她的笑容像太陽一樣溫暖','譬喻','用「像」把笑容比作太陽'],
+      ['他跑得跟風一樣快','譬喻','用「跟…一樣」作比較'],
+      ['月光如流水般灑在地上','譬喻','用「如…般」比喻月光'],
+      ['書是人類進步的階梯','譬喻','用「是」直接比喻（隱喻）'],
+      ['花兒在風中跳舞','擬人','花不會跳舞，把花當人寫'],
+      ['月亮悄悄地爬上了樹梢','擬人','月亮不會爬，把月亮當人寫'],
+      ['小河唱著歌流向遠方','擬人','小河不會唱歌'],
+      ['大樹伸出雙臂歡迎我們','擬人','樹沒有手臂'],
+      ['等了一萬年那麼久','誇飾','刻意把時間說得極長'],
+      ['這個消息讓他高興得要飛起來了','誇飾','人不會真的飛起來'],
+      ['教室裡安靜得連一根針掉下來都聽得見','誇飾','刻意強調安靜的程度'],
+      ['他的力氣大得可以推倒一座山','誇飾','刻意誇大力氣'],
+      ['春天來了，花開了；夏天到了，蟬叫了；秋天來了，葉落了','排比','三組結構相似的句子並列'],
+      ['紅的、黃的、紫的，各色花朵爭奇鬥豔','排比','三個以上同類詞語並列'],
+      ['讀書要專心，做事要細心，待人要誠心','排比','三個結構相同的句子'],
+      ['兩個黃鸝鳴翠柳，一行白鷺上青天','對偶','上下兩句字數相等、詞性相對'],
+      ['海水朝朝朝落，浮雲長長長消','對偶','前後兩句對仗工整'],
+      ['明月幾時有？把酒問青天','設問','自己提出問題引起注意'],
+      ['他哪一天不努力呢？','設問（反問）','用問句表達肯定的意思'],
+      ['天蒼蒼，野茫茫，風吹草低見牛羊','摹寫','描寫眼睛看到的景象'],
+      ['廚房裡飄來陣陣香味，令人垂涎','摹寫','描寫鼻子聞到的感受'],
+      ['窗外傳來淅淅瀝瀝的雨聲','摹寫','描寫耳朵聽到的聲音']
+    ];const all=['譬喻','擬人','誇飾','排比','對偶','設問','設問（反問）','摹寫'];
+    const d=pk(data);const others=shuf(all.filter(x=>x!==d[1])).slice(0,3);
+    return{mode:'choice',c:'📖 小四國語・修辭法',t:`「<b>${d[0]}</b>」<br>這句話用了什麼修辭？`,a:d[1],o:shuf([d[1],...others]),h:d[2],s:`<b>${d[1]}</b>：${d[2]}`,v:''}},
+  // 多音字讀音（用注音，台灣小學教的是注音符號）
+  ()=>{const data=[
+      {w:'琵琶',c:'琶',a:'ㄆㄚˊ',o:['ㄆㄚˊ','ㄅㄚ','ㄅㄚˋ','ㄆㄚˋ'],n:''},
+      {w:'蝴蝶',c:'蝶',a:'ㄉㄧㄝˊ',o:['ㄉㄧㄝˊ','ㄊㄧㄝˇ','ㄉㄧㄝˋ','ㄊㄧㄝ'],n:''},
+      {w:'勉強',c:'強',a:'ㄑㄧㄤˇ',o:['ㄑㄧㄤˇ','ㄑㄧㄤˊ','ㄐㄧㄤˋ','ㄑㄧㄤˋ'],n:'「堅強」讀ㄑㄧㄤˊ、「倔強」讀ㄐㄧㄤˋ'},
+      {w:'供給',c:'給',a:'ㄐㄧˇ',o:['ㄐㄧˇ','ㄍㄟˇ','ㄐㄧˋ','ㄍㄟ'],n:'「給我」讀ㄍㄟˇ'},
+      {w:'似乎',c:'似',a:'ㄙˋ',o:['ㄙˋ','ㄕˋ','ㄘˋ','ㄙ'],n:'「似的」讀ㄕˋ'},
+      {w:'處理',c:'處',a:'ㄔㄨˇ',o:['ㄔㄨˇ','ㄔㄨˋ','ㄘㄨˇ','ㄔㄨ'],n:'「到處」讀ㄔㄨˋ'},
+      {w:'音樂',c:'樂',a:'ㄩㄝˋ',o:['ㄩㄝˋ','ㄌㄜˋ','ㄧㄠˋ','ㄌㄠˋ'],n:'「快樂」讀ㄌㄜˋ'},
+      {w:'銀行',c:'行',a:'ㄏㄤˊ',o:['ㄏㄤˊ','ㄒㄧㄥˊ','ㄏㄥˊ','ㄒㄧㄥˋ'],n:'「行走」讀ㄒㄧㄥˊ'},
+      {w:'長大',c:'長',a:'ㄓㄤˇ',o:['ㄓㄤˇ','ㄔㄤˊ','ㄓㄤˋ','ㄔㄤˇ'],n:'「長短」讀ㄔㄤˊ'},
+      {w:'重複',c:'重',a:'ㄔㄨㄥˊ',o:['ㄔㄨㄥˊ','ㄓㄨㄥˋ','ㄔㄨㄥˇ','ㄓㄨㄥ'],n:'「重量」讀ㄓㄨㄥˋ'},
+      {w:'都市',c:'都',a:'ㄉㄨ',o:['ㄉㄨ','ㄉㄡ','ㄉㄨˋ','ㄉㄡˋ'],n:'「都是」讀ㄉㄡ'},
+      {w:'的確',c:'的',a:'ㄉㄧˊ',o:['ㄉㄧˊ','ㄉㄜ˙','ㄉㄧˋ','ㄉㄜˊ'],n:'「我的」讀ㄉㄜ˙'},
+      {w:'相片',c:'相',a:'ㄒㄧㄤˋ',o:['ㄒㄧㄤˋ','ㄒㄧㄤ','ㄒㄧㄤˇ','ㄙㄤˋ'],n:'「相信」讀ㄒㄧㄤ'},
+      {w:'教師',c:'教',a:'ㄐㄧㄠˋ',o:['ㄐㄧㄠˋ','ㄐㄧㄠ','ㄐㄧㄠˇ','ㄑㄧㄠˋ'],n:'「教書」讀ㄐㄧㄠ'}
+    ];const d=pk(data);return{mode:'choice',c:'📖 小四國語・多音字',t:`「${d.w}」的「<b>${d.c}</b>」要讀什麼音？`,a:d.a,o:shuf(d.o),h:'同一個字在不同詞語裡讀音會不一樣',s:`${d.w}的${d.c} → <b>${d.a}</b>${d.n?`<br><span style="font-size:12px">${d.n}</span>`:''}`,v:''}},
+  // 同音字字形：每題題幹不同，避免遊戲內被當成重複題而跳過
+  ()=>{const data=[
+      {m:'心裡緊張害怕',a:'慌張',o:['慌張','荒張','晃張','謊張'],k:'慌'},
+      {m:'工作勞累疲倦',a:'辛苦',o:['辛苦','心苦','新苦','薪苦'],k:'辛'},
+      {m:'就算、縱然',a:'即使',o:['即使','既使','及使','急使'],k:'即'},
+      {m:'出乎意料之外',a:'竟然',o:['竟然','競然','境然','鏡然'],k:'竟'},
+      {m:'計算眼鏡的量詞',a:'一副眼鏡',o:['一副眼鏡','一幅眼鏡','一付眼鏡','一附眼鏡'],k:'副'},
+      {m:'形容人很強、很有能力',a:'厲害',o:['厲害','利害','歷害','力害'],k:'厲'},
+      {m:'事情已經過去了',a:'已經',o:['已經','以經','己經','異經'],k:'已'},
+      {m:'再一次做同樣的事',a:'重新',o:['重新','從新','崇新','衝新'],k:'重'},
+      {m:'安靜不出聲',a:'安靜',o:['安靜','安淨','安境','安竟'],k:'靜'},
+      {m:'用眼睛仔細看',a:'觀察',o:['觀察','觀查','關察','關查'],k:'察'},
+      {m:'心中充滿感謝',a:'感激',o:['感激','感擊','感級','感及'],k:'激'},
+      {m:'立刻、馬上',a:'立刻',o:['立刻','立克','立課','利刻'],k:'刻'}
+    ];const d=pk(data);return{mode:'choice',c:'📖 小四國語・字形辨別',t:`意思是「${d.m}」，正確的寫法是？`,a:d.a,o:shuf(d.o),h:`注意同音字「${d.k}」的正確寫法`,s:`正確寫法：<b>${d.a}</b>`,v:''}},
   // === 小五（index 12-14）：進階成語、句型變換 ===
-  ()=>{const data=[{q:'杯弓蛇影',a:'疑神疑鬼、自己嚇自己',o:['疑神疑鬼、自己嚇自己','喝酒誤事','蛇很危險','弓箭的技術']},{q:'刻舟求劍',a:'不知變通、墨守成規',o:['不知變通、墨守成規','做事認真','珍惜寶劍','坐船危險']},{q:'塞翁失馬',a:'禍福相倚、因禍得福',o:['禍福相倚、因禍得福','養馬很重要','邊塞的生活','老人的智慧']},{q:'破釜沉舟',a:'下定決心、背水一戰',o:['下定決心、背水一戰','不愛惜東西','打仗很殘酷','坐船很危險']},{q:'負荊請罪',a:'主動認錯、誠心道歉',o:['主動認錯、誠心道歉','背著東西走路','懲罰犯人','做苦工']},{q:'望梅止渴',a:'用想像安慰自己',o:['用想像安慰自己','梅子很酸','口渴要喝水','看風景解悶']}];const d=pk(data);return{mode:'choice',c:'📖 小五國語・成語典故',t:`成語「${d.q}」的意思是？`,a:d.a,o:shuf(d.o),h:'從成語故事來理解意思',s:`${d.q}：<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'他把作業寫完了。→ 被動句',a:'作業被他寫完了',o:['作業被他寫完了','他完成了作業','作業寫完了','他的作業完成']},{q:'老師稱讚了小明。→ 被動句',a:'小明被老師稱讚了',o:['小明被老師稱讚了','老師很喜歡小明','小明受到稱讚','小明讓老師高興']},{q:'這本書很有趣。→ 感嘆句',a:'這本書真是太有趣了！',o:['這本書真是太有趣了！','這本書有趣嗎？','這本書不有趣。','有趣的書在這裡。']},{q:'他每天都很努力。→ 反問句',a:'他哪一天不努力呢？',o:['他哪一天不努力呢？','他很努力嗎？','他不努力。','努力的人是他。']}];const d=pk(data);return{mode:'choice',c:'📖 小五國語・句型變換',t:d.q,a:d.a,o:shuf(d.o),h:'注意句型轉換的規則',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'「不恥下問」的「恥」意思是？',a:'以……為恥',o:['以……為恥','恥辱','害羞','丟臉']},{q:'「手不釋卷」的「釋」意思是？',a:'放下',o:['放下','解釋','釋放','翻譯']},{q:'「走馬看花」的「走」古義是？',a:'跑',o:['跑','走路','離開','行走']},{q:'「江」在古文中可以專指？',a:'長江',o:['長江','所有河流','海洋','湖泊']},{q:'「妻子」在古文中指？',a:'妻子和兒女',o:['妻子和兒女','老婆','女性','配偶']}];const d=pk(data);return{mode:'choice',c:'📖 小五國語・古今異義',t:d.q,a:d.a,o:shuf(d.o),h:'古文和現代用法常常不同',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      ['杯弓蛇影','疑神疑鬼、自己嚇自己','把牆上弓的倒影當成蛇而生病'],
+      ['刻舟求劍','不知變通、墨守成規','劍掉進水裡卻在船上刻記號'],
+      ['塞翁失馬','禍福相倚、因禍得福','邊塞老翁丟了馬，後來反而帶回好馬'],
+      ['破釜沉舟','下定決心、不留退路','項羽砸鍋沉船，表示決一死戰'],
+      ['負荊請罪','主動認錯、誠心道歉','廉頗背著荊條向藺相如賠罪'],
+      ['望梅止渴','用想像暫時安慰自己','曹操騙士兵前方有梅林解渴'],
+      ['東施效顰','不顧條件盲目模仿','東施學西施捧心反而更醜'],
+      ['臥薪嘗膽','忍辱負重、發憤圖強','越王勾踐睡柴草、嘗苦膽'],
+      ['四面楚歌','陷入孤立無援的處境','項羽被困垓下聽見四面楚歌'],
+      ['三顧茅廬','誠心再三邀請賢才','劉備三次拜訪諸葛亮'],
+      ['完璧歸趙','把東西完好地歸還原主','藺相如帶和氏璧安全返回趙國'],
+      ['紙上談兵','只會理論不能實作','趙括熟讀兵書卻大敗'],
+      ['草木皆兵','驚慌過度、疑神疑鬼','苻堅敗逃時把草木看成敵兵'],
+      ['聞雞起舞','發憤努力、把握時間','祖逖聽到雞叫就起床練劍'],
+      ['買櫝還珠','取捨失當、拿錯重點','買了盒子卻把珍珠還回去'],
+      ['揠苗助長','急於求成反而壞事','農夫拔高禾苗結果禾苗枯死'],
+      ['鷸蚌相爭','雙方相持不下讓第三者得利','鷸和蚌互咬，漁翁得利'],
+      ['螳螂捕蟬','只顧眼前利益忽略背後危險','螳螂捕蟬，黃雀在後'],
+      ['一鳴驚人','平時沒表現，一出手就驚人','楚莊王三年不鳴，一鳴驚人'],
+      ['毛遂自薦','主動推薦自己','毛遂向平原君自我推薦'],
+      ['洛陽紙貴','作品大受歡迎廣為流傳','左思寫三都賦，人人抄寫使紙價上漲'],
+      ['孟母三遷','重視孩子的學習環境','孟母為了孟子的教育搬家三次']
+    ];const d=pk(data);
+    const others=shuf(data.filter(x=>x[1]!==d[1])).slice(0,3).map(x=>x[1]);
+    return{mode:'choice',c:'📖 小五國語・成語典故',t:`成語「<b>${d[0]}</b>」的意思是？`,a:d[1],o:shuf([d[1],...others]),h:d[2],s:`${d[0]}：<b>${d[1]}</b><br><span style="font-size:12px">典故：${d[2]}</span>`,v:''}},
+  ()=>{const data=[
+      {q:'他把作業寫完了。',t:'被動句',a:'作業被他寫完了。',o:['作業被他寫完了。','他完成了作業。','作業寫完了。','他的作業很完整。'],n:'被動句用「被」，把受事者放到句首'},
+      {q:'老師稱讚了小明。',t:'被動句',a:'小明被老師稱讚了。',o:['小明被老師稱讚了。','老師很喜歡小明。','小明受老師歡迎。','小明讓老師高興。'],n:'被動句：受事者 + 被 + 施事者 + 動作'},
+      {q:'風吹倒了大樹。',t:'被動句',a:'大樹被風吹倒了。',o:['大樹被風吹倒了。','大樹倒了。','風很大。','風讓大樹搖晃。'],n:'把「大樹」提到句首，加「被」'},
+      {q:'這本書很有趣。',t:'感嘆句',a:'這本書真是太有趣了！',o:['這本書真是太有趣了！','這本書有趣嗎？','這本書不有趣。','有趣的書在這裡。'],n:'感嘆句用「真是…了！」加強語氣'},
+      {q:'今天的風景很美。',t:'感嘆句',a:'今天的風景多麼美啊！',o:['今天的風景多麼美啊！','今天的風景美嗎？','今天風景普通。','美麗的風景在今天。'],n:'感嘆句常用「多麼…啊！」'},
+      {q:'他每天都很努力。',t:'反問句',a:'他哪一天不努力呢？',o:['他哪一天不努力呢？','他很努力嗎？','他不努力。','努力的人是他。'],n:'反問句用問的形式表達肯定'},
+      {q:'我們應該愛護環境。',t:'反問句',a:'我們怎麼能不愛護環境呢？',o:['我們怎麼能不愛護環境呢？','我們愛護環境嗎？','我們不愛護環境。','環境需要愛護。'],n:'用「怎麼能不…呢」加強語氣'},
+      {q:'媽媽說：「我明天要出差。」',t:'轉述句',a:'媽媽說她明天要出差。',o:['媽媽說她明天要出差。','媽媽說我明天要出差。','媽媽明天出差嗎？','媽媽要出差了！'],n:'轉述句要把「我」改成「她」，去掉引號'},
+      {q:'小明說：「我會準時到。」',t:'轉述句',a:'小明說他會準時到。',o:['小明說他會準時到。','小明說我會準時到。','小明準時到了。','小明會遲到嗎？'],n:'轉述時人稱要跟著改'},
+      {q:'教室很安靜。',t:'譬喻句',a:'教室安靜得像一座空山。',o:['教室安靜得像一座空山。','教室非常安靜。','教室安靜嗎？','安靜的教室。'],n:'譬喻句要加上「像…一樣」的比喻'},
+      {q:'太陽出來了。',t:'擬人句',a:'太陽露出了燦爛的笑臉。',o:['太陽露出了燦爛的笑臉。','太陽升起來了。','今天出太陽。','太陽很大。'],n:'擬人句把物當成人來寫'},
+      {q:'雨下得很大。',t:'誇飾句',a:'雨大得好像要把整座城市淹沒。',o:['雨大得好像要把整座城市淹沒。','今天下大雨。','雨下個不停。','雨很大嗎？'],n:'誇飾句刻意把程度說得極端'}
+    ];const d=pk(data);return{mode:'choice',c:'📖 小五國語・句型變換',t:`把「<b>${d.q}</b>」改成<b>${d.t}</b>，哪一個正確？`,a:d.a,o:shuf(d.o),h:d.n,s:`<b>${d.a}</b><br><span style="font-size:12px">${d.n}</span>`,v:''}},
+  ()=>{const data=[
+      ['不恥下問','恥','以……為恥（不以向地位低的人請教為恥）'],
+      ['手不釋卷','釋','放下（書本不離手，形容勤學）'],
+      ['走馬看花','走','跑（騎馬快跑時看花，比喻粗略觀察）'],
+      ['不速之客','速','邀請（沒有被邀請的客人）'],
+      ['赴湯蹈火','湯','熱水（比喻不避艱險）'],
+      ['三顧茅廬','顧','拜訪（三次前往拜訪）'],
+      ['亡羊補牢','亡','丟失（羊丟了才修補羊圈）'],
+      ['不毛之地','毛','草木（不長草木的荒地）'],
+      ['既往不咎','咎','責怪（過去的事不再追究）'],
+      ['日薄西山','薄','接近（太陽接近西邊的山）'],
+      ['乘風破浪','乘','趁著、順著（趁著風勢衝破浪頭）'],
+      ['負荊請罪','負','背著（背著荊條去認錯）'],
+      ['信口開河','信','隨意（隨口亂說沒有根據）'],
+      ['登峰造極','造','到達（到達最高的境界）'],
+      ['不足為奇','奇','奇怪（不值得覺得奇怪）']
+    ];
+    const extra=[
+      ['「江」在古文中','江','專指長江'],
+      ['「河」在古文中','河','專指黃河'],
+      ['「妻子」在古文中','妻子','妻子和兒女'],
+      ['「可憐」在古文中','可憐','可愛、值得惋惜'],
+      ['「去」在古文中','去','離開（與今義相反）'],
+      ['「湯」在古文中','湯','熱水'],
+      ['「走」在古文中','走','跑'],
+      ['「雖然」在古文中','雖然','雖然如此']
+    ];
+    const useExtra=Math.random()<0.4;
+    const d=useExtra?pk(extra):pk(data);
+    const pool=(useExtra?extra:data).filter(x=>x[2]!==d[2]);
+    const others=shuf(pool).slice(0,3).map(x=>x[2]);
+    return{mode:'choice',c:'📖 小五國語・古今異義',t:useExtra?`${d[0]}，「<b>${d[1]}</b>」是什麼意思？`:`成語「${d[0]}」中的「<b>${d[1]}</b>」是什麼意思？`,
+      a:d[2],o:shuf([d[2],...others]),h:'古文的字義常常跟現在不一樣',s:`<b>${d[2]}</b>`,v:''}},
   // === 小六（index 15-17）：修辭進階、文言文基礎 ===
-  ()=>{const data=[{q:'明月幾時有，把酒問青天',a:'設問',o:['設問','譬喻','擬人','誇飾']},{q:'天蒼蒼，野茫茫，風吹草低見牛羊',a:'摹寫',o:['摹寫','排比','譬喻','對偶']},{q:'兩個黃鸝鳴翠柳，一行白鷺上青天',a:'對偶',o:['對偶','排比','譬喻','擬人']},{q:'紅的、黃的、紫的，各色的花朵爭奇鬥豔',a:'排比',o:['排比','對偶','譬喻','轉化']},{q:'問世間情為何物，直教人生死相許',a:'設問',o:['設問','誇飾','擬人','對偶']},{q:'小河唱著歌流向遠方',a:'擬人',o:['擬人','譬喻','誇飾','摹寫']}];const d=pk(data);return{mode:'choice',c:'📖 小六國語・進階修辭',t:`「${d.q}」用了什麼修辭？`,a:d.a,o:shuf(d.o),h:'分析句子的表達技巧',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'學而時習之，不亦說乎？',a:'學了又按時複習，不是很快樂嗎？',o:['學了又按時複習，不是很快樂嗎？','學習時要說話','學而不思則罔','學生要聽話']},{q:'三人行，必有我師焉',a:'三人同行，其中必有值得學習的人',o:['三人同行，其中必有值得學習的人','三個人一起走路','只有三個人可以當老師','必須三個人一組']},{q:'溫故而知新，可以為師矣',a:'複習舊知識能有新體會，就可以當老師了',o:['複習舊知識能有新體會，就可以當老師了','溫暖的故事','知道新的事物','老師要溫和']},{q:'己所不欲，勿施於人',a:'自己不想要的，不要加在別人身上',o:['自己不想要的，不要加在別人身上','自己的慾望不要給人','不要幫別人做事','做自己就好']}];const d=pk(data);return{mode:'choice',c:'📖 小六國語・論語',t:`「${d.q}」白話翻譯是？`,a:d.a,o:shuf(d.o),h:'先理解每個字的意思',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'《西遊記》的作者是？',a:'吳承恩',o:['吳承恩','羅貫中','曹雪芹','施耐庵']},{q:'《三國演義》的作者是？',a:'羅貫中',o:['羅貫中','吳承恩','施耐庵','曹雪芹']},{q:'四大名著中，描寫梁山好漢的是？',a:'水滸傳',o:['水滸傳','三國演義','西遊記','紅樓夢']},{q:'「臥薪嚐膽」和哪位歷史人物有關？',a:'勾踐',o:['勾踐','項羽','諸葛亮','曹操']},{q:'「四面楚歌」和哪位歷史人物有關？',a:'項羽',o:['項羽','勾踐','劉邦','韓信']},{q:'「三顧茅廬」和哪位歷史人物有關？',a:'劉備（諸葛亮）',o:['劉備（諸葛亮）','曹操','孫權','關羽']}];const d=pk(data);return{mode:'choice',c:'📖 小六國語・國學常識',t:d.q,a:d.a,o:shuf(d.o),h:'回想課文中學過的典故',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      ['明月幾時有？把酒問青天','設問','自問自答、引起注意'],
+      ['問世間情為何物，直教人生死相許','設問','先提問再抒發情感'],
+      ['天蒼蒼，野茫茫，風吹草低見牛羊','摹寫','描摹眼前遼闊的景象'],
+      ['兩個黃鸝鳴翠柳，一行白鷺上青天','對偶','上下句字數相等、詞性相對'],
+      ['海水朝朝朝落，浮雲長長長消','對偶','結構工整相對'],
+      ['紅的、黃的、紫的，各色花朵爭奇鬥豔','排比','三個以上同類並列'],
+      ['小河唱著歌流向遠方','擬人','把小河當成人'],
+      ['春風又綠江南岸','轉品','形容詞「綠」當動詞用'],
+      ['他是我們班的開心果','譬喻','用「是」把人比作開心果'],
+      ['烽火連三月，家書抵萬金','誇飾','一封家書抵得上萬兩黃金'],
+      ['白髮三千丈，緣愁似個長','誇飾','刻意誇大白髮的長度'],
+      ['歸來見天子，天子坐明堂','頂針','前句末字作下句首字'],
+      ['一年之計在於春，一日之計在於晨','對偶','兩句互相對應'],
+      ['朱門酒肉臭，路有凍死骨','映襯','用貧富強烈對比'],
+      ['他不是不聰明，只是不夠用功','映襯','用對照突顯重點'],
+      ['我們要誠實、要勤勞、要善良','排比','三個結構相同的短語'],
+      ['窗外的雨聲淅淅瀝瀝下個不停','摹寫','摹寫聽覺'],
+      ['這本書像一扇通往世界的窗','譬喻','用「像」作比喻']
+    ];const all=['設問','摹寫','對偶','排比','擬人','轉品','譬喻','誇飾','頂針','映襯'];
+    const d=pk(data);const others=shuf(all.filter(x=>x!==d[1])).slice(0,3);
+    return{mode:'choice',c:'📖 小六國語・進階修辭',t:`「<b>${d[0]}</b>」<br>用了什麼修辭？`,a:d[1],o:shuf([d[1],...others]),h:d[2],s:`<b>${d[1]}</b>：${d[2]}`,v:''}},
+  ()=>{const data=[
+      ['學而時習之，不亦說乎？','學了之後按時複習，不也是很快樂嗎？'],
+      ['三人行，必有我師焉','幾個人同行，其中一定有值得我學習的人'],
+      ['溫故而知新，可以為師矣','複習舊知識而能有新體會，就可以當老師了'],
+      ['己所不欲，勿施於人','自己不想要的，不要加在別人身上'],
+      ['學而不思則罔，思而不學則殆','只學習不思考會迷惘，只思考不學習會疑惑'],
+      ['知之為知之，不知為不知，是知也','知道就說知道，不知道就說不知道，這才是真智慧'],
+      ['見賢思齊焉，見不賢而內自省也','看到賢能的人就想向他看齊，看到不好的就反省自己'],
+      ['吾日三省吾身','我每天多次反省自己'],
+      ['敏而好學，不恥下問','聰敏又好學，不以向地位低的人請教為恥'],
+      ['工欲善其事，必先利其器','工匠想把事情做好，一定要先讓工具鋒利'],
+      ['歲寒，然後知松柏之後凋也','天氣冷了，才知道松柏是最後凋零的'],
+      ['君子坦蕩蕩，小人長戚戚','君子心胸開闊，小人常常憂愁'],
+      ['不患人之不己知，患不知人也','不怕別人不了解自己，怕的是自己不了解別人'],
+      ['三軍可奪帥也，匹夫不可奪志也','軍隊可以被奪去主帥，平凡人的志向卻不能被奪走'],
+      ['有朋自遠方來，不亦樂乎？','有朋友從遠方來，不也是很快樂嗎？']
+    ];const d=pk(data);
+    const others=shuf(data.filter(x=>x[1]!==d[1])).slice(0,3).map(x=>x[1]);
+    return{mode:'choice',c:'📖 小六國語・論語',t:`「<b>${d[0]}</b>」<br>白話翻譯是？`,a:d[1],o:shuf([d[1],...others]),h:'把每個字的意思拆開來想',s:`<b>${d[1]}</b>`,v:''}},
+  ()=>{const data=[
+      {q:'《西遊記》的作者是？',a:'吳承恩',o:['吳承恩','羅貫中','曹雪芹','施耐庵']},
+      {q:'《三國演義》的作者是？',a:'羅貫中',o:['羅貫中','吳承恩','施耐庵','曹雪芹']},
+      {q:'《水滸傳》的作者是？',a:'施耐庵',o:['施耐庵','羅貫中','吳承恩','曹雪芹']},
+      {q:'《紅樓夢》的作者是？',a:'曹雪芹',o:['曹雪芹','施耐庵','羅貫中','吳承恩']},
+      {q:'四大名著中，描寫梁山好漢的是？',a:'水滸傳',o:['水滸傳','三國演義','西遊記','紅樓夢']},
+      {q:'四大名著中，描寫唐僧取經的是？',a:'西遊記',o:['西遊記','水滸傳','三國演義','紅樓夢']},
+      {q:'「臥薪嘗膽」和哪位歷史人物有關？',a:'勾踐',o:['勾踐','項羽','諸葛亮','曹操']},
+      {q:'「四面楚歌」和哪位歷史人物有關？',a:'項羽',o:['項羽','勾踐','劉邦','韓信']},
+      {q:'「三顧茅廬」和哪兩位歷史人物有關？',a:'劉備與諸葛亮',o:['劉備與諸葛亮','曹操與郭嘉','孫權與周瑜','關羽與張飛']},
+      {q:'「負荊請罪」和哪位歷史人物有關？',a:'廉頗',o:['廉頗','韓信','張良','蕭何']},
+      {q:'「完璧歸趙」的主角是？',a:'藺相如',o:['藺相如','廉頗','趙括','信陵君']},
+      {q:'「紙上談兵」說的是哪位將領？',a:'趙括',o:['趙括','白起','廉頗','李牧']},
+      {q:'「毛遂自薦」的主角是？',a:'毛遂',o:['毛遂','平原君','信陵君','孟嘗君']},
+      {q:'孔子是哪一家學派的創始人？',a:'儒家',o:['儒家','道家','墨家','法家']},
+      {q:'「道法自然」是哪一家的主張？',a:'道家',o:['道家','儒家','墨家','法家']},
+      {q:'主張「兼愛非攻」的是哪一家？',a:'墨家',o:['墨家','儒家','道家','法家']},
+      {q:'被尊稱為「至聖先師」的是？',a:'孔子',o:['孔子','孟子','老子','莊子']},
+      {q:'被尊稱為「亞聖」的是？',a:'孟子',o:['孟子','孔子','荀子','墨子']},
+      {q:'《論語》記錄的主要是誰的言行？',a:'孔子和他的弟子',o:['孔子和他的弟子','老子','孟子','司馬遷']},
+      {q:'端午節紀念的歷史人物是？',a:'屈原',o:['屈原','介之推','孔子','岳飛']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 小六國語・國學常識',t:d.q,a:d.a,o:shuf(d.o),h:'回想課文中學過的典故與人物',s:`<b>${d.a}</b>`,v:''}},
   // === 國一（index 18-20）：詞性、文言翻譯、古詩 ===
-  ()=>{const data=[{q:'「美麗」是什麼詞性？',a:'形容詞',o:['形容詞','名詞','動詞','副詞']},{q:'「慢慢地」是什麼詞性？',a:'副詞',o:['副詞','形容詞','動詞','名詞']},{q:'「奔跑」是什麼詞性？',a:'動詞',o:['動詞','名詞','形容詞','副詞']},{q:'「桌子」是什麼詞性？',a:'名詞',o:['名詞','動詞','形容詞','代名詞']},{q:'「你」是什麼詞性？',a:'代名詞',o:['代名詞','名詞','副詞','連接詞']},{q:'「和」在「我和你」中是什麼詞性？',a:'連接詞',o:['連接詞','介詞','副詞','助詞']},{q:'「在」在「在教室裡」中是什麼詞性？',a:'介詞',o:['介詞','動詞','副詞','連接詞']}];const d=pk(data);return{mode:'choice',c:'📖 國一國語・詞性',t:d.q,a:d.a,o:shuf(d.o),h:'根據詞在句中的功能判斷',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'夸父與日逐走，入日',a:'夸父和太陽賽跑，追趕到太陽落下的地方',o:['夸父和太陽賽跑，追趕到太陽落下的地方','夸父走進太陽裡面','夸父每天和太陽一起走路','夸父被太陽追趕']},{q:'魚，我所欲也；熊掌，亦我所欲也',a:'魚是我想要的，熊掌也是我想要的',o:['魚是我想要的，熊掌也是我想要的','魚和熊掌都不好吃','我不喜歡魚和熊掌','選魚還是選熊掌都可以']},{q:'刻削之道，鼻莫如大，目莫如小',a:'雕刻的方法，鼻子不如刻大些，眼睛不如刻小些',o:['雕刻的方法，鼻子不如刻大些，眼睛不如刻小些','削東西要看鼻子和眼睛','大鼻子小眼睛最好看','雕刻師傅鼻子大眼睛小']}];const d=pk(data);return{mode:'choice',c:'📖 國一國語・文言翻譯',t:`「${d.q}」翻譯為？`,a:d.a,o:shuf(d.o),h:'逐字理解再組合',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'床前明月光，疑是地上霜',a:'李白',o:['李白','杜甫','王維','白居易']},{q:'春眠不覺曉，處處聞啼鳥',a:'孟浩然',o:['孟浩然','李白','杜甫','王之渙']},{q:'鋤禾日當午，汗滴禾下土',a:'李紳',o:['李紳','杜甫','白居易','李白']},{q:'白日依山盡，黃河入海流',a:'王之渙',o:['王之渙','李白','杜甫','孟浩然']},{q:'獨在異鄉為異客，每逢佳節倍思親',a:'王維',o:['王維','李白','杜甫','白居易']},{q:'鵝鵝鵝，曲項向天歌',a:'駱賓王',o:['駱賓王','李白','杜甫','王維']}];const d=pk(data);return{mode:'choice',c:'📖 國一國語・古詩作者',t:`「${d.q}」的作者是？`,a:d.a,o:shuf(d.o),h:'回想唐詩的經典篇目',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      ['美麗','形容詞','用來修飾名詞，表示性質狀態'],['慢慢地','副詞','修飾動詞，表示方式'],
+      ['奔跑','動詞','表示動作'],['桌子','名詞','表示事物名稱'],
+      ['你','代名詞','代替人或事物'],['和（我和你）','連接詞','連接兩個對等成分'],
+      ['在（在教室裡）','介詞','引出時間、地點、對象'],['啊','嘆詞','表示情緒的感嘆'],
+      ['了（吃飽了）','助詞','附在詞後表示語氣或時態'],['三本','數量詞','表示數目與單位'],
+      ['非常','副詞','修飾形容詞表示程度'],['勇敢','形容詞','描述人的性質'],
+      ['思考','動詞','表示心理動作'],['窗戶','名詞','具體事物'],
+      ['他們','代名詞','複數人稱代名詞'],['但是','連接詞','表示轉折'],
+      ['從（從家裡出發）','介詞','表示起點'],['哎呀','嘆詞','突然的驚嘆'],
+      ['嗎（你去嗎）','助詞','表示疑問語氣'],['迅速','形容詞','形容速度快'],
+      ['已經','副詞','修飾動詞表示時間'],['快樂','形容詞','形容心情'],
+      ['唱歌','動詞','表示動作行為'],['因為','連接詞','表示原因']
+    ];const all=['形容詞','副詞','動詞','名詞','代名詞','連接詞','介詞','嘆詞','助詞','數量詞'];
+    const d=pk(data);const others=shuf(all.filter(x=>x!==d[1])).slice(0,3);
+    return{mode:'choice',c:'📖 國一國語・詞性',t:`「<b>${d[0]}</b>」是什麼詞性？`,a:d[1],o:shuf([d[1],...others]),h:d[2],s:`<b>${d[1]}</b>：${d[2]}`,v:''}},
+  ()=>{const data=[
+      ['夸父與日逐走，入日','夸父和太陽賽跑，一直追到太陽落下的地方'],
+      ['魚，我所欲也；熊掌，亦我所欲也','魚是我想要的，熊掌也是我想要的'],
+      ['刻削之道，鼻莫如大，目莫如小','雕刻的方法，鼻子不如刻大些，眼睛不如刻小些'],
+      ['醉翁之意不在酒，在乎山水之間也','醉翁的心意不在酒上，而在山水之間'],
+      ['先天下之憂而憂，後天下之樂而樂','在天下人憂慮之前先憂慮，在天下人快樂之後才快樂'],
+      ['山不在高，有仙則名','山不在於高，有神仙就會出名'],
+      ['苟全性命於亂世，不求聞達於諸侯','只求在亂世中保全性命，不想在諸侯間揚名顯達'],
+      ['溫故而知新，可以為師矣','複習舊的知識能有新體會，就可以當老師了'],
+      ['不以物喜，不以己悲','不因外物的好壞而歡喜，也不因自己的得失而悲傷'],
+      ['水落而石出者，山間之四時也','水位下降露出石頭，這是山間四季的景象'],
+      ['忽逢桃花林，夾岸數百步','忽然遇到一片桃花林，夾著兩岸綿延數百步'],
+      ['土地平曠，屋舍儼然','土地平坦寬闊，房屋整齊有序'],
+      ['黃髮垂髫，並怡然自樂','老人和小孩，都安適愉快地自得其樂'],
+      ['非淡泊無以明志，非寧靜無以致遠','不恬淡寡欲就無法明確志向，不寧靜專一就無法達到遠大目標'],
+      ['吾日三省吾身','我每天多次反省自己']
+    ];const d=pk(data);
+    const others=shuf(data.filter(x=>x[1]!==d[1])).slice(0,3).map(x=>x[1]);
+    return{mode:'choice',c:'📖 國一國語・文言翻譯',t:`「<b>${d[0]}</b>」<br>白話翻譯是？`,a:d[1],o:shuf([d[1],...others]),h:'先逐字理解，再組合成通順的句子',s:`<b>${d[1]}</b>`,v:''}},
+  ()=>{const data=[
+      ['床前明月光，疑是地上霜','李白','《靜夜思》'],
+      ['春眠不覺曉，處處聞啼鳥','孟浩然','《春曉》'],
+      ['鋤禾日當午，汗滴禾下土','李紳','《憫農》'],
+      ['白日依山盡，黃河入海流','王之渙','《登鸛雀樓》'],
+      ['獨在異鄉為異客，每逢佳節倍思親','王維','《九月九日憶山東兄弟》'],
+      ['鵝鵝鵝，曲項向天歌','駱賓王','《詠鵝》'],
+      ['離離原上草，一歲一枯榮','白居易','《賦得古原草送別》'],
+      ['千山鳥飛絕，萬徑人蹤滅','柳宗元','《江雪》'],
+      ['兩個黃鸝鳴翠柳，一行白鷺上青天','杜甫','《絕句》'],
+      ['但願人長久，千里共嬋娟','蘇軾','《水調歌頭》'],
+      ['海內存知己，天涯若比鄰','王勃','《送杜少府之任蜀州》'],
+      ['欲窮千里目，更上一層樓','王之渙','《登鸛雀樓》'],
+      ['停車坐愛楓林晚，霜葉紅於二月花','杜牧','《山行》'],
+      ['清明時節雨紛紛，路上行人欲斷魂','杜牧','《清明》'],
+      ['小時不識月，呼作白玉盤','李白','《古朗月行》'],
+      ['春風又綠江南岸，明月何時照我還','王安石','《泊船瓜洲》'],
+      ['不識廬山真面目，只緣身在此山中','蘇軾','《題西林壁》'],
+      ['誰知盤中飧，粒粒皆辛苦','李紳','《憫農》'],
+      ['國破山河在，城春草木深','杜甫','《春望》'],
+      ['竹外桃花三兩枝，春江水暖鴨先知','蘇軾','《惠崇春江晚景》']
+    ];const d=pk(data);
+    const others=shuf([...new Set(data.map(x=>x[1]))].filter(x=>x!==d[1])).slice(0,3);
+    return{mode:'choice',c:'📖 國一國語・古詩作者',t:`「<b>${d[0]}</b>」<br>的作者是誰？`,a:d[1],o:shuf([d[1],...others]),h:`出自${d[2]}`,s:`<b>${d[1]}</b>　${d[2]}`,v:''}},
   // === 國二（index 21-23）：詩詞鑑賞、進階修辭、文言虛詞 ===
-  ()=>{const data=[{q:'「感時花濺淚，恨別鳥驚心」（杜甫）主要表達什麼情感？',a:'對國家離亂的悲痛',o:['對國家離亂的悲痛','對花鳥的喜愛','春天的美好','個人的快樂']},{q:'「但願人長久，千里共嬋娟」（蘇軾）中「嬋娟」指？',a:'月亮',o:['月亮','美女','星星','太陽']},{q:'「海內存知己，天涯若比鄰」（王勃）的主旨是？',a:'真正的友情不受距離限制',o:['真正的友情不受距離限制','住在海邊的鄰居','天涯海角都要去','知己難尋']},{q:'「大漠孤煙直，長河落日圓」描繪的是？',a:'邊塞壯闊的大漠景象',o:['邊塞壯闊的大漠景象','江南水鄉','城市街景','山林幽谷']}];const d=pk(data);return{mode:'choice',c:'📖 國二國語・詩詞鑑賞',t:d.q,a:d.a,o:shuf(d.o),h:'從詩句的意象理解情感',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'「春風又綠江南岸」中「綠」的修辭是？',a:'轉品（形容詞→動詞）',o:['轉品（形容詞→動詞）','譬喻','誇飾','擬人']},{q:'「杏壇」借代什麼？',a:'教育界',o:['教育界','杏樹園','舞台','文壇']},{q:'「布衣」借代什麼？',a:'平民百姓',o:['平民百姓','衣服','棉布','裁縫']},{q:'「紅顏」借代什麼？',a:'年輕美貌的女子',o:['年輕美貌的女子','化妝品','紅色的臉','憤怒']},{q:'「借代」修辭的特點是？',a:'不直接說出本體，用相關事物代替',o:['不直接說出本體，用相關事物代替','借錢給別人','代替別人說話','借用別人的東西']}];const d=pk(data);return{mode:'choice',c:'📖 國二國語・進階修辭',t:d.q,a:d.a,o:shuf(d.o),h:'注意修辭的定義和用法',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'「之」在「吾欲之南海」中的意思是？',a:'到、往',o:['到、往','的','他','這']},{q:'「而」在「學而不思則罔」中的意思是？',a:'卻、但是',o:['卻、但是','而且','和','因此']},{q:'「以」在「以吾一日長乎爾」中的意思是？',a:'因為',o:['因為','用','可以','已經']},{q:'「為」在「為人所笑」中的意思是？',a:'被',o:['被','做','為了','當作']},{q:'「乃」在「乃大驚」中的意思是？',a:'於是、就',o:['於是、就','你的','竟然','才']},{q:'「其」在「其人之死」中的意思是？',a:'那、那個',o:['那、那個','他的','其中','特別']}];const d=pk(data);return{mode:'choice',c:'📖 國二國語・文言虛詞',t:d.q,a:d.a,o:shuf(d.o),h:'文言虛詞有多種含義，要看上下文',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      ['感時花濺淚，恨別鳥驚心','杜甫','對國家離亂的悲痛'],
+      ['但願人長久，千里共嬋娟','蘇軾','對親人的思念與美好祝願'],
+      ['海內存知己，天涯若比鄰','王勃','真正的友情不受距離限制'],
+      ['大漠孤煙直，長河落日圓','王維','邊塞壯闊蒼涼的景象'],
+      ['無可奈何花落去，似曾相識燕歸來','晏殊','對時光流逝的惆悵'],
+      ['問君能有幾多愁，恰似一江春水向東流','李煜','亡國之君無盡的愁緒'],
+      ['莫愁前路無知己，天下誰人不識君','高適','送別時對友人的鼓勵與讚美'],
+      ['人生自古誰無死，留取丹心照汗青','文天祥','為國捐軀的忠貞氣節'],
+      ['夕陽無限好，只是近黃昏','李商隱','對美好事物即將消逝的感嘆'],
+      ['我自橫刀向天笑，去留肝膽兩崑崙','譚嗣同','慷慨赴義的豪情'],
+      ['山重水複疑無路，柳暗花明又一村','陸游','困境中忽然出現轉機'],
+      ['不畏浮雲遮望眼，只緣身在最高層','王安石','站得高才看得遠的自信'],
+      ['會當凌絕頂，一覽眾山小','杜甫','登高望遠的壯志豪情'],
+      ['桃花潭水深千尺，不及汪倫送我情','李白','友情比潭水更深厚'],
+      ['春蠶到死絲方盡，蠟炬成灰淚始乾','李商隱','至死不渝的深情'],
+      ['衣帶漸寬終不悔，為伊消得人憔悴','柳永','為所愛執著不悔']
+    ];const d=pk(data);
+    const others=shuf(data.filter(x=>x[2]!==d[2])).slice(0,3).map(x=>x[2]);
+    return{mode:'choice',c:'📖 國二國語・詩詞鑑賞',t:`「<b>${d[0]}</b>」（${d[1]}）<br>主要表達什麼？`,a:d[2],o:shuf([d[2],...others]),h:'從詩句的意象去體會作者的情感',s:`<b>${d[2]}</b>`,v:''}},
+  ()=>{const borrow=[
+      ['杏壇','教育界'],['布衣','平民百姓'],['紅顏','年輕美貌的女子'],
+      ['巾幗','女子'],['鬚眉','男子'],['桑梓','故鄉'],
+      ['社稷','國家'],['汗青','史冊'],['絲竹','音樂'],['手足','兄弟'],
+      ['乾坤','天地'],['梨園','戲劇界'],['杜康','酒'],['桃李','學生'],
+      ['白丁','沒有功名的平民'],['青衿','讀書人'],['烽火','戰爭'],['三尺','法律']
+    ];
+    const rhet=[
+      ['春風又綠江南岸','轉品','形容詞「綠」當動詞用'],
+      ['他的臉紅得像蘋果','譬喻','用「像」作比喻'],
+      ['老師是園丁，學生是花朵','譬喻','用「是」直接比喻'],
+      ['風在怒吼，浪在咆哮','擬人','風浪不會吼叫'],
+      ['這種事我聽了一百遍了','誇飾','刻意誇大次數'],
+      ['歸來見天子，天子坐明堂','頂針','前句末字作下句首字'],
+      ['朱門酒肉臭，路有凍死骨','映襯','貧富強烈對比'],
+      ['何時復西歸？少壯不努力','設問','提問以引起注意']
+    ];
+    if(Math.random()<0.5){
+      const d=pk(borrow);
+      const others=shuf(borrow.filter(x=>x[1]!==d[1])).slice(0,3).map(x=>x[1]);
+      return{mode:'choice',c:'📖 國二國語・借代修辭',t:`「<b>${d[0]}</b>」是借代什麼？`,a:d[1],o:shuf([d[1],...others]),h:'借代是不直接說出本體，用相關的事物代替',s:`${d[0]} 借代 <b>${d[1]}</b>`,v:''};
+    }
+    const all=['轉品','譬喻','擬人','誇飾','頂針','映襯','設問','借代'];
+    const d=pk(rhet);const others=shuf(all.filter(x=>x!==d[1])).slice(0,3);
+    return{mode:'choice',c:'📖 國二國語・進階修辭',t:`「<b>${d[0]}</b>」用了什麼修辭？`,a:d[1],o:shuf([d[1],...others]),h:d[2],s:`<b>${d[1]}</b>：${d[2]}`,v:''}},
+  ()=>{const data=[
+      ['之','吾欲之南海','到、往'],['之','水陸草木之花','的'],['之','學而時習之','它（代詞）'],
+      ['而','學而不思則罔','卻、但是'],['而','敏而好學','而且'],['而','吾恂恂而起','地（修飾）'],
+      ['以','以吾一日長乎爾','因為'],['以','以刀劈狼首','用'],['以','可以為師矣','憑藉'],
+      ['為','為人所笑','被'],['為','化而為鳥','成為'],['為','不足為外人道也','向、對'],
+      ['乃','乃大驚','於是、就'],['乃','乃不知有漢','竟然'],
+      ['其','其人之死','那、那個'],['其','其真無馬邪','難道（反問）'],
+      ['於','苛政猛於虎','比'],['於','受制於人','被'],['於','戰於長勺','在'],
+      ['則','學而不思則罔','就'],['則','此則岳陽樓之大觀也','就是'],
+      ['者','陳勝者，陽城人也','……的人'],['者','所以動心忍性，曾益其所不能者','……的原因'],
+      ['焉','三人行，必有我師焉','於此、在其中'],['焉','且焉置土石','哪裡'],
+      ['且','年且九十','將近'],['且','且欲與常馬等不可得','尚且']
+    ];const d=pk(data);
+    const others=shuf([...new Set(data.map(x=>x[2]))].filter(x=>x!==d[2])).slice(0,3);
+    return{mode:'choice',c:'📖 國二國語・文言虛詞',t:`「<b>${d[0]}</b>」在「${d[1]}」中是什麼意思？`,a:d[2],o:shuf([d[2],...others]),h:'同一個虛詞在不同句子裡意思不同，要看上下文',s:`這裡的「${d[0]}」是 <b>${d[2]}</b>`,v:''}},
   // === 國三（index 24-26）：國學常識、文體、名篇 ===
-  ()=>{const data=[{q:'「詩經」的三種表現手法是？',a:'賦、比、興',o:['賦、比、興','風、雅、頌','起、承、轉','平、上、去']},{q:'「楚辭」的代表作家是？',a:'屈原',o:['屈原','李白','杜甫','司馬遷']},{q:'「史記」的體例是？',a:'紀傳體',o:['紀傳體','編年體','國別體','紀事本末體']},{q:'唐代被稱為「詩聖」的是？',a:'杜甫',o:['杜甫','李白','白居易','王維']},{q:'唐代被稱為「詩仙」的是？',a:'李白',o:['李白','杜甫','白居易','李賀']},{q:'宋詞的兩大派別是？',a:'豪放派與婉約派',o:['豪放派與婉約派','浪漫派與寫實派','古典派與現代派','田園派與邊塞派']}];const d=pk(data);return{mode:'choice',c:'📖 國三國語・國學常識',t:d.q,a:d.a,o:shuf(d.o),h:'回顧中國文學史的重要知識',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'「律詩」的特點是？',a:'八句，頷聯頸聯對仗',o:['八句，頷聯頸聯對仗','四句','不限字數','不用押韻']},{q:'「絕句」有幾句？',a:'四句',o:['四句','八句','不限','兩句']},{q:'「詞」又稱為？',a:'長短句',o:['長短句','律句','駢文','散文']},{q:'「曲」興盛於哪個朝代？',a:'元朝',o:['元朝','唐朝','宋朝','明朝']},{q:'「駢文」的特色是？',a:'句式整齊，講究對仗',o:['句式整齊，講究對仗','自由抒發','白話寫作','記敘為主']}];const d=pk(data);return{mode:'choice',c:'📖 國三國語・文體辨別',t:d.q,a:d.a,o:shuf(d.o),h:'辨認不同文體的格式特點',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'「不以物喜，不以己悲」出自？',a:'范仲淹《岳陽樓記》',o:['范仲淹《岳陽樓記》','蘇軾《赤壁賦》','韓愈《師說》','歐陽脩《醉翁亭記》']},{q:'「醉翁之意不在酒」出自？',a:'歐陽脩《醉翁亭記》',o:['歐陽脩《醉翁亭記》','范仲淹《岳陽樓記》','蘇軾《水調歌頭》','李白《將進酒》']},{q:'「先天下之憂而憂，後天下之樂而樂」出自？',a:'范仲淹《岳陽樓記》',o:['范仲淹《岳陽樓記》','諸葛亮《出師表》','蘇軾《赤壁賦》','韓愈《師說》']},{q:'「師者，所以傳道受業解惑也」出自？',a:'韓愈《師說》',o:['韓愈《師說》','孔子《論語》','孟子《孟子》','荀子《勸學》']}];const d=pk(data);return{mode:'choice',c:'📖 國三國語・名篇名句',t:d.q,a:d.a,o:shuf(d.o),h:'記住經典文章的出處',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      {q:'《詩經》的三種表現手法是？',a:'賦、比、興',o:['賦、比、興','風、雅、頌','起、承、轉','平、上、去']},
+      {q:'《詩經》按內容分成哪三類？',a:'風、雅、頌',o:['風、雅、頌','賦、比、興','經、史、子','詩、詞、曲']},
+      {q:'《楚辭》的代表作家是？',a:'屈原',o:['屈原','李白','杜甫','司馬遷']},
+      {q:'《史記》的體例是？',a:'紀傳體',o:['紀傳體','編年體','國別體','紀事本末體']},
+      {q:'《資治通鑑》的體例是？',a:'編年體',o:['編年體','紀傳體','國別體','章回體']},
+      {q:'《戰國策》的體例是？',a:'國別體',o:['國別體','紀傳體','編年體','紀事本末體']},
+      {q:'唐代被稱為「詩聖」的是？',a:'杜甫',o:['杜甫','李白','白居易','王維']},
+      {q:'唐代被稱為「詩仙」的是？',a:'李白',o:['李白','杜甫','白居易','李賀']},
+      {q:'唐代被稱為「詩佛」的是？',a:'王維',o:['王維','李白','杜甫','孟浩然']},
+      {q:'宋詞的兩大派別是？',a:'豪放派與婉約派',o:['豪放派與婉約派','浪漫派與寫實派','古典派與現代派','田園派與邊塞派']},
+      {q:'豪放派的代表詞人是？',a:'蘇軾、辛棄疾',o:['蘇軾、辛棄疾','李清照、柳永','白居易、元稹','陶淵明、謝靈運']},
+      {q:'婉約派的代表詞人是？',a:'李清照、柳永',o:['李清照、柳永','蘇軾、辛棄疾','韓愈、柳宗元','王維、孟浩然']},
+      {q:'《史記》的作者是？',a:'司馬遷',o:['司馬遷','司馬光','班固','左丘明']},
+      {q:'《資治通鑑》的作者是？',a:'司馬光',o:['司馬光','司馬遷','歐陽脩','蘇軾']},
+      {q:'儒家的「四書」是？',a:'大學、中庸、論語、孟子',o:['大學、中庸、論語、孟子','詩、書、禮、易','風、雅、頌、賦','經、史、子、集']},
+      {q:'「五經」不包括下列何者？',a:'《論語》',o:['《論語》','《詩經》','《尚書》','《禮記》']},
+      {q:'田園詩派的代表人物是？',a:'陶淵明',o:['陶淵明','岑參','高適','李商隱']},
+      {q:'邊塞詩派的代表人物是？',a:'岑參、高適',o:['岑參、高適','陶淵明、謝靈運','李清照、柳永','韓愈、柳宗元']},
+      {q:'「樂府詩」最早是哪個朝代設立的音樂機構？',a:'漢朝',o:['漢朝','唐朝','宋朝','秦朝']},
+      {q:'《古詩十九首》屬於哪個時代的作品？',a:'東漢',o:['東漢','唐朝','宋朝','魏晉']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 國三國語・國學常識',t:d.q,a:d.a,o:shuf(d.o),h:'回顧中國文學史的重要知識',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      {q:'「律詩」的特點是？',a:'共八句，頷聯與頸聯必須對仗',o:['共八句，頷聯與頸聯必須對仗','共四句，不用對仗','字數不限，自由發揮','只能用白話寫作']},
+      {q:'「絕句」共有幾句？',a:'四句',o:['四句','八句','十二句','不限']},
+      {q:'「詞」又被稱為什麼？',a:'長短句',o:['長短句','律句','駢文','散文']},
+      {q:'「曲」興盛於哪個朝代？',a:'元朝',o:['元朝','唐朝','宋朝','明朝']},
+      {q:'「駢文」最大的特色是？',a:'句式整齊、講究對仗與用典',o:['句式整齊、講究對仗與用典','自由抒發不拘形式','用白話寫作','以記敘為主']},
+      {q:'「古體詩」和「近體詩」最大的差別是？',a:'古體詩不限句數、不講究平仄格律',o:['古體詩不限句數、不講究平仄格律','古體詩一定是四句','近體詩不用押韻','近體詩只能五言']},
+      {q:'七言律詩每句有幾個字、全詩幾句？',a:'每句七字，全詩八句',o:['每句七字，全詩八句','每句七字，全詩四句','每句五字，全詩八句','字數不限']},
+      {q:'「詞牌」指的是什麼？',a:'詞的曲調名稱',o:['詞的曲調名稱','詞的作者','詞的主題內容','詞的創作年代']},
+      {q:'下列何者是「詞牌名」？',a:'水調歌頭',o:['水調歌頭','岳陽樓記','出師表','桃花源記']},
+      {q:'「賦」這種文體的特色是？',a:'鋪陳描寫、講究辭藻與韻律',o:['鋪陳描寫、講究辭藻與韻律','簡短精練','全用白話','只能寫景']},
+      {q:'「章回小說」的特色是？',a:'分回敘事，每回有回目',o:['分回敘事，每回有回目','只有一個章節','用文言寫作','篇幅很短']},
+      {q:'《世說新語》屬於哪種文類？',a:'筆記小說',o:['筆記小說','章回小說','駢文','樂府詩']},
+      {q:'「對聯」的基本要求不包括？',a:'必須押韻',o:['必須押韻','上下聯字數相等','詞性相對','平仄相對']},
+      {q:'「散文」相對於「韻文」的特點是？',a:'不受格律押韻限制',o:['不受格律押韻限制','必須對仗','一定要押韻','句數固定']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 國三國語・文體辨別',t:d.q,a:d.a,o:shuf(d.o),h:'辨認不同文體的格式特點',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      ['不以物喜，不以己悲','范仲淹《岳陽樓記》'],
+      ['先天下之憂而憂，後天下之樂而樂','范仲淹《岳陽樓記》'],
+      ['醉翁之意不在酒，在乎山水之間也','歐陽脩《醉翁亭記》'],
+      ['師者，所以傳道、受業、解惑也','韓愈《師說》'],
+      ['鞠躬盡瘁，死而後已','諸葛亮《後出師表》'],
+      ['臣本布衣，躬耕於南陽','諸葛亮《出師表》'],
+      ['山不在高，有仙則名；水不在深，有龍則靈','劉禹錫《陋室銘》'],
+      ['落霞與孤鶩齊飛，秋水共長天一色','王勃《滕王閣序》'],
+      ['寄蜉蝣於天地，渺滄海之一粟','蘇軾《赤壁賦》'],
+      ['土地平曠，屋舍儼然，有良田美池桑竹之屬','陶淵明《桃花源記》'],
+      ['非淡泊無以明志，非寧靜無以致遠','諸葛亮《誡子書》'],
+      ['生於憂患，死於安樂','《孟子》'],
+      ['不積跬步，無以至千里','荀子《勸學》'],
+      ['老吾老以及人之老，幼吾幼以及人之幼','《孟子》'],
+      ['己所不欲，勿施於人','《論語》'],
+      ['水能載舟，亦能覆舟','《荀子》'],
+      ['玉不琢，不成器；人不學，不知道','《禮記・學記》'],
+      ['此地有崇山峻嶺，茂林修竹','王羲之《蘭亭集序》']
+    ];const d=pk(data);
+    const others=shuf([...new Set(data.map(x=>x[1]))].filter(x=>x!==d[1])).slice(0,3);
+    return{mode:'choice',c:'📖 國三國語・名篇名句',t:`「<b>${d[0]}</b>」<br>出自哪裡？`,a:d[1],o:shuf([d[1],...others]),h:'記住經典名句與出處的對應',s:`出自 <b>${d[1]}</b>`,v:''}},
   // === 高一（index 27-29）：古文、文學史、韻文 ===
-  ()=>{const data=[{q:'《出師表》的作者是？',a:'諸葛亮',o:['諸葛亮','曹操','劉備','司馬懿']},{q:'《桃花源記》的作者是？',a:'陶淵明',o:['陶淵明','李白','王維','蘇軾']},{q:'《赤壁賦》的作者是？',a:'蘇軾',o:['蘇軾','蘇洵','蘇轍','歐陽脩']},{q:'《蘭亭集序》的作者是？',a:'王羲之',o:['王羲之','王獻之','顏真卿','柳公權']},{q:'唐宋八大家不包括？',a:'李白',o:['李白','韓愈','蘇軾','歐陽脩']},{q:'《世說新語》屬於哪種文類？',a:'筆記小說',o:['筆記小說','章回小說','散文','詩歌']}];const d=pk(data);return{mode:'choice',c:'📖 高一國語・古文',t:d.q,a:d.a,o:shuf(d.o),h:'回顧重要古文篇章',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'「竹林七賢」活躍於哪個時期？',a:'魏晉',o:['魏晉','東漢','唐朝','宋朝']},{q:'「古文運動」是在哪個朝代發起的？',a:'唐朝（韓愈、柳宗元）',o:['唐朝（韓愈、柳宗元）','宋朝','漢朝','明朝']},{q:'台灣新文學之父是？',a:'賴和',o:['賴和','魯迅','胡適','余光中']},{q:'白話文運動的代表人物是？',a:'胡適',o:['胡適','魯迅','梁啟超','康有為']},{q:'《紅樓夢》的作者是？',a:'曹雪芹',o:['曹雪芹','羅貫中','施耐庵','吳承恩']}];const d=pk(data);return{mode:'choice',c:'📖 高一國語・文學史',t:d.q,a:d.a,o:shuf(d.o),h:'梳理文學發展的脈絡',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'七言律詩每句幾個字？',a:'七個字',o:['七個字','五個字','四個字','不一定']},{q:'詩的「平仄」中，一聲二聲屬於？',a:'平聲',o:['平聲','仄聲','入聲','輕聲']},{q:'「詞牌」是指？',a:'詞的曲調名稱',o:['詞的曲調名稱','詞的作者','詞的主題','詞的年代']},{q:'「蝶戀花」「水調歌頭」「念奴嬌」都是？',a:'詞牌名',o:['詞牌名','詩的題目','曲牌名','書名']},{q:'對聯的基本要求是？',a:'上下聯字數相等，詞性相對',o:['上下聯字數相等，詞性相對','押韻即可','內容相同','字數不限']}];const d=pk(data);return{mode:'choice',c:'📖 高一國語・韻文格律',t:d.q,a:d.a,o:shuf(d.o),h:'了解格律詩詞的基本規範',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const works=[
+      ['出師表','諸葛亮'],['桃花源記','陶淵明'],['赤壁賦','蘇軾'],['蘭亭集序','王羲之'],
+      ['師說','韓愈'],['岳陽樓記','范仲淹'],['醉翁亭記','歐陽脩'],['陋室銘','劉禹錫'],
+      ['滕王閣序','王勃'],['始得西山宴遊記','柳宗元'],['項脊軒志','歸有光'],['勸學','荀子'],
+      ['燭之武退秦師','《左傳》'],['鴻門宴','司馬遷'],['諫逐客書','李斯'],['典論論文','曹丕'],
+      ['六國論','蘇洵'],['左忠毅公軼事','方苞'],['廉恥','顧炎武'],['原君','黃宗羲']
+    ];
+    if(Math.random()<0.7){
+      const d=pk(works);
+      const others=shuf([...new Set(works.map(x=>x[1]))].filter(x=>x!==d[1])).slice(0,3);
+      return{mode:'choice',c:'📖 高一國語・古文',t:`《<b>${d[0]}</b>》的作者是？`,a:d[1],o:shuf([d[1],...others]),h:'記住重要古文篇章與作者的對應',s:`《${d[0]}》── <b>${d[1]}</b>`,v:''};
+    }
+    const extra=[
+      {q:'唐宋八大家不包括下列何者？',a:'李白',o:['李白','韓愈','蘇軾','歐陽脩']},
+      {q:'《世說新語》屬於哪種文類？',a:'筆記小說',o:['筆記小說','章回小說','樂府詩','駢文']},
+      {q:'「唐宋八大家」中，唐代的兩位是？',a:'韓愈、柳宗元',o:['韓愈、柳宗元','蘇軾、蘇轍','王安石、曾鞏','歐陽脩、蘇洵']},
+      {q:'「三蘇」指的是？',a:'蘇洵、蘇軾、蘇轍',o:['蘇洵、蘇軾、蘇轍','蘇軾、蘇東坡、蘇子瞻','蘇秦、蘇武、蘇軾','蘇轍、蘇洵、蘇秦']},
+      {q:'《古文觀止》收錄的內容是？',a:'先秦到明末的歷代散文',o:['先秦到明末的歷代散文','唐詩三百首','宋詞精選','元曲選集']},
+      {q:'《史記》被魯迅譽為？',a:'史家之絕唱，無韻之離騷',o:['史家之絕唱，無韻之離騷','千古第一才子書','文起八代之衰','天下第一行書']}
+    ];const d=pk(extra);return{mode:'choice',c:'📖 高一國語・古文常識',t:d.q,a:d.a,o:shuf(d.o),h:'回顧重要古文與文學常識',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      {q:'「竹林七賢」活躍於哪個時期？',a:'魏晉',o:['魏晉','東漢','唐朝','宋朝']},
+      {q:'「古文運動」由誰在唐代發起？',a:'韓愈、柳宗元',o:['韓愈、柳宗元','歐陽脩、蘇軾','李白、杜甫','王安石、曾鞏']},
+      {q:'宋代的古文運動由誰領導？',a:'歐陽脩',o:['歐陽脩','韓愈','蘇軾','王安石']},
+      {q:'台灣新文學之父是？',a:'賴和',o:['賴和','魯迅','胡適','余光中']},
+      {q:'白話文運動的主要倡導者是？',a:'胡適',o:['胡適','魯迅','梁啟超','康有為']},
+      {q:'《紅樓夢》的作者是？',a:'曹雪芹',o:['曹雪芹','羅貫中','施耐庵','吳承恩']},
+      {q:'「建安七子」屬於哪個時期的文學集團？',a:'東漢末年',o:['東漢末年','盛唐','北宋','明末']},
+      {q:'「三曹」指的是？',a:'曹操、曹丕、曹植',o:['曹操、曹丕、曹植','曹操、曹仁、曹洪','曹丕、曹叡、曹芳','曹植、曹彰、曹沖']},
+      {q:'陶淵明是哪個朝代的詩人？',a:'東晉',o:['東晉','西漢','盛唐','南宋']},
+      {q:'「初唐四傑」不包括下列何者？',a:'李白',o:['李白','王勃','楊炯','駱賓王']},
+      {q:'新詩（現代詩）最早出現在哪個時期？',a:'五四運動前後',o:['五四運動前後','晚清','盛唐','明末']},
+      {q:'台灣「鄉土文學論戰」大約發生在？',a:'1970 年代',o:['1970 年代','1920 年代','1950 年代','1990 年代']},
+      {q:'魯迅的第一篇白話小說是？',a:'《狂人日記》',o:['《狂人日記》','《阿Q正傳》','《吶喊》','《朝花夕拾》']},
+      {q:'日治時期推行的「皇民化運動」要求台灣人？',a:'改用日語與日本姓名、信奉神道',o:['改用日語與日本姓名、信奉神道','推廣漢文教育','發展白話文運動','保存台灣方言文學']},
+      {q:'余光中最著名的現代詩作品是？',a:'《鄉愁》',o:['《鄉愁》','《再別康橋》','《雨巷》','《狂人日記》']},
+      {q:'徐志摩的代表詩作是？',a:'《再別康橋》',o:['《再別康橋》','《鄉愁》','《雨巷》','《死水》']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 高一國語・文學史',t:d.q,a:d.a,o:shuf(d.o),h:'梳理各時期文學發展的脈絡',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      {q:'七言律詩每句幾個字、全詩幾句？',a:'每句七字，全詩八句',o:['每句七字，全詩八句','每句七字，全詩四句','每句五字，全詩八句','不限字數句數']},
+      {q:'五言絕句每句幾個字、全詩幾句？',a:'每句五字，全詩四句',o:['每句五字，全詩四句','每句七字，全詩四句','每句五字，全詩八句','每句四字，全詩八句']},
+      {q:'國語的一聲、二聲在詩律上屬於？',a:'平聲',o:['平聲','仄聲','入聲','輕聲']},
+      {q:'國語的三聲、四聲在詩律上屬於？',a:'仄聲',o:['仄聲','平聲','入聲','陰聲']},
+      {q:'「詞牌」指的是？',a:'詞的曲調名稱',o:['詞的曲調名稱','詞的作者','詞的主題','詞的創作年代']},
+      {q:'「蝶戀花」「水調歌頭」「念奴嬌」都是？',a:'詞牌名',o:['詞牌名','詩的題目','曲牌名','書名']},
+      {q:'對聯的基本要求不包括？',a:'必須押韻',o:['必須押韻','上下聯字數相等','詞性相對','平仄相對']},
+      {q:'律詩的「頷聯」是指第幾、幾句？',a:'第三、四句',o:['第三、四句','第一、二句','第五、六句','第七、八句']},
+      {q:'律詩的「頸聯」是指第幾、幾句？',a:'第五、六句',o:['第五、六句','第三、四句','第一、二句','第七、八句']},
+      {q:'律詩中必須對仗的是哪兩聯？',a:'頷聯與頸聯',o:['頷聯與頸聯','首聯與尾聯','首聯與頷聯','頸聯與尾聯']},
+      {q:'詞依字數長短分為？',a:'小令、中調、長調',o:['小令、中調、長調','絕句、律詩、排律','風、雅、頌','賦、比、興']},
+      {q:'一般律詩押韻的規則是？',a:'偶數句押韻，且一韻到底',o:['偶數句押韻，且一韻到底','每句都要押韻','奇數句押韻','可以隨意換韻']},
+      {q:'「平仄」講究的目的是？',a:'讓詩句讀起來抑揚頓挫、有音樂性',o:['讓詩句讀起來抑揚頓挫、有音樂性','增加字數','方便記憶','統一字體']},
+      {q:'元曲中的「散曲」與「雜劇」差別在於？',a:'散曲只供清唱，雜劇可演出故事',o:['散曲只供清唱，雜劇可演出故事','散曲較長，雜劇較短','散曲用白話，雜劇用文言','兩者完全相同']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 高一國語・韻文格律',t:d.q,a:d.a,o:shuf(d.o),h:'了解格律詩詞的基本規範',s:`<b>${d.a}</b>`,v:''}},
   // === 高二（index 30-32）：國學分類、文學流變、應用文 ===
-  ()=>{const data=[{q:'《論語》屬於經史子集中的？',a:'經部',o:['經部','史部','子部','集部']},{q:'《莊子》屬於四部分類中的？',a:'子部',o:['子部','經部','史部','集部']},{q:'《全唐詩》屬於四部分類中的？',a:'集部',o:['集部','經部','史部','子部']},{q:'儒家的「四書」不包括？',a:'《詩經》',o:['《詩經》','《大學》','《中庸》','《孟子》']},{q:'「五經」不包括？',a:'《論語》',o:['《論語》','《詩經》','《尚書》','《禮記》']}];const d=pk(data);return{mode:'choice',c:'📖 高二國語・國學分類',t:d.q,a:d.a,o:shuf(d.o),h:'四部分類是中國傳統目錄學',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'先秦散文以哪兩類為主？',a:'歷史散文與諸子散文',o:['歷史散文與諸子散文','詩歌與小說','戲劇與散文','駢文與賦']},{q:'魏晉時期文學批評的代表作是？',a:'劉勰《文心雕龍》',o:['劉勰《文心雕龍》','曹丕《典論》','鍾嶸《詩品》','司馬遷《史記》']},{q:'「鄉土文學論戰」大約發生在？',a:'1970年代',o:['1970年代','1920年代','1950年代','1990年代']},{q:'明清小說的四大奇書不包括？',a:'《紅樓夢》',o:['《紅樓夢》','《三國演義》','《水滸傳》','《西遊記》']}];const d=pk(data);return{mode:'choice',c:'📖 高二國語・文學流變',t:d.q,a:d.a,o:shuf(d.o),h:'掌握各時期文學發展的特色',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'書信中「台啟」用於？',a:'一般平輩',o:['一般平輩','長輩','晚輩','公文']},{q:'書信中對老師的提稱語是？',a:'道鑒',o:['道鑒','台鑒','大鑒','鈞鑒']},{q:'書信結尾「敬祝 教安」用於？',a:'寫給老師',o:['寫給老師','寫給朋友','寫給長官','寫給晚輩']},{q:'公文「函」的適用對象是？',a:'不相隸屬的機關',o:['不相隸屬的機關','上級對下級','下級對上級','個人對機關']},{q:'柬帖中「謹詹」的意思是？',a:'恭謹地選定（日期）',o:['恭謹地選定（日期）','拒絕邀請','很久以前','在此之前']}];const d=pk(data);return{mode:'choice',c:'📖 高二國語・應用文',t:d.q,a:d.a,o:shuf(d.o),h:'書信與公文有特定格式用語',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const books=[
+      ['論語','經部','儒家經典'],['詩經','經部','五經之一'],['尚書','經部','五經之一'],
+      ['禮記','經部','五經之一'],['易經','經部','五經之一'],['春秋','經部','五經之一'],
+      ['孟子','經部','南宋後列入四書'],['爾雅','經部','訓詁字書'],
+      ['史記','史部','紀傳體通史'],['漢書','史部','斷代史'],['資治通鑑','史部','編年體'],
+      ['戰國策','史部','國別體'],['左傳','經部','解釋春秋的傳'],
+      ['莊子','子部','道家'],['老子','子部','道家'],['荀子','子部','儒家諸子'],
+      ['韓非子','子部','法家'],['墨子','子部','墨家'],['孫子兵法','子部','兵家'],
+      ['本草綱目','子部','醫家'],['夢溪筆談','子部','雜家筆記'],
+      ['全唐詩','集部','詩歌總集'],['昭明文選','集部','詩文總集'],
+      ['李太白全集','集部','個人別集'],['楚辭','集部','辭賦總集'],['古文觀止','集部','散文選集']
+    ];
+    if(Math.random()<0.65){
+      const d=pk(books);
+      return{mode:'choice',c:'📖 高二國語・國學分類',t:`《<b>${d[0]}</b>》屬於「經、史、子、集」四部分類中的哪一部？`,a:d[1],o:shuf(['經部','史部','子部','集部']),h:`經部是經典、史部是史書、子部是諸子百家、集部是詩文集。《${d[0]}》是${d[2]}`,s:`《${d[0]}》屬於 <b>${d[1]}</b>（${d[2]}）`,v:''};
+    }
+    const extra=[
+      {q:'儒家的「四書」不包括下列何者？',a:'《詩經》',o:['《詩經》','《大學》','《中庸》','《孟子》']},
+      {q:'「五經」不包括下列何者？',a:'《論語》',o:['《論語》','《詩經》','《尚書》','《禮記》']},
+      {q:'「四部分類法」最早確立於哪部目錄？',a:'《隋書・經籍志》',o:['《隋書・經籍志》','《漢書・藝文志》','《四庫全書總目》','《崇文總目》']},
+      {q:'清代最大的叢書《四庫全書》依什麼分類？',a:'經、史、子、集四部',o:['經、史、子、集四部','風、雅、頌三類','詩、詞、曲三體','上、中、下三卷']},
+      {q:'「十三經」中最後被列入的是？',a:'《孟子》',o:['《孟子》','《論語》','《詩經》','《周易》']},
+      {q:'「子部」收錄的主要是？',a:'諸子百家與各類專門著作',o:['諸子百家與各類專門著作','歷代史書','儒家經典','詩文作品']}
+    ];const d=pk(extra);return{mode:'choice',c:'📖 高二國語・國學分類',t:d.q,a:d.a,o:shuf(d.o),h:'四部分類是中國傳統目錄學的基礎',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      {q:'先秦散文以哪兩類為主？',a:'歷史散文與諸子散文',o:['歷史散文與諸子散文','詩歌與小說','戲劇與散文','駢文與賦']},
+      {q:'中國第一部文學理論專著是？',a:'劉勰《文心雕龍》',o:['劉勰《文心雕龍》','曹丕《典論論文》','鍾嶸《詩品》','司馬遷《史記》']},
+      {q:'中國現存最早的詩歌總集是？',a:'《詩經》',o:['《詩經》','《楚辭》','《樂府詩集》','《昭明文選》']},
+      {q:'明清小說的「四大奇書」不包括？',a:'《紅樓夢》',o:['《紅樓夢》','《三國演義》','《水滸傳》','《西遊記》']},
+      {q:'「一代有一代之文學」中，元代的代表文學是？',a:'曲',o:['曲','詩','詞','賦']},
+      {q:'「一代有一代之文學」中，宋代的代表文學是？',a:'詞',o:['詞','詩','曲','小說']},
+      {q:'「一代有一代之文學」中，漢代的代表文學是？',a:'賦',o:['賦','詩','詞','曲']},
+      {q:'唐代傳奇屬於哪一種文體？',a:'文言短篇小說',o:['文言短篇小說','白話長篇小說','散文','戲曲']},
+      {q:'《昭明文選》的編者是？',a:'蕭統',o:['蕭統','劉勰','鍾嶸','曹丕']},
+      {q:'南朝駢文盛行的原因是？',a:'講求辭藻華美、對仗工整的審美風尚',o:['講求辭藻華美、對仗工整的審美風尚','提倡白話寫作','受外來文學影響','為了科舉考試']},
+      {q:'宋代話本的出現與什麼有關？',a:'城市商業發展與市民階層興起',o:['城市商業發展與市民階層興起','科舉制度廢除','造紙術發明','戰亂頻繁']},
+      {q:'晚明小品文的特色是？',a:'篇幅短小、抒寫性靈、語言清新',o:['篇幅短小、抒寫性靈、語言清新','篇幅宏大、講究對仗','全用口語','專寫歷史']},
+      {q:'桐城派屬於哪個朝代的散文流派？',a:'清朝',o:['清朝','明朝','宋朝','唐朝']},
+      {q:'《聊齋誌異》的作者與文體是？',a:'蒲松齡的文言短篇小說',o:['蒲松齡的文言短篇小說','曹雪芹的章回小說','吳敬梓的諷刺小說','紀昀的筆記']},
+      {q:'《儒林外史》是什麼性質的小說？',a:'諷刺小說',o:['諷刺小說','神魔小說','歷史演義','愛情小說']},
+      {q:'五四新文學運動主張？',a:'以白話文取代文言文',o:['以白話文取代文言文','恢復駢文傳統','提倡八股文','模仿唐詩']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 高二國語・文學流變',t:d.q,a:d.a,o:shuf(d.o),h:'掌握各時期文學發展的特色',s:`<b>${d.a}</b>`,v:''}},
+  ()=>{const data=[
+      {q:'書信提稱語「道鑒」用於？',a:'師長',o:['師長','平輩朋友','晚輩','機關']},
+      {q:'書信提稱語「鈞鑒」用於？',a:'長官、上級',o:['長官、上級','師長','平輩','晚輩']},
+      {q:'書信提稱語「台鑒」用於？',a:'一般平輩',o:['一般平輩','師長','晚輩','父母']},
+      {q:'書信提稱語「膝下」用於？',a:'父母',o:['父母','老師','朋友','長官']},
+      {q:'寫信給老師，結尾祝頌語應用？',a:'敬祝 教安',o:['敬祝 教安','順頌 商祺','敬祝 鈞安','即頌 近安']},
+      {q:'寫信給做生意的朋友，結尾可用？',a:'順頌 商祺',o:['順頌 商祺','敬祝 教安','敬請 金安','恭請 崇安']},
+      {q:'寫信給父母，結尾祝頌語用？',a:'敬請 金安',o:['敬請 金安','順頌 商祺','敬祝 教安','即頌 時綏']},
+      {q:'公文「函」適用於？',a:'各機關處理公務，尤其不相隸屬的機關之間',o:['各機關處理公務，尤其不相隸屬的機關之間','只能上級對下級','只能下級對上級','只能個人使用']},
+      {q:'公文「令」適用於？',a:'公布法律、發布命令',o:['公布法律、發布命令','機關間平行聯繫','對民眾宣導','內部簽辦']},
+      {q:'公文「公告」適用於？',a:'向公眾宣布事項',o:['向公眾宣布事項','機關內部簽辦','上級對下級指示','個人書信往來']},
+      {q:'柬帖中「謹詹」的意思是？',a:'恭謹地選定（日期）',o:['恭謹地選定（日期）','拒絕邀請','很久以前','在此之前']},
+      {q:'喜帖上「文定」是指？',a:'訂婚',o:['訂婚','結婚','生日','喬遷']},
+      {q:'喜帖上「于歸」是指？',a:'女子出嫁',o:['女子出嫁','男子娶妻','搬新家','畢業']},
+      {q:'輓聯用於？',a:'喪事弔唁',o:['喪事弔唁','婚禮祝賀','開店誌慶','生日祝壽']},
+      {q:'對長輩自稱應用？',a:'晚輩、後學',o:['晚輩、後學','本人','鄙司','貴校']},
+      {q:'信封上「○○○先生 道啟」的「道啟」用於？',a:'師長',o:['師長','平輩','晚輩','機關']},
+      {q:'便條與書信最大的差別是？',a:'便條格式簡單，不需要稱謂與祝頌語',o:['便條格式簡單，不需要稱謂與祝頌語','便條一定要用毛筆','便條只能寫給長輩','便條需要信封']},
+      {q:'自傳寫作最重要的原則是？',a:'誠實具體，突顯個人特質與經歷',o:['誠實具體，突顯個人特質與經歷','用詞越華麗越好','篇幅越長越好','多引用名言']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 高二國語・應用文',t:d.q,a:d.a,o:shuf(d.o),h:'書信、公文、柬帖都有固定的格式用語',s:`<b>${d.a}</b>`,v:''}},
   // === 高三（index 33-35）：學測總複習 ===
-  ()=>{const data=[{q:'下列哪個成語使用「正確」？',a:'他「罄竹難書」的惡行終於被揭發',o:['他「罄竹難書」的惡行終於被揭發','他「罄竹難書」的善行令人感動','「罄竹難書」的美好回憶','這本書「罄竹難書」']},{q:'「差強人意」的正確意思是？',a:'大致上還能讓人滿意',o:['大致上還能讓人滿意','讓人很不滿意','差勁到無法接受','強迫別人']},{q:'「首當其衝」的正確意思是？',a:'最先受到影響或攻擊',o:['最先受到影響或攻擊','衝在最前面最勇敢','最優秀的人','站在第一排']}];const d=pk(data);return{mode:'choice',c:'📖 高三國語・成語辨正',t:d.q,a:d.a,o:shuf(d.o),h:'注意成語的正確含義和用法',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'「雖然下雨，但是他還是出門了」屬於？',a:'轉折複句',o:['轉折複句','因果複句','選擇複句','並列複句']},{q:'「因為遲到，所以被罰站」屬於？',a:'因果複句',o:['因果複句','轉折複句','條件複句','遞進複句']},{q:'「不但會彈琴，而且會畫畫」屬於？',a:'遞進複句',o:['遞進複句','並列複句','因果複句','選擇複句']},{q:'「只要努力，就會成功」屬於？',a:'條件複句',o:['條件複句','因果複句','轉折複句','遞進複句']},{q:'「與其說他聰明，不如說他努力」屬於？',a:'選擇複句',o:['選擇複句','因果複句','轉折複句','條件複句']}];const d=pk(data);return{mode:'choice',c:'📖 高三國語・句法分析',t:d.q,a:d.a,o:shuf(d.o),h:'分析句子的邏輯關係',s:`<b>${d.a}</b>`,v:''}},
-  ()=>{const data=[{q:'下列何者「不是」蘇軾的作品？',a:'《陋室銘》',o:['《陋室銘》','《赤壁賦》','《水調歌頭》','《念奴嬌·赤壁懷古》']},{q:'「古文觀止」收錄的是？',a:'先秦到明末的散文',o:['先秦到明末的散文','唐詩三百首','宋詞精選','元曲選集']},{q:'《詩經》的「六義」是？',a:'風雅頌賦比興',o:['風雅頌賦比興','起承轉合平仄','金木水火土石','仁義禮智信忠']},{q:'下列何者為「章回小說」？',a:'《儒林外史》',o:['《儒林外史》','《世說新語》','《聊齋誌異》','《論語》']}];const d=pk(data);return{mode:'choice',c:'📖 高三國語・學測總複習',t:d.q,a:d.a,o:shuf(d.o),h:'綜合各單元重點',s:`<b>${d.a}</b>`,v:''}}
+  ()=>{const data=[
+      ['罄竹難書','形容罪行多到寫不完（貶義，不可用於好事）'],
+      ['差強人意','大致上還能讓人滿意（不是「很不滿意」）'],
+      ['首當其衝','最先受到攻擊或影響（不是「衝第一個」）'],
+      ['不刊之論','不可更改的言論，指見解精當（「刊」是削改，不是刊登）'],
+      ['空穴來風','事出有因、並非完全沒根據（常被誤用為「毫無根據」）'],
+      ['七月流火','天氣轉涼（「火」指心宿，不是形容炎熱）'],
+      ['炙手可熱','形容權勢盛大令人不敢接近（不是形容商品熱門）'],
+      ['美輪美奐','形容房屋高大華麗（只能形容建築）'],
+      ['明日黃花','比喻過時的事物（不是「未來的希望」）'],
+      ['目無全牛','形容技藝純熟到極點（不是「見識短淺」）'],
+      ['危言危行','說正直的話、做正直的事（「危」是正直，不是危險）'],
+      ['登堂入室','比喻學問技藝由淺入深、達到高深境界'],
+      ['屢試不爽','每次試驗都沒有差錯（「爽」是差錯，不是不舒服）'],
+      ['文不加點','文章一氣呵成不用修改（「點」是塗改，不是標點）'],
+      ['無可厚非','事情雖有缺點但情有可原，不必過分責備'],
+      ['大快人心','壞人受到懲罰而使眾人痛快（只用於壞人受罰）'],
+      ['瓜田李下','容易引起嫌疑的場合'],
+      ['萬人空巷','家家戶戶都出來了，形容盛況空前（不是「巷子空無一人」）']
+    ];
+    const d=pk(data);
+    const others=shuf(data.filter(x=>x[1]!==d[1])).slice(0,3).map(x=>x[1]);
+    return{mode:'choice',c:'📖 高三國語・成語辨正',t:`成語「<b>${d[0]}</b>」的<b>正確</b>意思是？`,a:d[1],o:shuf([d[1],...others]),h:'這些都是學測常考的易誤用成語',s:`<b>${d[0]}</b>：${d[1]}`,v:''}},
+  ()=>{const data=[
+      ['雖然下雨，但是他還是出門了','轉折複句','前後語意相反，用雖然…但是'],
+      ['儘管很累，他仍然堅持完成','轉折複句','儘管…仍然，表示轉折'],
+      ['因為遲到，所以被罰站','因果複句','因為…所以，前因後果'],
+      ['他之所以成功，是因為持續努力','因果複句','之所以…是因為，倒裝的因果'],
+      ['不但會彈琴，而且會畫畫','遞進複句','不但…而且，後句程度更進一層'],
+      ['他不僅聰明，還非常用功','遞進複句','不僅…還，意思更進一步'],
+      ['只要努力，就會成功','條件複句','只要…就，提出條件'],
+      ['除非下雨，否則比賽照常舉行','條件複句','除非…否則，唯一條件'],
+      ['與其說他聰明，不如說他努力','選擇複句','與其…不如，兩者取一'],
+      ['或者去爬山，或者去看電影','選擇複句','或者…或者，提供選擇'],
+      ['他一邊走路，一邊聽音樂','並列複句','一邊…一邊，同時進行'],
+      ['哥哥喜歡運動，妹妹喜歡畫畫','並列複句','兩個分句地位平等'],
+      ['先把房間打掃乾淨，再開始寫功課','承接複句','先…再，表示先後順序'],
+      ['他一進門，就聞到飯菜香','承接複句','一…就，動作緊接著發生'],
+      ['如果明天天氣好，我們就去野餐','假設複句','如果…就，提出假設'],
+      ['即使失敗了，也不要放棄','假設複句','即使…也，讓步假設']
+    ];const all=['轉折複句','因果複句','遞進複句','條件複句','選擇複句','並列複句','承接複句','假設複句'];
+    const d=pk(data);const others=shuf(all.filter(x=>x!==d[1])).slice(0,3);
+    return{mode:'choice',c:'📖 高三國語・句法分析',t:`「<b>${d[0]}</b>」<br>屬於哪一種複句？`,a:d[1],o:shuf([d[1],...others]),h:d[2],s:`<b>${d[1]}</b>：${d[2]}`,v:''}},
+  ()=>{const data=[
+      {q:'下列何者「不是」蘇軾的作品？',a:'《陋室銘》',o:['《陋室銘》','《赤壁賦》','《水調歌頭》','《念奴嬌・赤壁懷古》']},
+      {q:'下列何者「不是」杜甫的作品？',a:'《將進酒》',o:['《將進酒》','《春望》','《茅屋為秋風所破歌》','《登高》']},
+      {q:'《古文觀止》收錄的是？',a:'先秦到明末的歷代散文',o:['先秦到明末的歷代散文','唐詩三百首','宋詞精選','元曲選集']},
+      {q:'《詩經》的「六義」是？',a:'風、雅、頌、賦、比、興',o:['風、雅、頌、賦、比、興','起、承、轉、合、平、仄','金、木、水、火、土、石','仁、義、禮、智、信、忠']},
+      {q:'下列何者是「章回小說」？',a:'《儒林外史》',o:['《儒林外史》','《世說新語》','《聊齋誌異》','《論語》']},
+      {q:'「四書」的順序依朱熹主張應為？',a:'大學、論語、孟子、中庸',o:['大學、論語、孟子、中庸','論語、孟子、大學、中庸','中庸、大學、論語、孟子','孟子、論語、中庸、大學']},
+      {q:'「文起八代之衰」是蘇軾稱讚誰？',a:'韓愈',o:['韓愈','柳宗元','歐陽脩','王安石']},
+      {q:'下列何者「不是」唐宋八大家？',a:'司馬光',o:['司馬光','曾鞏','王安石','蘇轍']},
+      {q:'「經、史、子、集」中，《孫子兵法》屬於？',a:'子部',o:['子部','經部','史部','集部']},
+      {q:'「一字千金」的典故與哪部書有關？',a:'《呂氏春秋》',o:['《呂氏春秋》','《史記》','《漢書》','《論語》']},
+      {q:'下列哪一組全是「借代」用法？',a:'汗青、布衣、桑梓',o:['汗青、布衣、桑梓','美麗、善良、勇敢','跑步、游泳、登山','春天、夏天、秋天']},
+      {q:'「青出於藍而勝於藍」出自？',a:'荀子《勸學》',o:['荀子《勸學》','孔子《論語》','孟子《孟子》','韓愈《師說》']},
+      {q:'「落紅不是無情物，化作春泥更護花」的作者是？',a:'龔自珍',o:['龔自珍','李商隱','杜牧','辛棄疾']},
+      {q:'台灣文學中，描寫日治時期農民困境的代表作家是？',a:'賴和',o:['賴和','余光中','白先勇','張愛玲']},
+      {q:'下列何者屬於「應用文」？',a:'書信與公文',o:['書信與公文','抒情散文','古典詩詞','章回小說']},
+      {q:'「言必信，行必果」強調的是？',a:'說話算話、做事有始有終',o:['說話算話、做事有始有終','說話要大聲','做事要快速','要聽別人的話']},
+      {q:'判斷「吾師道也，夫庸知其年之先後生於吾乎」的句型是？',a:'反問句',o:['反問句','感嘆句','祈使句','被動句']},
+      {q:'「不入虎穴，焉得虎子」屬於哪種複句？',a:'條件複句',o:['條件複句','轉折複句','並列複句','因果複句']}
+    ];const d=pk(data);return{mode:'choice',c:'📖 高三國語・學測總複習',t:d.q,a:d.a,o:shuf(d.o),h:'綜合各單元重點，學測常考題型',s:`<b>${d.a}</b>`,v:''}}
 ];
 
 // ================= 生活素養題庫 =================
@@ -1623,15 +2987,15 @@ const HELL_QB=[
   ()=>{return{mode:'choice',c:"🔥 國小地獄・歷史地理混合",t:`台灣最早的漢人大規模移民潮發生在哪個時期？`,a:"明鄭時期",o:["明鄭時期","荷蘭統治時期","清朝初期","日治時期"],h:"鄭成功來台後帶來大量漢人軍民，開啟大規模移民",s:`<b>明鄭時期</b>（1661年起）大量漢人隨鄭成功渡台`,v:''}},
   ()=>{function gcd(x,y){return y?gcd(y,x%y):x;}const b=pk([4,6,8,9,12,15,16,18]),d=pk([6,8,9,10,12,14,20,24]);const a=r(1,b-1),c=r(1,d-1);const n=a*d+c*b,dn=b*d,g=gcd(n,dn);const sn=n/g,sd=dn/g,ans=fracStr(sn,sd);return{mode:'text',c:"🔥 國小地獄・分數加法",t:`計算 <b>${a}/${b} + ${c}/${d}</b> = ?<br>（化為最簡分數${sd===1?'，整數直接寫整數':''}）`,a:ans,h:`通分到 ${dn} 再相加，最後約分`,s:`${a}/${b} + ${c}/${d} = ${a*d}/${dn} + ${c*b}/${dn} = ${n}/${dn} = <b>${ans}</b>`,v:''}},
   // === 國中地獄（index 15-29）：會考模擬＋明星國中段考風格 ===
-  ()=>{const a=r(2,8),b=r(1,10),c=r(1,10);const disc=b*b-4*a*c;return{mode:'choice',c:"🔥 國中地獄・二次判別",t:`${a}x² + ${b}x + ${c} = 0 有幾個實數根？`,a:disc>0?"兩個不同實根":disc===0?"一個重根":"無實數根",o:["兩個不同實根","一個重根","無實數根","無法判斷"],h:`判別式 D = b²-4ac = ${b}²-4×${a}×${c} = ${disc}`,s:`D = ${disc}，${disc>0?"D>0 兩個不同實根":disc===0?"D=0 重根":"D<0 無實數根"}`,v:''}},
+  ()=>{const a=r(2,8),b=r(1,10),c=r(1,10);const disc=b*b-4*a*c;return{mode:'choice',c:"🔥 國中地獄・二次判別",t:`${a}x² + ${b}x + ${c} = 0 有幾個實數根？`,a:disc>0?"兩個不同實根":disc===0?"一個重根":"無實數根",o:["兩個不同實根","一個重根","無實數根","無法判斷"],h:`判別式 D = b²-4ac = ${b}²-4×${a}×${c} = ${disc}`,s:`D = ${disc}，${disc>0?"D>0 兩個不同實根":disc===0?"D=0 重根":"D&lt;0 無實數根"}`,v:''}},
   ()=>{return{mode:'choice',c:"🔥 國中地獄・理化陷阱",t:`在太空站的無重力環境中，用彈簧秤量一個物體會顯示？`,a:"0",o:["0","和地球上一樣","比地球上大","無法使用彈簧秤"],h:"彈簧秤量的是「重量」（=mg），無重力時 g≈0",s:`無重力時重量為 <b>0</b>，但質量不變`,v:''}},
   ()=>{return{mode:'choice',c:"🔥 國中地獄・生物推理",t:`植物在夜間會進行什麼作用？`,a:"只有呼吸作用",o:["只有呼吸作用","只有光合作用","光合作用和呼吸作用都有","都不進行"],h:"光合作用需要光能，夜間沒有光只能進行呼吸作用",s:`夜間無光 → 只有<b>呼吸作用</b>（消耗 O₂ 釋放 CO₂）`,v:''}},
-  ()=>{const a=r(-5,5),b=r(-5,5);while(a===0&&b===0){a=r(-5,5);}return{mode:'text',c:"🔥 國中地獄・座標幾何",t:`A(${a}, ${b}) 關於原點對稱的點 B 座標是？（格式：x,y）`,a:`${-a},${-b}`,h:`關於原點對稱：(x,y) → (-x,-y)`,s:`B = <b>(${-a}, ${-b})</b>`,v:''}},
+  ()=>{let a=r(-9,9),b=r(-9,9);while(a===0&&b===0){a=r(-9,9);b=r(-9,9);}return{mode:'text',c:"🔥 國中地獄・座標幾何",t:`A(${a}, ${b}) 關於原點對稱的點 B 座標是？（格式：x,y）`,a:`${-a},${-b}`,h:`關於原點對稱：(x,y) → (−x,−y)`,s:`B = <b>(${-a}, ${-b})</b>`,v:''}},
   ()=>{return{mode:'choice',c:"🔥 國中地獄・英文文法",t:`"If I ___ rich, I would travel around the world."`,a:"were",o:["were","am","was","be"],h:"與現在事實相反的假設語氣用 were（不論主詞）",s:`假設語氣：If I <b>were</b>... I would...`,v:''}},
   ()=>{return{mode:'choice',c:"🔥 國中地獄・化學推理",t:`將紅色石蕊試紙放入某溶液中變藍色，該溶液是？`,a:"鹼性溶液",o:["鹼性溶液","酸性溶液","中性溶液","有機溶劑"],h:"紅色石蕊遇鹼變藍，藍色石蕊遇酸變紅",s:`紅變藍 → <b>鹼性</b>`,v:''}},
   ()=>{const v0=r(5,28),v=r(45,160),t=r(4,18),a2=Number(((v-v0)/t).toFixed(2));return{mode:'num',c:"🔥 國中地獄・加速度計算",t:`一輛車初速 <b>${v0} m/s</b>，經過 <b>${t} 秒</b>後速度達到 <b>${v} m/s</b>，平均加速度是多少 m/s²？（到小數第二位）`,a:a2,h:`a = (v−v₀) / t = (${v}−${v0}) ÷ ${t}`,s:`(${v} − ${v0}) ÷ ${t} = ${v-v0} ÷ ${t} = <b>${a2}</b> m/s²`,v:''}},
   ()=>{return{mode:'choice',c:"🔥 國中地獄・歷史推理",t:`「五四運動」爆發的直接原因是？`,a:"巴黎和會中國外交失敗",o:["巴黎和會中國外交失敗","辛亥革命失敗","日本發動侵華","國共內戰爆發"],h:"1919年巴黎和會決定將德國在山東的權益轉讓給日本",s:`<b>巴黎和會外交失敗</b>引發北京學生抗議（1919.5.4）`,v:''}},
-  ()=>{function gcd(x,y){return y?gcd(y,x%y):x;}const g0=pk([6,8,9,12,15,18,24]),m=r(5,17),n=r(6,19);let a=g0*m,b=g0*n;while(gcd(m,n)!==1){a=g0*r(5,17);b=g0*r(6,19);}const g=gcd(a,b),lcm=a*b/g;return{mode:'num',c:"🔥 國中地獄・數論綜合",t:`兩數的最大公因數是 <b>${g}</b>，最小公倍數是 <b>${lcm.toLocaleString()}</b>，若其中一數是 <b>${a}</b>，另一數是多少？`,a:b,h:`GCD × LCM = 兩數之積`,s:`${g} × ${lcm} ÷ ${a} = <b>${b}</b>`,v:''}},
+  ()=>{function gcd(x,y){return y?gcd(y,x%y):x;}const g0=pk([6,8,9,12,15,18,24]);let m=r(5,17),n=r(6,19),guard=0;while(gcd(m,n)!==1&&guard++<50){m=r(5,17);n=r(6,19);}if(gcd(m,n)!==1){m=5;n=6;}const a=g0*m,b=g0*n,g=gcd(a,b),lcm=a*b/g;return{mode:'num',c:"🔥 國中地獄・數論綜合",t:`兩數的最大公因數是 <b>${g}</b>，最小公倍數是 <b>${lcm.toLocaleString()}</b>，若其中一數是 <b>${a}</b>，另一數是多少？`,a:b,h:`GCD × LCM = 兩數之積`,s:`${g} × ${lcm} ÷ ${a} = <b>${b}</b>`,v:''}},
   ()=>{return{mode:'choice',c:"🔥 國中地獄・地理推理",t:`台灣東部海岸以斷層海岸為主，其特徵是？`,a:"海岸線平直，近海水深",o:["海岸線平直，近海水深","沙灘綿延，適合戲水","紅樹林茂密","珊瑚礁發達"],h:"菲律賓海板塊碰撞造成東部斷層地形，海岸陡峭水深",s:`斷層海岸：<b>海岸線平直、近海水深</b>，如清水斷崖`,v:''}},
   ()=>{return{mode:'choice',c:"🔥 國中地獄・英文閱讀",t:`"He is the last person to tell a lie." 意思是？`,a:"他是最不可能說謊的人",o:["他是最不可能說謊的人","他是最後一個說謊的人","他已經不再說謊了","他總是最後才說謊"],h:"the last person to V = 最不可能做某事的人",s:`the last person to... = <b>最不可能...的人</b>`,v:''}},
   ()=>{const m=r(15,180),v2=r(12,45);const ke=Number((0.5*m*v2*v2).toFixed(1));return{mode:'num',c:"🔥 國中地獄・動能計算",t:`質量 <b>${m} kg</b> 的物體以 <b>${v2} m/s</b> 運動，動能是多少焦耳？（到小數第一位）`,a:ke,h:`KE = ½mv² = ½ × ${m} × ${v2}²`,s:`½ × ${m} × ${v2*v2} = <b>${ke.toLocaleString()}</b> J`,v:''}},
@@ -1795,16 +3159,33 @@ const WEIGHT_LABELS=['','纖細體型','輕盈體型','標準體型','健壯體�
 const TITLES=['知識見習生','青銅解題者','白銀學者','黃金賢者','白金大法師','鑽石大宗師','傳說知識王'];
 
 // ================= 職業轉職系統 =================
+// 轉職門檻：一轉 30 ⭐、二轉 60 ⭐、重選職業 130 ⭐
+const JOB_REQ={t1:30,t2:60,reset:130};
 const JOB_LIST=[
-  {id:'villager',name:'村民',icon:'🧑‍🌾',desc:'尚未轉職的冒險新手',color:'#94A3B8',req:0},
-  {id:'swordsman',name:'劍士',icon:'⚔️',desc:'近戰物理攻擊型，答對加成 +5 分',color:'#EF4444',req:10},
-  {id:'archer',name:'弓箭手',icon:'🏹',desc:'遠程精準型，提示更清晰',color:'#22C55E',req:10},
-  {id:'mage',name:'法師',icon:'🔮',desc:'魔法智慧型，經驗值加成 +20%',color:'#8B5CF6',req:10},
-  {id:'paladin',name:'聖騎士',icon:'🛡️',desc:'防禦型，答錯少扣一顆心',color:'#F59E0B',req:25},
-  {id:'assassin',name:'刺客',icon:'🗡️',desc:'暗殺型，限時內答對雙倍分數',color:'#6366F1',req:25},
-  {id:'healer',name:'牧師',icon:'💚',desc:'治癒型，每關開始多一顆心',color:'#10B981',req:25},
-  {id:'sage',name:'大賢者',icon:'📖',desc:'終極智者，所有加成合一',color:'#FBBF24',req:50}
+  {id:'villager',name:'村民',icon:'🧑‍🌾',desc:'尚未轉職的冒險新手',color:'#94A3B8',tier:0,req:0,img:'村'},
+  // ---- 一轉（30 ⭐）----
+  {id:'swordsman',name:'劍士',  icon:'⚔️',desc:'近戰物理型，答對榮譽分 +5',    color:'#EF4444',tier:1,req:JOB_REQ.t1,img:'劍士',  next:'darkknight'},
+  {id:'archer',   name:'弓箭手',icon:'🏹',desc:'遠程精準型，智慧錦囊更清楚',  color:'#22C55E',tier:1,req:JOB_REQ.t1,img:'弓箭手',next:'sniper'},
+  {id:'mage',     name:'法師',  icon:'🔮',desc:'魔法智慧型，經驗值 +20%',      color:'#8B5CF6',tier:1,req:JOB_REQ.t1,img:'法師',  next:'archmage'},
+  {id:'paladin',  name:'聖騎士',icon:'🛡️',desc:'防禦型，答錯少扣一顆心',      color:'#F59E0B',tier:1,req:JOB_REQ.t1,img:'聖騎士',next:'holyknight'},
+  {id:'assassin', name:'刺客',  icon:'🗡️',desc:'暗殺型，限時內答對雙倍分數',  color:'#6366F1',tier:1,req:JOB_REQ.t1,img:'刺客',  next:'shadow'},
+  {id:'healer',   name:'牧師',  icon:'💚',desc:'治癒型，每關開始多一顆心',      color:'#10B981',tier:1,req:JOB_REQ.t1,img:'牧師',  next:'sage'},
+  // ---- 二轉（60 ⭐）----
+  {id:'darkknight',name:'黑戰士',  icon:'🗡️',desc:'劍士的進化，連續答對傷害翻倍',color:'#991B1B',tier:2,req:JOB_REQ.t2,img:'黑戰士',  from:'swordsman'},
+  {id:'sniper',    name:'狙擊手',  icon:'🎯',desc:'弓箭手的進化，一擊必中不失手',color:'#15803D',tier:2,req:JOB_REQ.t2,img:'狙擊手',  from:'archer'},
+  {id:'archmage',  name:'魔導',    icon:'🌟',desc:'法師的進化，經驗值 +40%',     color:'#6D28D9',tier:2,req:JOB_REQ.t2,img:'魔導',    from:'mage'},
+  {id:'holyknight',name:'聖光騎士',icon:'✨',desc:'聖騎士的進化，聖光護體不破',  color:'#B45309',tier:2,req:JOB_REQ.t2,img:'聖光騎士',from:'paladin'},
+  {id:'shadow',    name:'暗殺者',  icon:'🥷',desc:'刺客的進化，暗影速攻三倍分',  color:'#312E81',tier:2,req:JOB_REQ.t2,img:'暗殺者',  from:'assassin'},
+  {id:'sage',      name:'大賢者',  icon:'📖',desc:'牧師的進化，所有加成合一',    color:'#FBBF24',tier:2,req:JOB_REQ.t2,img:'大賢者',  from:'healer'}
 ];
+const jobById=id=>JOB_LIST.find(j=>j.id===id)||JOB_LIST[0];
+// 角色立繪：依性別與職業組出圖片路徑（檔名是中文，要編碼）
+function heroImgSrc(hero){
+  const j=jobById(hero.job||'villager');
+  const g=(hero.gender==='boy')?'男':'女';
+  const name=(j.id==='villager')?(g==='男'?'村男':'村女'):(g+j.img);
+  return 'images/'+encodeURIComponent(name)+'.webp';
+}
 
 // 累計賺到的星星（不扣轉職花費，用來判斷職業解鎖門檻）
 function getEarnedStars(){
@@ -1822,31 +3203,77 @@ function getJobInfo(){
   return JOB_LIST.find(j=>j.id===jid)||JOB_LIST[0];
 }
 
+// 目前可以做哪一種轉職：一轉 / 二轉 / 重選 / 等星星
+function jobStage(){
+  const cur=jobById(rpgSave.hero.job||'villager');
+  const avail=getTotalStars();
+  if(cur.tier===0) return{mode:'t1',cur,avail,need:JOB_REQ.t1};
+  if(cur.tier===1) return{mode:'t2',cur,avail,need:JOB_REQ.t2};
+  return{mode:'reset',cur,avail,need:JOB_REQ.reset};
+}
 function openJobChange(){
-  const avail=getTotalStars(), earned=getEarnedStars();
+  const st=jobStage(), avail=st.avail, earned=getEarnedStars();
   const curJob=rpgSave.hero.job||'villager';
-  const locked=(curJob!=='villager');
-  let html='<div style="text-align:center;margin-bottom:12px"><button class="btn-top" onclick="showHub()">⬅️ 返回大廳</button> <span style="font-size:20px;font-weight:900;color:#FBBF24;margin-left:12px">🎖️ 轉職神殿</span> <span class="bg" style="margin-left:8px">⭐ 可用星星: '+avail+'</span> <span class="bg" style="margin-left:6px">累計獲得 '+earned+' ⭐</span></div>';
-  html+='<div style="text-align:center;margin-bottom:14px;padding:10px;background:'+(locked?'#064E3B':'#1E293B')+';border:2px solid '+(locked?'#10B981':'#38BDF8')+';border-radius:12px;font-size:13px;color:#E0F2FE">'
-    +(locked?'✔ 你已轉職為「'+getJobInfo().icon+' '+getJobInfo().name+'」，<b>轉職只能進行一次</b>，無法再更換職業。'
-            :'⚠️ 轉職會<b>扣除對應的星星</b>，而且<b>一生只能轉職一次</b>，請謹慎選擇！')+'</div>';
-  html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">';
-  JOB_LIST.forEach(j=>{
-    if(j.id==='villager'&&locked)return;
+  const T={t1:'一轉',t2:'二轉',reset:'重選職業'}[st.mode];
+  let html='<div style="text-align:center;margin-bottom:12px"><button class="btn-top" onclick="showHub()">⬅️ 返回大廳</button>'
+    +' <span style="font-size:20px;font-weight:900;color:#FBBF24;margin-left:12px">🎖️ 轉職神殿</span>'
+    +' <span class="bg" style="margin-left:8px">⭐ 可用星星: '+avail+'</span>'
+    +' <span class="bg" style="margin-left:6px">累計獲得 '+earned+' ⭐</span></div>';
+  // 進度條：村民 → 一轉 → 二轉
+  const steps=[['村民',0],['一轉 '+JOB_REQ.t1+'⭐',1],['二轉 '+JOB_REQ.t2+'⭐',2]];
+  html+='<div style="display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap">'
+    +steps.map(([t,tier])=>{
+      const done=st.cur.tier>=tier;
+      return '<span style="background:'+(done?'#065F46':'#1E293B')+';border:2px solid '+(done?'#10B981':'#334155')
+        +';color:'+(done?'#A7F3D0':'#64748B')+';padding:4px 12px;border-radius:14px;font-size:12px;font-weight:bold">'
+        +(done?'✔ ':'')+t+'</span>';
+    }).join('<span style="color:#475569">→</span>')+'</div>';
+
+  let noticeBg='#1E293B',noticeBd='#38BDF8',notice='';
+  if(st.mode==='t1'){
+    notice=avail>=JOB_REQ.t1
+      ? '⚔️ 你可以進行<b>一轉</b>了！選一個職業，將扣除 <b>'+JOB_REQ.t1+' ⭐</b>。'
+      : '⭐ 一轉需要 <b>'+JOB_REQ.t1+' ⭐</b>，你還差 <b>'+(JOB_REQ.t1-avail)+'</b> 顆。繼續闖關累積星星吧！';
+  }else if(st.mode==='t2'){
+    const nx=jobById(st.cur.next);
+    noticeBg='#064E3B';noticeBd='#10B981';
+    notice='✔ 目前職業：<b>'+st.cur.icon+' '+st.cur.name+'</b>　｜　'
+      +(avail>=JOB_REQ.t2
+        ? '可以<b>二轉</b>為「'+nx.icon+' '+nx.name+'」了！將扣除 <b>'+JOB_REQ.t2+' ⭐</b>。'
+        : '二轉為「'+nx.icon+' '+nx.name+'」需要 <b>'+JOB_REQ.t2+' ⭐</b>，還差 <b>'+(JOB_REQ.t2-avail)+'</b> 顆。');
+  }else{
+    noticeBg='#3B0764';noticeBd='#A855F7';
+    notice='🌟 你已達到<b>二轉</b>的頂點：<b>'+st.cur.icon+' '+st.cur.name+'</b>！<br>'
+      +(avail>=JOB_REQ.reset
+        ? '現在可以花 <b>'+JOB_REQ.reset+' ⭐</b> <b>重選職業</b>，從頭體驗另一條路線。'
+        : '累積 <b>'+JOB_REQ.reset+' ⭐</b> 就能<b>重選職業</b>，還差 <b>'+(JOB_REQ.reset-avail)+'</b> 顆。');
+  }
+  html+='<div style="text-align:center;margin-bottom:14px;padding:10px;background:'+noticeBg+';border:2px solid '+noticeBd+';border-radius:12px;font-size:13px;color:#E0F2FE;line-height:1.7">'+notice+'</div>';
+
+  // 這一階段要顯示哪些職業
+  let show,clickable;
+  if(st.mode==='t1'){ show=JOB_LIST.filter(j=>j.tier===1); clickable=avail>=JOB_REQ.t1; }
+  else if(st.mode==='t2'){ show=JOB_LIST.filter(j=>j.id===st.cur.next); clickable=avail>=JOB_REQ.t2; }
+  else { show=JOB_LIST.filter(j=>j.tier===1); clickable=avail>=JOB_REQ.reset; }
+
+  html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px">';
+  show.forEach(j=>{
     const isActive=(curJob===j.id);
-    const canUse=!locked&&avail>=j.req&&j.id!=='villager';
-    const bd=isActive?'#10B981':(canUse?j.color:'#334155');
-    const bg=isActive?'#064E3B':(canUse?'#1E293B':'#0F172A');
-    html+='<div style="background:'+bg+';border:2.5px solid '+bd+';border-radius:14px;padding:14px;text-align:center;'+(canUse?'cursor:pointer':'opacity:0.55')+'" '+(canUse?'onclick="selectJob(\''+j.id+'\')"':'')+'>';
-    html+='<div>'+renderHeroSVG(Object.assign({},rpgSave.hero,{job:j.id}),0.62)+'</div>';
-    html+='<div style="font-size:15px;font-weight:900;color:'+j.color+';margin:4px 0">'+j.icon+' '+j.name+'</div>';
+    const can=clickable&&!isActive;
+    const bd=isActive?'#10B981':(can?j.color:'#334155');
+    const bg=isActive?'#064E3B':(can?'#1E293B':'#0F172A');
+    html+='<div style="background:'+bg+';border:2.5px solid '+bd+';border-radius:14px;padding:12px;text-align:center;'+(can?'cursor:pointer':'opacity:0.55')+'" '+(can?'onclick="selectJob(\''+j.id+'\')"':'')+'>';
+    html+='<div>'+renderHero(Object.assign({},rpgSave.hero,{job:j.id}),0.68)+'</div>';
+    html+='<div style="font-size:15px;font-weight:900;color:'+j.color+';margin:6px 0 2px">'+j.icon+' '+j.name+'</div>';
+    // 一轉卡片順便預告二轉會變成什麼
+    if(j.tier===1&&j.next){const nx=jobById(j.next);
+      html+='<div style="font-size:11px;color:#64748B;margin-bottom:4px">二轉 → '+nx.icon+' '+nx.name+'</div>';}
     html+='<div style="font-size:12px;color:#94A3B8;min-height:32px">'+j.desc+'</div>';
-    let st;
-    if(isActive)st='<span style="color:#10B981">✔ 目前職業</span>';
-    else if(locked)st='<span style="color:#64748B">🔒 已轉職過</span>';
-    else if(avail>=j.req)st='<span style="color:#10B981">可轉職（扣 '+j.req+' ⭐）</span>';
-    else st='<span style="color:#EF4444">需要 '+j.req+' ⭐（還差 '+(j.req-avail)+'）</span>';
-    html+='<div style="font-size:11px;margin-top:6px;font-weight:bold">'+st+'</div>';
+    let s2;
+    if(isActive)s2='<span style="color:#10B981">✔ 目前職業</span>';
+    else if(can)s2='<span style="color:#10B981">可轉職（扣 '+st.need+' ⭐）</span>';
+    else s2='<span style="color:#EF4444">需要 '+st.need+' ⭐（還差 '+Math.max(0,st.need-avail)+'）</span>';
+    html+='<div style="font-size:11px;margin-top:6px;font-weight:bold">'+s2+'</div>';
     html+='</div>';
   });
   html+='</div>';
@@ -1855,23 +3282,30 @@ function openJobChange(){
 }
 
 function selectJob(jid){
-  const j=JOB_LIST.find(x=>x.id===jid);
-  if(!j)return;
-  if((rpgSave.hero.job||'villager')!=='villager'){
-    alert('⚠️ 你已經是「'+getJobInfo().name+'」了，轉職只能進行一次喔！');
+  const j=jobById(jid), st=jobStage(), avail=st.avail;
+  if(!j||j.id==='villager')return;
+  // 階段檢查：一轉只能選一轉職業，二轉只能走自己那條線
+  if(st.mode==='t1'&&j.tier!==1){alert('⚠️ 目前只能進行一轉，請先選擇一轉職業。');return;}
+  if(st.mode==='t2'&&j.id!==st.cur.next){
+    alert('⚠️ 「'+st.cur.name+'」的二轉只能轉為「'+jobById(st.cur.next).name+'」喔！');return;
+  }
+  if(st.mode==='reset'&&j.tier!==1){alert('⚠️ 重選職業只能從一轉職業重新開始。');return;}
+  if(avail<st.need){
+    alert('⚠️ 星星不夠！'+({t1:'一轉',t2:'二轉',reset:'重選職業'}[st.mode])+'需要 '+st.need+' ⭐，你目前只有 '+avail+' ⭐。');
     return;
   }
-  const avail=getTotalStars();
-  if(avail<j.req){
-    alert('⚠️ 星星不夠！轉職為「'+j.name+'」需要 '+j.req+' ⭐，你目前只有 '+avail+' ⭐。');
-    return;
-  }
-  if(!confirm('確定要轉職為「'+j.name+'」嗎？\n\n'+j.desc+'\n\n⭐ 將扣除 '+j.req+' 顆星星（目前 '+avail+' ⭐ → 剩 '+(avail-j.req)+' ⭐）\n⚠️ 轉職只能進行一次，確定後無法更換職業！'))return;
+  const label={t1:'一轉',t2:'二轉',reset:'重選職業'}[st.mode];
+  let msg='確定要'+label+'為「'+j.name+'」嗎？\n\n'+j.desc
+    +'\n\n⭐ 將扣除 '+st.need+' 顆星星（'+avail+' ⭐ → 剩 '+(avail-st.need)+' ⭐）';
+  if(st.mode==='t1')msg+='\n\n之後累積 '+JOB_REQ.t2+' ⭐ 可以二轉為「'+jobById(j.next).name+'」。';
+  if(st.mode==='t2')msg+='\n\n⚠️ 二轉之後要再換職業，需要 '+JOB_REQ.reset+' ⭐ 重選。';
+  if(st.mode==='reset')msg+='\n\n⚠️ 重選後會回到一轉階段，原本的二轉進度歸零。';
+  if(!confirm(msg))return;
   rpgSave.hero.job=jid;
-  rpgSave.starsSpent=(rpgSave.starsSpent||0)+j.req;
+  rpgSave.starsSpent=(rpgSave.starsSpent||0)+st.need;
   playTone('win');
   saveRPG();
-  alert('🎉 成功轉職為「'+j.name+'」！\n'+j.desc+'\n\n⭐ 已扣除 '+j.req+' 顆星星，剩餘 '+getTotalStars()+' ⭐');
+  alert('🎉 成功'+label+'為「'+j.name+'」！\n'+j.desc+'\n\n⭐ 已扣除 '+st.need+' 顆星星，剩餘 '+getTotalStars()+' ⭐');
   showHub();
 }
 
@@ -1890,7 +3324,7 @@ function updateHUD(){
   Object.values(rpgSave.progress).forEach(p=>{
     totalStars+=Object.values(p.stars||{}).reduce((a,b)=>a+b,0);
   });
-  document.getElementById('hud-avatar').innerHTML=renderHeroSVG(h,0.48);
+  document.getElementById('hud-avatar').innerHTML=renderHero(h,0.30);
   document.getElementById('hud-name').innerText=h.name;
   const jobInfo=getJobInfo();
   document.getElementById('hud-lv').innerText=`Lv.${info.lv} ${info.title} ｜ ${jobInfo.icon} ${jobInfo.name} (EXP ${info.curExp}/100)`;
@@ -1915,7 +3349,7 @@ function updatePreview(){
   document.getElementById('lbl-h').innerText=tempHero.height;
   document.getElementById('lbl-w').innerText=WEIGHT_LABELS[tempHero.weight];
   document.getElementById('preview-tag').innerText=`${tempHero.name} ・ ${tempHero.height} cm ・ ${WEIGHT_LABELS[tempHero.weight]}`;
-  document.getElementById('preview-avatar').innerHTML=renderHeroSVG(tempHero,1.35);
+  document.getElementById('preview-avatar').innerHTML=renderHero(tempHero,1.0);
 }
 const HAIR_OPTS=[['#1E293B','黑髮'],['#7C2D12','棕髮'],['#FACC15','金髮'],['#DC2626','紅髮'],['#6D28D9','紫髮'],['#F472B6','粉髮']];
 const EYE_OPTS=[['#0284C7','藍瞳'],['#9333EA','紫瞳'],['#059669','綠瞳'],['#D97706','琥珀'],['#DC2626','紅瞳'],['#1E293B','黑瞳']];
@@ -2039,7 +3473,7 @@ function openShop(){
   document.body.classList.remove('boss-mode');
   document.getElementById('shop-gold').innerText=rpgSave.score;
   document.getElementById('shop-hero-name').innerText=rpgSave.hero.name;
-  document.getElementById('shop-preview').innerHTML=renderHeroSVG(rpgSave.hero,1.35);
+  document.getElementById('shop-preview').innerHTML=renderHero(rpgSave.hero,1.0);
 
   const grid=document.getElementById('shop-grid');
   let html='';
@@ -2113,8 +3547,8 @@ const HUB_CARDS=[
   {rm:'eng',   icon:'🔤', name:'快樂ABC',    desc:'英語・英文<br>單字、文法、句型、拼寫'},
   {rm:'earth', icon:'🌏', name:'地球真有趣',  desc:'歷史・地理<br>台灣、中國、世界與地理'},
   {rm:'alchemy',icon:'⚗️',name:'魔法煉金術',  desc:'化學・生物・物理<br>觀念與公式計算'},
+  {rm:'life',  icon:'🌟', name:'素養殿堂',    desc:'公民法律、理財、資訊、健康<br>108 課綱素養導向'},
   {rm:'manual',icon:'📜', name:'武功秘笈',    desc:'重點摘要速查<br>公式、元素表、文學、生活用語', special:'manual'},
-  {rm:'life',  icon:'🌟', name:'生活素養殿堂',desc:'公民法律、理財、資訊、健康<br>108 課綱素養導向'},
   {rm:'shop',  icon:'🏪', name:'勇者裝備店',  desc:'武器、頭飾、披風、坐騎<br>用榮譽分強化你的勇者', special:'shop'},
   {rm:'hell',  icon:'🔥', name:'地獄試煉場',  desc:'全科混合惡魔題・最高難度<br>明星考題、模擬考、跨科統整', special:'hell'}
 ];
@@ -2336,7 +3770,7 @@ const MANUAL_BOOK=[
     ['5 的倍數','個位是 0 或 5'],
     ['9 的倍數','各位數字和是 9 的倍數']
   ]},
-  {t:'分數與小數（小三～小六）',lv:'小三',rows:[
+  {t:'分數與小數（小三～小六）',lv:'小三',fig:'fraction',rows:[
     ['分數加減','先通分（分母相同）再加減分子'],
     ['分數乘法','分子乘分子，分母乘分母，再約分'],
     ['分數除法','除以一個分數＝乘以它的倒數'],
@@ -2395,7 +3829,7 @@ const MANUAL_BOOK=[
     ['切線性質','圓的切線垂直於過切點的半徑'],
     ['對稱','原點對稱 (x,y)→(−x,−y)；x軸對稱 (x,y)→(x,−y)；y軸對稱 (x,y)→(−x,y)']
   ]},
-  {t:'三角函數（高一～高三）',lv:'高一',rows:[
+  {t:'三角函數（高一～高三）',lv:'高一',fig:'unitCircle',rows:[
     ['定義','sin=對/斜、cos=鄰/斜、tan=對/鄰'],
     ['sin 特殊角','sin0°=0、sin30°=1/2、sin45°=√2/2、sin60°=√3/2、sin90°=1'],
     ['cos 特殊角','cos0°=1、cos30°=√3/2、cos45°=√2/2、cos60°=1/2、cos90°=0'],
@@ -2655,7 +4089,7 @@ const MANUAL_BOOK=[
     ['沙漠 BW','年雨量極少，撒哈拉'],
     ['草原 BS','半乾燥，位於沙漠外緣'],
     ['地中海型 Cs','夏乾冬雨，地中海沿岸、加州'],
-    ['溫帶季風 Cw/Cfa','夏雨冬乾，中國華中華南、台灣北部'],
+    ['副熱帶濕潤 Cfa','夏季高溫多雨、冬季較乾，台灣北部、中國華中華南、美國東南部'],['溫帶季風 Cwa','夏雨冬乾、年溫差較大，中國華北、韓國'],
     ['溫帶海洋 Cfb','全年有雨溫差小，西歐'],
     ['溫帶大陸 Df','冬寒夏熱年溫差大，東歐、西伯利亞'],
     ['寒帶苔原 ET','最暖月 0～10°C，北極圈'],
@@ -2663,7 +4097,7 @@ const MANUAL_BOOK=[
   ]}
 ]},
 {key:'science',icon:'⚗️',name:'自然科學',color:'#F87171',sections:[
-  {t:'元素週期表前 20 號（國中～高中）',lv:'國二',rows:[
+  {t:'元素週期表前 20 號（國中～高中）',lv:'國二',fig:'periodic',rows:[
     ['1 H 氫','原子量 1，最輕的元素'],['2 He 氦','原子量 4，惰性氣體'],
     ['3 Li 鋰','原子量 7，鹼金屬，電池材料'],['4 Be 鈹','原子量 9'],
     ['5 B 硼','原子量 11'],['6 C 碳','原子量 12，有機化合物核心'],
@@ -2678,7 +4112,7 @@ const MANUAL_BOOK=[
     ['地殼含量','氧 > 矽 > 鋁 > 鐵 > 鈣'],
     ['人體含量','氧 > 碳 > 氫 > 氮 > 鈣 > 磷']
   ]},
-  {t:'常見化學式與反應（國中～高中）',lv:'國二',rows:[
+  {t:'常見化學式與反應（國中～高中）',lv:'國二',fig:'photo',rows:[
     ['水','H₂O'],['二氧化碳','CO₂'],['氧氣','O₂'],['氮氣','N₂'],
     ['氨','NH₃'],['甲烷','CH₄'],['葡萄糖','C₆H₁₂O₆'],['酒精','C₂H₅OH'],
     ['食鹽','NaCl'],['小蘇打','NaHCO₃'],['石灰石／大理石','CaCO₃'],
@@ -2703,7 +4137,7 @@ const MANUAL_BOOK=[
     ['濃度稀釋','M₁V₁ = M₂V₂'],
     ['質量守恆','反應前後總質量不變']
   ]},
-  {t:'物理力學公式（國中～高中）',lv:'國二',rows:[
+  {t:'物理力學公式（國中～高中）',lv:'國二',fig:'force',rows:[
     ['速度','v = 位移 ÷ 時間'],
     ['加速度','a = (v − v₀) ÷ t'],
     ['等加速運動','v = v₀ + at；s = v₀t + ½at²；v² = v₀² + 2as'],
@@ -2725,7 +4159,7 @@ const MANUAL_BOOK=[
     ['槓桿原理','施力 × 施力臂 = 抗力 × 抗力臂'],
     ['等速圓周運動','速率不變但速度（方向）一直在變，有向心加速度']
   ]},
-  {t:'電磁學與高斯定律（高中）',lv:'高二',rows:[
+  {t:'電磁學與高斯定律（高中）',lv:'高二',fig:['gauss','circuit'],rows:[
     ['歐姆定律','V = IR'],
     ['電功率','P = VI = I²R = V²/R'],
     ['電能','W = Pt（度 = 千瓦小時）'],
@@ -2743,7 +4177,7 @@ const MANUAL_BOOK=[
     ['光速','c ≈ 3 × 10⁸ m/s'],
     ['聲音','需要介質傳播，空氣中約 340 m/s；真空中無法傳播']
   ]},
-  {t:'生物：細胞與人體（國中～高中）',lv:'國一',rows:[
+  {t:'生物：細胞與人體（國中～高中）',lv:'國一',fig:'cell',rows:[
     ['細胞學說','所有生物都由細胞構成，細胞是生命的基本單位'],
     ['動物 vs 植物細胞','植物多了細胞壁、葉綠體、大液泡'],
     ['細胞核','含染色體（DNA），控制細胞活動'],
@@ -2757,7 +4191,7 @@ const MANUAL_BOOK=[
     ['神經','腦（大腦、小腦、腦幹）、脊髓、神經元；反射弧不經大腦'],
     ['消化酵素','澱粉酶（口腔）、胃蛋白酶（胃，需酸性）、胰液膽汁（小腸）']
   ]},
-  {t:'生物：遺傳與生態（國三～高中）',lv:'國三',rows:[
+  {t:'生物：遺傳與生態（國三～高中）',lv:'國三',fig:'punnett',rows:[
     ['孟德爾定律','分離律、自由組合律'],
     ['顯性隱性','Aa 表現顯性；只有 aa 才表現隱性'],
     ['Aa × Aa','基因型 AA:Aa:aa = 1:2:1；表現型 顯性:隱性 = 3:1'],
@@ -2911,6 +4345,8 @@ function renderManual(){
           <span class="m-sec-arrow">▶</span>
         </div>
         <div class="m-sec-rows">`+
+        // 章節若有配圖就畫在條目上方
+        (sec.fig?`<div class="m-fig">`+[].concat(sec.fig).map(f=>MFIG[f]?MFIG[f]():'').join('')+`</div>`:'')+
         rows.map(([k,v])=>`<div class="m-row"><div class="m-row-k">${mark(k)}</div><div class="m-row-v">${mark(v)}</div></div>`).join('')+
         `</div></div>`;
     });
@@ -2931,15 +4367,15 @@ const REALM_CFG={
       {key:'g1',name:'🌱 一年級',pool:[0,1,15],places:['數字村','加法灘','減法林','硬幣庫','計算鎮','零錢市','算術橋','進位坡','試煉場','算術魔王殿']},
       {key:'g2',name:'🌿 二年級',pool:[2,3,16,17],places:['刻度原','長尺谷','乘法場','點心屋','時鐘塔','分秒站','連加庫','積木堡','時間霧','乘法魔王殿']},
       {key:'g3',name:'🍀 三年級',pool:[4,5,18,19],places:['烘焙屋','禮盒坊','正方場','邊長牆','披薩島','分數瀑','餅乾園','周長廊','等分廟','分數魔王殿']},
-      {key:'g4',name:'🌲 四年級',pool:[6,7,20,42,43,44],places:['海報室','花圃迷宮','角度殿','三角遺跡','馬拉松道','公里站','水壺綠洲','小數溪谷','幾何要塞','幾何魔王殿']},
-      {key:'g5',name:'⛰️ 五年級',pool:[8,9,21,23],places:['秤重台','裁縫鋪','旗幟谷','梯形田','積木倉','包裝廠','百貨慶','多邊峽谷','立體高塔','立體魔王殿']},
+      {key:'g4',name:'🌲 四年級',pool:[6,20,42,43,12],places:['海報室','花圃迷宮','大數殿','位值遺跡','四捨五入道','公里站','水壺綠洲','小數溪谷','幾何要塞','幾何魔王殿']},
+      {key:'g5',name:'⛰️ 五年級',pool:[7,8,9,21,23,44],places:['秤重台','裁縫鋪','旗幟谷','梯形田','積木倉','內角谷','因數廠','多邊峽谷','立體高塔','立體魔王殿']},
       {key:'g6',name:'👑 六年級',pool:[10,11,13,14,22,45,46,47,48,49,50],places:['果汁站','摩天輪','扇形灣','圓柱廠','實驗室','高鐵道','倍數天平','雞兔屋','林蔭道','終極算術魔王']},
       {key:'j1',name:'📐 國一',pool:[24,25,26],places:['方程式谷','正負湖','分數瀑','比例橋','幾何走廊','座標原','代數門','因數牆','統計丘','國一魔王殿']},
       {key:'j2',name:'📏 國二',pool:[27,28,29],places:['因式洞','畢氏山','直線道','根號林','函數泉','不等式壁','三角地','多項式殿','證明塔','國二魔王殿']},
-      {key:'j3',name:'📊 國三',pool:[30,31,32],places:['二次湖','圓弧灣','數列嶺','機率場','統計堡','相似峽','向量原','極限塔','綜合殿','國三魔王殿']},
-      {key:'h1',name:'🔢 高一',pool:[33,34,35],places:['排列場','組合堡','對數林','指數塔','多項式迷宮','不等式嶺','集合城','機率殿','函數谷','高一魔王殿']},
-      {key:'h2',name:'📈 高二',pool:[36,37,38],places:['三角殿','向量場','圓錐嶺','極座標','矩陣堡','微分谷','積分湖','複數島','機率論塔','高二魔王殿']},
-      {key:'h3',name:'🎓 高三',pool:[39,40,41],places:['階乘丘','數列殿','矩陣嶺','極限堡','微積分谷','向量場','機率殿','統計塔','綜合試煉','高三魔王殿']}
+      {key:'j3',name:'📊 國三',pool:[30,31,32,37,38],places:['二次湖','機率場','相似峽','判別谷','座標原','統計堡','圓弧灣','距離橋','綜合殿','國三魔王殿']},
+      {key:'h1',name:'🔢 高一',pool:[33,35,36],places:['排列場','組合堡','對數林','指數塔','三角殿','不等式嶺','集合城','特殊角谷','函數谷','高一魔王殿']},
+      {key:'h2',name:'📈 高二',pool:[34,40,41,51],places:['數列殿','級數湖','矩陣堡','行列式嶺','向量場','內積原','垂直峽','複數島','機率論塔','高二魔王殿']},
+      {key:'h3',name:'🎓 高三',pool:[39,52,53],places:['微分谷','切線坡','極值嶺','導數堡','極限塔','消去谷','定積分湖','面積殿','綜合試煉','高三魔王殿']}
     ]
   },
   eng:{
@@ -3037,21 +4473,34 @@ function openRealm(rm){
   setTimeout(jumpToLatest,50);
 }
 
+// 各王國的分頁斷行方式：每個數字代表那一排放幾個分頁
+const SUBTAB_ROWS={
+  math:[6,3,3],    // 小一～小六 ／ 國一～國三 ／ 高一～高三
+  eng:[6,3,3],
+  chn:[6,3,3],
+  alchemy:[2,2]    // 國中生物、國中理化 ／ 高中物理、高中化學
+};
 function renderSubTabs(){
   const subs=REALM_CFG[curRealm].subs;
-  if((curRealm==='math'||curRealm==='eng'||curRealm==='chn')&&subs.length>6){
-    const row1=subs.slice(0,6), row2=subs.slice(6);
-    document.getElementById('sub-tabs').innerHTML=
-      `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:4px">`+
-      row1.map((s,i)=>`<button class="s-tab ${i===curSubIdx?'act':''}" onclick="selectSub(${i})">${s.name}</button>`).join('')+
-      `</div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">`+
-      row2.map((s,i)=>`<button class="s-tab ${(i+6)===curSubIdx?'act':''}" onclick="selectSub(${i+6})">${s.name}</button>`).join('')+
-      `</div>`;
-  }else{
-    document.getElementById('sub-tabs').innerHTML=subs.map((s,i)=>
-      `<button class="s-tab ${i===curSubIdx?'act':''}" onclick="selectSub(${i})">${s.name}</button>`
-    ).join('');
+  const rows=SUBTAB_ROWS[curRealm];
+  const btn=(s,i)=>`<button class="s-tab ${i===curSubIdx?'act':''}" onclick="selectSub(${i})">${s.name}</button>`;
+  const el=document.getElementById('sub-tabs');
+  if(!rows){
+    el.innerHTML=subs.map(btn).join('');
+    return;
   }
+  let html='',at=0;
+  rows.forEach(n=>{
+    const slice=subs.slice(at,at+n);
+    if(slice.length===0)return;
+    html+=`<div class="tab-row">`+slice.map((s,j)=>btn(s,at+j)).join('')+`</div>`;
+    at+=n;
+  });
+  // 設定沒涵蓋到的分頁補在最後一排，避免新增科目時消失
+  if(at<subs.length){
+    html+=`<div class="tab-row">`+subs.slice(at).map((s,j)=>btn(s,at+j)).join('')+`</div>`;
+  }
+  el.innerHTML=html;
 }
 
 function selectSub(idx){
@@ -3124,32 +4573,63 @@ function jumpToLatest(){
   if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
 }
 
+// 選項去重與補齊：動態生成器算出的干擾選項有時會跟正確答案撞在一起，
+// 在這裡統一處理，避免出現兩個一模一樣的選項
+function normalizeOpts(q){
+  if(!q||q.mode!=='choice'||!Array.isArray(q.opts))return q;
+  const seen=new Set(), out=[];
+  const push=v=>{const k=String(v).trim();if(k!==''&&!seen.has(k)){seen.add(k);out.push(v);}};
+  push(q.a);                       // 正確答案一定留著
+  q.opts.forEach(push);
+  // 不足 4 個且答案含數字時，自動補出不重複的近似值當干擾選項
+  const txt=String(q.a);
+  const m=txt.match(/-?\d+(?:\.\d+)?/);
+  if(out.length<4&&m){
+    const base=parseFloat(m[0]);
+    const decs=(m[0].split('.')[1]||'').length;
+    const fmt=v=>txt.replace(m[0],decs?v.toFixed(decs):String(Math.round(v)));
+    const step=Math.max(decs?Math.pow(10,-decs):1,Math.abs(base)*0.08);
+    const tries=[base+step,base-step,base*2,base/2,base+step*3,base-step*3,base*10,base/10];
+    for(const v of tries){
+      if(out.length>=4)break;
+      if(!isFinite(v)||Math.abs(v)>1e12)continue;
+      if(decs===0&&Math.abs(v-Math.round(v))>1e-9)continue;
+      if(v<0&&base>=0)continue;
+      push(fmt(v));
+    }
+  }
+  q.opts=shuf(out);
+  return q;
+}
 function generateQuestion(sc){
   const sub=REALM_CFG[curRealm].subs[curSubIdx];
   if(curRealm==='math'){
     let tid=pk(sub.pool);
-    return MATH_QB[tid](sc);
+    const q=MATH_QB[tid](sc);
+    // 題庫有的寫 o、有的寫 opts，統一成 opts
+    if(!q.opts&&q.o) return normalizeOpts(Object.assign({},q,{opts:q.o}));
+    return normalizeOpts(q);
   }
   if(curRealm==='eng'){
     let tid=pk(sub.pool);
-    return ENG_QB[tid]();
+    return normalizeOpts(ENG_QB[tid]());
   }
   if(curRealm==='hell'){
     let tid=pk(sub.pool);
     let q=HELL_QB[tid]();
     if(!q.o&&!q.opts) return q;
-    return{mode:q.mode||'choice',c:q.c,t:q.t,a:q.a,opts:shuf(q.o||q.opts||[]),h:q.h,s:q.s,v:q.v||''};
+    return normalizeOpts({mode:q.mode||'choice',c:q.c,t:q.t,a:q.a,opts:(q.o||q.opts||[]).slice(),h:q.h,s:q.s,v:q.v||''});
   }
   if(curRealm==='chn'){
     let tid=pk(sub.pool);
     let q=CHN_QB[tid]();
-    return{mode:q.mode||'choice',c:q.c,t:q.t,a:q.a,opts:q.o||q.opts||[],h:q.h,s:q.s,v:q.v||''};
+    return normalizeOpts({mode:q.mode||'choice',c:q.c,t:q.t,a:q.a,opts:(q.o||q.opts||[]).slice(),h:q.h,s:q.s,v:q.v||''});
   }
   if(curRealm==='life'){
     let pool=(LIFE_BANK[sub.key]||[]).filter(x=>curGradeLv===0||x.lv===curGradeLv);
     if(pool.length===0)pool=LIFE_BANK[sub.key];
     let item=pk(pool);
-    return{mode:'choice',c:item.c,t:item.q,a:item.a,opts:shuf(item.o),h:item.h,s:`觀念解析：${item.h}<br>正確答案：<b>${item.a}</b>`,v:''};
+    return normalizeOpts({mode:'choice',c:item.c,t:item.q,a:item.a,opts:item.o.slice(),h:item.h,s:`觀念解析：${item.h}<br>正確答案：<b>${item.a}</b>`,v:''});
   }
 
 // 國高中全科
@@ -3158,9 +4638,9 @@ function generateQuestion(sc){
   let item=pk(pool);
   if(item.dyn){
     let d=item.dyn();
-    return{mode:'choice',c:d.c,t:d.q,a:d.a,opts:d.o,h:d.h,s:`公式解析：${d.h}<br>正確答案：<b>${d.a}</b>`,v:''};
+    return normalizeOpts({mode:'choice',c:d.c,t:d.q,a:d.a,opts:(d.o||[]).slice(),h:d.h,s:`公式解析：${d.h}<br>正確答案：<b>${d.a}</b>`,v:''});
   }
-  return{mode:'choice',c:item.c,t:item.q,a:item.a,opts:shuf(item.o),h:item.h,s:`觀念解析：${item.h}<br>正確答案：<b>${item.a}</b>`,v:''};
+  return normalizeOpts({mode:'choice',c:item.c,t:item.q,a:item.a,opts:item.o.slice(),h:item.h,s:`觀念解析：${item.h}<br>正確答案：<b>${item.a}</b>`,v:''});
 }
 
 function startStage(idx){
@@ -3182,7 +4662,7 @@ function startStage(idx){
   if(st.isBoss){document.body.classList.add('boss-mode');playTone('boss_enter');}
   else{document.body.classList.remove('boss-mode');}
 
-  document.getElementById('battle-hero-svg').innerHTML=renderHeroSVG(rpgSave.hero,0.85);
+  document.getElementById('battle-hero-svg').innerHTML=renderHero(rpgSave.hero,0.62);
   document.getElementById('battle-hero-name').innerText=rpgSave.hero.name;
   document.getElementById('monster-icon').innerText=st.icon;
   document.getElementById('monster-name').innerText=`第 ${st.id} 關：${st.name}`;
