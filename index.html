@@ -1537,44 +1537,129 @@ function speakText(txt){
 }
 function speakNow(){speakText(curVoiceText);}
 // ================= BGM 背景音樂系統 =================
-let bgmGain=null, bgmNodes=[], bgmType='';
+// 設計方向：熱血靠「節奏的推進感」（八分音符律動、切分、鼓組），
+// 好聽靠「和聲與音色」（溫暖的和弦進行、琶音鈴聲層、殘響、低通削掉刺耳高頻），
+// 而不是靠加大音量或用尖銳的方波硬催。
+let bgmGain=null, bgmNodes=[], bgmType='', bgmTimer=null;
+let bgmBus=null, bgmVerb=null;
+
 function stopBGM(){
   if(bgmTimer){clearTimeout(bgmTimer);bgmTimer=null;}
   bgmNodes.forEach(n=>{try{n.stop();}catch(e){}});
   bgmNodes=[];bgmType='';
 }
-let bgmTimer=null;
-// 勇者鬥惡龍風格：旋律＋低音聲部＋節奏鼓點，三層齊奏
+
+// 用程式合成一段殘響，讓音色不會乾硬（沒有殘響的合成音聽起來像老電子琴）
+function makeReverb(ctx,seconds,decay){
+  const rate=ctx.sampleRate, len=Math.floor(rate*seconds);
+  const buf=ctx.createBuffer(2,len,rate);
+  for(let ch=0;ch<2;ch++){
+    const d=buf.getChannelData(ch);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);
+  }
+  const c=ctx.createConvolver(); c.buffer=buf; return c;
+}
+
+function buildBgmBus(){
+  if(bgmBus) return;
+  bgmBus=actx.createGain(); bgmBus.gain.value=0.9;
+  const lp=actx.createBiquadFilter();          // 削掉刺耳的高頻
+  lp.type='lowpass'; lp.frequency.value=7800; lp.Q.value=0.5;
+  const dry=actx.createGain(); dry.gain.value=0.82;
+  const wet=actx.createGain(); wet.gain.value=0.3;
+  bgmVerb=makeReverb(actx,1.9,2.6);
+  bgmBus.connect(lp);
+  lp.connect(dry); dry.connect(actx.destination);
+  lp.connect(bgmVerb); bgmVerb.connect(wet); wet.connect(actx.destination);
+}
+
+// 一個完整的 8 小節段落。mel 旋律、chord 和弦（給琶音與襯底用）、bass 低音
+// 音符寫法：[頻率, 起拍, 長度]，起拍與長度都以「拍」為單位
 const BGM_TRACKS={
-  // 大廳：凱旋進行曲（C大調，附點節奏，上行號角音型）
-  hub:{bpm:132,bars:8,wave:'square',
-    mel:[[523,0,.75],[523,.75,.25],[659,1,.5],[784,1.5,.5],[1047,2,1],[784,3,.5],[880,3.5,.5],
-         [784,4,.75],[659,4.75,.25],[523,5,.5],[587,5.5,.5],[659,6,1.5],[0,7.5,.5],
-         [587,8,.75],[587,8.75,.25],[698,9,.5],[880,9.5,.5],[1047,10,1],[880,11,.5],[784,11.5,.5],
-         [880,12,.75],[784,12.75,.25],[659,13,.5],[587,13.5,.5],[523,14,2]],
-    bass:[[131,0,1],[131,1,1],[196,2,1],[196,3,1],[165,4,1],[165,5,1],[196,6,1],[98,7,1],
-          [147,8,1],[147,9,1],[220,10,1],[220,11,1],[175,12,1],[196,13,1],[131,14,2]]},
-  // 戰鬥：快節奏驅動（小調緊張感，八分音符連打）
-  battle:{bpm:160,bars:8,wave:'square',
-    mel:[[440,0,.5],[523,.5,.5],[659,1,.5],[880,1.5,.5],[784,2,.5],[659,2.5,.5],[587,3,1],
-         [523,4,.5],[659,4.5,.5],[784,5,.5],[1047,5.5,.5],[988,6,.5],[784,6.5,.5],[659,7,1],
-         [698,8,.5],[880,8.5,.5],[1047,9,.5],[1319,9.5,.5],[1175,10,.5],[880,10.5,.5],[784,11,1],
-         [880,12,.5],[784,12.5,.5],[659,13,.5],[587,13.5,.5],[440,14,2]],
-    bass:[[110,0,.5],[110,.75,.25],[110,1,.5],[110,1.75,.25],[147,2,.5],[147,2.75,.25],[147,3,1],
-          [131,4,.5],[131,4.75,.25],[131,5,.5],[131,5.75,.25],[165,6,.5],[165,6.75,.25],[165,7,1],
-          [175,8,.5],[175,8.75,.25],[175,9,.5],[175,9.75,.25],[220,10,.5],[220,10.75,.25],[220,11,1],
-          [147,12,.5],[147,12.75,.25],[196,13,.5],[196,13.75,.25],[110,14,2]]},
-  // 魔王：壓迫感低音＋半音階上行
-  boss:{bpm:144,bars:8,wave:'sawtooth',
-    mel:[[220,0,1],[233,1,.5],[247,1.5,.5],[262,2,1],[233,3,1],
-         [220,4,.5],[247,4.5,.5],[294,5,1],[277,6,1],[220,7,1],
-         [330,8,1],[349,9,.5],[370,9.5,.5],[392,10,1],[349,11,1],
-         [330,12,.5],[392,12.5,.5],[440,13,1],[220,14,2]],
-    bass:[[55,0,.5],[55,.5,.5],[55,1,.5],[55,1.5,.5],[58,2,.5],[58,2.5,.5],[62,3,1],
-          [55,4,.5],[55,4.5,.5],[55,5,.5],[55,5.5,.5],[69,6,.5],[69,6.5,.5],[55,7,1],
-          [82,8,.5],[82,8.5,.5],[82,9,.5],[82,9.5,.5],[87,10,.5],[87,10.5,.5],[93,11,1],
-          [82,12,.5],[82,12.5,.5],[110,13,.5],[110,13.5,.5],[55,14,2]]}
+  // 大廳：明亮的冒險進行曲。和弦走 C–Am–F–G（最經典也最耐聽的進行）
+  hub:{bpm:128,beats:32,key:'major',
+    mel:[
+      [392,0,.5],[523,.5,.5],[659,1,1],[784,2,1],[659,3,.5],[784,3.5,.5],
+      [880,4,1.5],[784,5.5,.5],[659,6,1],[523,7,1],
+      [587,8,.5],[659,8.5,.5],[698,9,1],[880,10,1],[784,11,.5],[698,11.5,.5],
+      [659,12,1.5],[587,13.5,.5],[523,14,2],
+      [523,16,.5],[659,16.5,.5],[784,17,1],[1047,18,1],[988,19,.5],[880,19.5,.5],
+      [784,20,1.5],[880,21.5,.5],[988,22,1],[880,23,1],
+      [784,24,.5],[698,24.5,.5],[659,25,1],[587,26,1],[523,27,.5],[587,27.5,.5],
+      [659,28,1.5],[587,29.5,.5],[523,30,2]
+    ],
+    chord:[
+      [[262,330,392],0,4],[[220,262,330],4,4],[[175,220,262],8,4],[[196,247,294],12,4],
+      [[262,330,392],16,4],[[220,262,330],20,4],[[175,220,262],24,4],[[196,247,294],28,2],[[262,330,392],30,2]
+    ],
+    bass:[
+      [131,0,1],[131,1,.5],[196,1.5,.5],[131,2,1],[165,3,1],
+      [110,4,1],[110,5,.5],[165,5.5,.5],[110,6,1],[131,7,1],
+      [87,8,1],[87,9,.5],[131,9.5,.5],[87,10,1],[110,11,1],
+      [98,12,1],[98,13,.5],[147,13.5,.5],[98,14,1],[123,15,1],
+      [131,16,1],[131,17,.5],[196,17.5,.5],[131,18,1],[165,19,1],
+      [110,20,1],[110,21,.5],[165,21.5,.5],[110,22,1],[131,23,1],
+      [87,24,1],[87,25,.5],[131,25.5,.5],[87,26,1],[110,27,1],
+      [98,28,1],[123,29,1],[131,30,2]
+    ]},
+
+  // 戰鬥：節奏加快、音型更密，但維持大調的明亮感，不走陰沉路線
+  battle:{bpm:152,beats:32,key:'major',
+    mel:[
+      [659,0,.5],[784,.5,.5],[880,1,.5],[784,1.5,.5],[659,2,.5],[587,2.5,.5],[659,3,1],
+      [698,4,.5],[880,4.5,.5],[1047,5,.5],[880,5.5,.5],[784,6,.5],[698,6.5,.5],[784,7,1],
+      [880,8,.5],[1047,8.5,.5],[1175,9,.5],[1047,9.5,.5],[880,10,.5],[784,10.5,.5],[880,11,1],
+      [784,12,.5],[698,12.5,.5],[659,13,.5],[587,13.5,.5],[523,14,2],
+      [523,16,.5],[659,16.5,.5],[784,17,.5],[1047,17.5,.5],[988,18,1],[784,19,1],
+      [880,20,.5],[1047,20.5,.5],[1175,21,.5],[1319,21.5,.5],[1175,22,1],[1047,23,1],
+      [988,24,.5],[880,24.5,.5],[784,25,.5],[880,25.5,.5],[1047,26,1.5],[988,27.5,.5],
+      [880,28,.5],[784,28.5,.5],[659,29,.5],[587,29.5,.5],[523,30,2]
+    ],
+    chord:[
+      [[330,392,494],0,2],[[262,330,392],2,2],[[349,440,523],4,2],[[294,370,440],6,2],
+      [[330,392,494],8,2],[[392,494,587],10,2],[[349,440,523],12,2],[[392,494,587],14,2],
+      [[262,330,392],16,2],[[220,262,330],18,2],[[349,440,523],20,2],[[392,494,587],22,2],
+      [[330,392,494],24,2],[[349,440,523],26,2],[[392,494,587],28,2],[[262,330,392],30,2]
+    ],
+    bass:[
+      [165,0,.5],[165,.75,.25],[165,1,.5],[196,1.5,.5],[131,2,.5],[131,2.75,.25],[131,3,1],
+      [175,4,.5],[175,4.75,.25],[175,5,.5],[220,5.5,.5],[147,6,.5],[147,6.75,.25],[147,7,1],
+      [165,8,.5],[165,8.75,.25],[165,9,.5],[196,9.5,.5],[196,10,.5],[196,10.75,.25],[196,11,1],
+      [175,12,.5],[175,12.75,.25],[147,13,.5],[147,13.5,.5],[131,14,2],
+      [131,16,.5],[131,16.75,.25],[131,17,.5],[196,17.5,.5],[110,18,1],[98,19,1],
+      [175,20,.5],[175,20.75,.25],[175,21,.5],[220,21.5,.5],[196,22,1],[175,23,1],
+      [165,24,.5],[165,24.75,.25],[175,25,.5],[175,25.5,.5],[196,26,1],[196,27,1],
+      [220,28,.5],[196,28.5,.5],[165,29,.5],[147,29.5,.5],[131,30,2]
+    ]},
+
+  // 魔王：小調的緊張感，但保留華麗的高音琶音，不是單純的壓迫
+  boss:{bpm:146,beats:32,key:'minor',
+    mel:[
+      [440,0,1],[523,1,.5],[587,1.5,.5],[659,2,1],[587,3,1],
+      [523,4,.5],[587,4.5,.5],[659,5,1],[784,6,1],[659,7,1],
+      [698,8,1],[784,9,.5],[880,9.5,.5],[1047,10,1.5],[880,11.5,.5],
+      [784,12,1],[659,13,1],[587,14,2],
+      [880,16,.5],[1047,16.5,.5],[988,17,1],[880,18,1],[784,19,1],
+      [880,20,.5],[988,20.5,.5],[1047,21,1],[1175,22,1],[1047,23,1],
+      [988,24,1],[880,25,.5],[784,25.5,.5],[659,26,1.5],[587,27.5,.5],
+      [523,28,1],[587,29,1],[440,30,2]
+    ],
+    chord:[
+      [[220,262,330],0,4],[[175,220,262],4,4],[[196,233,294],8,4],[[165,208,247],12,4],
+      [[220,262,330],16,4],[[262,330,392],20,4],[[196,233,294],24,4],[[165,208,247],28,2],[[220,262,330],30,2]
+    ],
+    bass:[
+      [110,0,.5],[110,.5,.5],[110,1,.5],[110,1.5,.5],[110,2,.5],[110,2.5,.5],[131,3,1],
+      [87,4,.5],[87,4.5,.5],[87,5,.5],[87,5.5,.5],[87,6,.5],[87,6.5,.5],[110,7,1],
+      [98,8,.5],[98,8.5,.5],[98,9,.5],[98,9.5,.5],[98,10,.5],[98,10.5,.5],[117,11,1],
+      [82,12,.5],[82,12.5,.5],[82,13,.5],[82,13.5,.5],[110,14,2],
+      [110,16,.5],[110,16.5,.5],[110,17,.5],[110,17.5,.5],[110,18,1],[131,19,1],
+      [131,20,.5],[131,20.5,.5],[131,21,.5],[131,21.5,.5],[131,22,1],[147,23,1],
+      [98,24,.5],[98,24.5,.5],[98,25,.5],[98,25.5,.5],[98,26,1],[117,27,1],
+      [82,28,.5],[82,28.5,.5],[110,29,1],[110,30,2]
+    ]}
 };
+
 function startBGM(type){
   if(!sndOn)return;
   if(bgmType===type)return;
@@ -1582,40 +1667,114 @@ function startBGM(type){
   try{
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
     if(actx.state==='suspended')actx.resume();
+    buildBgmBus();
     bgmType=type;
     const tk=BGM_TRACKS[type]||BGM_TRACKS.hub;
-    const beat=60/tk.bpm, loopLen=tk.bars*2;
-    const voice=(freq,t,dur,wave,vol,detune)=>{
+    const beat=60/tk.bpm, loopBeats=tk.beats;
+
+    // 一個聲部：帶 ADSR 與可選的顫音，接到有殘響的匯流排
+    const voice=(freq,t,dur,wave,vol,opt={})=>{
       if(freq<=0)return;
-      const o=actx.createOscillator(),g=actx.createGain();
-      o.type=wave;o.frequency.setValueAtTime(freq,t);
-      if(detune)o.detune.setValueAtTime(detune,t);
-      g.gain.setValueAtTime(0,t);
-      g.gain.linearRampToValueAtTime(vol,t+0.015);
-      g.gain.setValueAtTime(vol,t+dur*0.7);
-      g.gain.exponentialRampToValueAtTime(0.001,t+dur*0.98);
-      o.connect(g);g.connect(actx.destination);
-      o.start(t);o.stop(t+dur);
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type=wave; o.frequency.setValueAtTime(freq,t);
+      if(opt.detune) o.detune.setValueAtTime(opt.detune,t);
+      const atk=opt.atk||0.012, rel=opt.rel||0.12;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol,t+atk);
+      g.gain.setValueAtTime(vol,t+Math.max(atk,dur-rel));
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      let node=o;
+      if(opt.filter){
+        const f=actx.createBiquadFilter();
+        f.type='lowpass'; f.frequency.setValueAtTime(opt.filter,t); f.Q.value=0.8;
+        o.connect(f); node=f;
+      }
+      node.connect(g); g.connect(bgmBus);
+      o.start(t); o.stop(t+dur+0.02);
       bgmNodes.push(o);
     };
-    const drum=(t,vol)=>{
-      const o=actx.createOscillator(),g=actx.createGain();
+
+    // 琶音鈴聲層：讓曲子聽起來明亮華麗，是「好聽」最關鍵的一層
+    const arp=(freq,t)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type='triangle'; o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.05,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
+      o.connect(g); g.connect(bgmBus);
+      o.start(t); o.stop(t+0.44);
+      bgmNodes.push(o);
+      // 疊一層高八度的泛音，triangle 波泛音太少會悶，加了才有鈴聲般的清亮感
+      const o2=actx.createOscillator(), g2=actx.createGain();
+      o2.type='sine'; o2.frequency.setValueAtTime(freq*2,t);
+      g2.gain.setValueAtTime(0.0001,t);
+      g2.gain.exponentialRampToValueAtTime(0.022,t+0.006);
+      g2.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
+      o2.connect(g2); g2.connect(bgmBus);
+      o2.start(t); o2.stop(t+0.28);
+      bgmNodes.push(o2);
+    };
+
+    const kick=(t,vol)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
       o.type='sine';
-      o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);
-      g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.14);
-      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.15);
-      bgmNodes.push(o);
+      o.frequency.setValueAtTime(150,t);
+      o.frequency.exponentialRampToValueAtTime(42,t+0.11);
+      g.gain.setValueAtTime(vol,t);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t+0.18); bgmNodes.push(o);
     };
+    // 小鼓與 hi-hat 用濾過的白噪音做，比單純的振盪器自然得多
+    const noiseHit=(t,vol,freq,dur,type)=>{
+      const len=Math.max(1,Math.floor(actx.sampleRate*dur));
+      const buf=actx.createBuffer(1,len,actx.sampleRate);
+      const d=buf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+      const src=actx.createBufferSource(); src.buffer=buf;
+      const f=actx.createBiquadFilter(); f.type=type; f.frequency.value=freq;
+      const g=actx.createGain(); g.gain.value=vol;
+      src.connect(f); f.connect(g); g.connect(bgmBus);
+      src.start(t); bgmNodes.push(src);
+    };
+
     const loopBGM=()=>{
       if(!sndOn||bgmType!==type)return;
-      const now=actx.currentTime+0.06;
+      const now=actx.currentTime+0.08;
+
+      // 旋律：主音 + 疊一層稍微失諧的同音，聲音會變厚、有合唱感
       tk.mel.forEach(([f,b,d])=>{
-        voice(f,now+b*beat,d*beat,tk.wave,0.055,0);
-        voice(f,now+b*beat,d*beat,'triangle',0.035,7);
+        voice(f,now+b*beat,d*beat,'triangle',0.085,{filter:3600,atk:0.015,rel:0.1});
+        voice(f,now+b*beat,d*beat,'square',  0.022,{detune:6,filter:2600,atk:0.02});
+        voice(f*2,now+b*beat,d*beat*0.55,'sine',0.03,{atk:0.01});   // 高八度泛音，增加亮度
       });
-      tk.bass.forEach(([f,b,d])=>voice(f,now+b*beat,d*beat,'triangle',0.085,0));
-      for(let b=0;b<loopLen;b++) drum(now+b*beat,b%2===0?0.18:0.09);
-      bgmTimer=setTimeout(loopBGM,loopLen*beat*1000-80);
+
+      // 和弦襯底 + 琶音
+      tk.chord.forEach(([notes,b,d])=>{
+        notes.forEach(n=>voice(n,now+b*beat,d*beat,'triangle',0.022,{atk:0.08,rel:0.3,filter:2600}));
+        const steps=Math.round(d*2);                      // 每半拍一個琶音音
+        for(let i=0;i<steps;i++){
+          const n=notes[i%notes.length]*2;                // 高八度，像鈴聲
+          arp(n,now+(b+i*0.5)*beat);
+        }
+      });
+
+      tk.bass.forEach(([f,b,d])=>voice(f,now+b*beat,d*beat,'triangle',0.082,{filter:900,atk:0.01,rel:0.08}));
+
+      // 鼓組：大鼓踩 1、3 拍，小鼓回應 2、4 拍，hi-hat 走八分音符撐住律動
+      for(let b=0;b<loopBeats;b++){
+        const inBar=b%4;
+        if(inBar===0) kick(now+b*beat,0.17);
+        else if(inBar===2) kick(now+b*beat,0.12);
+        if(inBar===1||inBar===3) noiseHit(now+b*beat,0.08,2200,0.13,'bandpass');
+        noiseHit(now+b*beat,0.04,9500,0.04,'highpass');
+        noiseHit(now+(b+0.5)*beat,0.026,9500,0.035,'highpass');
+      }
+      // 每段結尾補一次過門，讓循環接起來不會太突兀
+      noiseHit(now+(loopBeats-0.5)*beat,0.05,1500,0.1,'bandpass');
+      noiseHit(now+(loopBeats-0.25)*beat,0.06,1700,0.1,'bandpass');
+
+      bgmTimer=setTimeout(loopBGM,loopBeats*beat*1000-90);
     };
     loopBGM();
   }catch(e){}
@@ -5924,6 +6083,7 @@ function openRealm(rm){
   curSubIdx=0;
   if(isGraded(rm)) curGradeLv=REALM_CFG[rm].subs[0].grades[0].lv;
   document.body.classList.remove('boss-mode');
+  startBGM('hub');   // 離開關卡回到地圖，音樂要跟著放鬆下來（否則魔王曲會一直緊繃地放著）
   document.getElementById('map-realm-title').innerText=REALM_CFG[rm].title;
   renderSubTabs();
   renderGradePills();
@@ -6151,8 +6311,10 @@ function startStage(idx){
   clearInterval(tmr);
   tmr=setInterval(()=>{sec++;let m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');document.getElementById('td').innerText=`${m}:${s}`;},1000);
 
+  // 進關卡就把背景音樂換成節奏快的戰鬥曲；魔王關再換成更緊繃的那首
+  // （boss 曲由 boss_enter 這個進場音效接手啟動）
   if(st.isBoss){document.body.classList.add('boss-mode');playTone('boss_enter');}
-  else{document.body.classList.remove('boss-mode');}
+  else{document.body.classList.remove('boss-mode');startBGM('battle');}
 
   document.getElementById('battle-hero-svg').innerHTML=renderHero(rpgSave.hero,0.62);
   document.getElementById('battle-hero-name').innerText=rpgSave.hero.name;
