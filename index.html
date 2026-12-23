@@ -11,8 +11,10 @@ body.mobile-mode .box { padding: 14px 12px; border-radius: 16px; border-width: 2
 body.mobile-mode .rpg-hud { padding: 8px 10px; gap: 8px; }
 body.mobile-mode .hero-name { font-size: 15px; }
 body.mobile-mode .exp-bar { width: 100px; }
-body.mobile-mode .hud-stats { width: 100%; justify-content: space-between; gap: 5px; }
-body.mobile-mode .bg, body.mobile-mode .btn-top { padding: 6px 8px; font-size: 12px; flex: 1; text-align: center; }
+body.mobile-mode .hud-stats { width: 100%; justify-content: center; gap: 5px; flex-wrap: wrap; }
+/* 不要用 flex:1 平分寬度，否則元素一多就會被擠到文字換行；
+   改成依內容決定寬度、整排自然折行，每個按鈕才完整好按 */
+body.mobile-mode .bg, body.mobile-mode .btn-top { padding: 6px 9px; font-size: 12px; flex: 0 0 auto; white-space: nowrap; text-align: center; }
 
 /* 首頁捏臉與大廳改為手機直立單欄 */
 body.mobile-mode .game-logo { font-size: 23px; }
@@ -65,6 +67,15 @@ body.boss-mode .box{border-color:#EF4444;box-shadow:0 0 45px rgba(239,68,68,.5)}
 .btn-top.on{background:#065F46;color:#6EE7B7;border-color:#10B981}
 
 /* 1. 首頁：勇者創建捏臉畫面 */
+/* 背景音樂音量控制 */
+.vol-box{display:flex;align-items:center;gap:6px;background:#1E293B;border:2px solid #334155;
+  border-radius:9px;padding:3px 9px}
+.vol-ico{font-size:13px;line-height:1}
+.vol-box input[type=range]{width:78px;height:4px;accent-color:#FBBF24;cursor:pointer;margin:0}
+#vol-lbl{font-size:11px;color:#94A3B8;min-width:20px;text-align:right}
+body.mobile-mode .vol-box{padding:3px 7px;gap:4px}
+body.mobile-mode .vol-box input[type=range]{width:62px}
+
 #create-view{text-align:center;padding:6px 0}
 .pick-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
 .pick-btn{background:#1E293B;border:2px solid #334155;border-radius:9px;padding:4px 7px;cursor:pointer;
@@ -312,6 +323,11 @@ body.boss-mode .ct{background:#DC2626}
       <button class="btn-top" style="background:#6D28D9;border-color:#A78BFA" onclick="openJobChange()">🎖️ 轉職</button>
       <button class="btn-top" style="background:#1D4ED8;border-color:#60A5FA" onclick="backupSave()">💾 存檔備份</button>
       <button id="snd-btn" class="btn-top on" onclick="toggleSnd()">🔊 音效: 開</button>
+      <div class="vol-box" title="背景音樂音量">
+        <span class="vol-ico">🎵</span>
+        <input type="range" id="vol-bgm" min="0" max="100" value="70" oninput="setBgmVolume(this.value)">
+        <span id="vol-lbl">70</span>
+      </div>
     </div>
 
 
@@ -1542,6 +1558,25 @@ function speakNow(){speakText(curVoiceText);}
 // 而不是靠加大音量或用尖銳的方波硬催。
 let bgmGain=null, bgmNodes=[], bgmType='', bgmTimer=null;
 let bgmBus=null, bgmVerb=null;
+let bgmVolume=0.7;              // 使用者在 HUD 上調的音量（0～1）
+
+// 每首曲子的相對音量。練習曲要壓得比其他首低，
+// 因為它是在小朋友算題目、想答案的時候一直放著的。
+const BGM_LEVEL={hub:1, study:0.55, battle:0.95, boss:1};
+
+function applyBgmVolume(){
+  if(!bgmBus) return;
+  const lv=BGM_LEVEL[bgmType]!==undefined?BGM_LEVEL[bgmType]:1;
+  bgmBus.gain.value=0.9*bgmVolume*lv;
+}
+function setBgmVolume(v){
+  bgmVolume=Math.min(1,Math.max(0,Number(v)/100));
+  const lbl=document.getElementById('vol-lbl');
+  if(lbl) lbl.innerText=Math.round(bgmVolume*100);
+  applyBgmVolume();
+  rpgSave.bgmVol=Math.round(bgmVolume*100);
+  try{ localStorage.setItem('knowledge_rpg_v1',JSON.stringify(rpgSave)); }catch(e){}
+}
 
 function stopBGM(){
   if(bgmTimer){clearTimeout(bgmTimer);bgmTimer=null;}
@@ -1694,6 +1729,7 @@ function startBGM(type){
     if(actx.state==='suspended')actx.resume();
     buildBgmBus();
     bgmType=type;
+    applyBgmVolume();      // 不同曲子有各自的音量基準，切歌時要重新套用
     const tk=BGM_TRACKS[type]||BGM_TRACKS.hub;
     const beat=60/tk.bpm, loopBeats=tk.beats;
 
@@ -4465,6 +4501,14 @@ async function initAndLoadRPG(){
   if(loaded && loaded.hero){
     rpgSave=loaded;
     showAutoSaveToast('📂 已自動載入上次勇者紀錄');
+  }
+  // 把上次調好的音量接回滑桿
+  if(rpgSave.bgmVol!==undefined){
+    bgmVolume=Math.min(1,Math.max(0,rpgSave.bgmVol/100));
+    const sl=document.getElementById('vol-bgm'), lb=document.getElementById('vol-lbl');
+    if(sl) sl.value=rpgSave.bgmVol;
+    if(lb) lb.innerText=rpgSave.bgmVol;
+    applyBgmVolume();
   }
 
   if(rpgSave.created) showHub();
