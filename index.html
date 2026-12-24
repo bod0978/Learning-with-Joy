@@ -148,6 +148,50 @@ input[type="range"]{width:100%;accent-color:#F59E0B;cursor:pointer}
   .realm-card.manual{animation:none;box-shadow:0 0 20px rgba(253,224,71,.6)}
   .realm-card.manual::after{display:none}
 }
+/* 休息區的小遊戲清單：手機兩欄並排，之後遊戲變多也不用一直滑 */
+.rest-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){ .rest-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))} }
+.rest-card{background:#1E293B;border:2px solid #475569;border-radius:14px;
+           padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.rest-card.own{border-color:#EA580C}
+.rest-card.soon{border-color:#334155}
+.rest-card .ic{font-size:30px;line-height:1.1}
+.rest-card .nm{font-size:14px;font-weight:900;color:#FED7AA}
+.rest-card .ds{font-size:11px;color:#94A3B8;line-height:1.5;flex:1}
+.rest-card .btn-top{width:100%;margin-top:2px;font-size:11.5px;padding:5px 4px}
+@media(max-width:420px){
+  .rest-card .ic{font-size:26px}
+  .rest-card .nm{font-size:13px}
+  .rest-card .ds{font-size:10.5px;line-height:1.45}
+}
+.realm-card.rest{
+  border-color:#FB923C;
+  background:linear-gradient(140deg,#4A1403,#7C2D12 35%,#C2410C 55%,#4A1403);
+  background-size:220% 220%;
+  animation:restShine 4s ease-in-out infinite, restGlow 2.2s ease-in-out infinite;
+  position:relative;overflow:hidden
+}
+@keyframes restShine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes restGlow{
+  0%,100%{box-shadow:0 0 12px rgba(251,146,60,.45),0 0 28px rgba(234,88,12,.25),inset 0 0 14px rgba(251,146,60,.12)}
+  50%{box-shadow:0 0 24px rgba(251,146,60,.85),0 0 52px rgba(234,88,12,.5),inset 0 0 22px rgba(251,146,60,.25)}
+}
+.realm-card.rest::after{
+  content:'';position:absolute;top:-60%;left:-80%;width:45%;height:220%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);
+  transform:rotate(18deg);animation:restSweep 3.4s ease-in-out infinite;pointer-events:none
+}
+@keyframes restSweep{0%{left:-80%}55%,100%{left:150%}}
+.realm-card.rest .rm-name{color:#FFEDD5;text-shadow:0 0 10px rgba(251,146,60,.9),0 1px 2px #431407}
+.realm-card.rest .rm-desc{color:#FED7AA}
+.realm-card.rest .rm-icon{filter:drop-shadow(0 0 8px rgba(251,146,60,.95))}
+.realm-card.rest:hover{border-color:#FDBA74;transform:translateY(-6px) scale(1.03)}
+.realm-card.rest.used{filter:grayscale(.8) brightness(.6);animation:none}
+.realm-card.rest.used::after{display:none}
+@media(prefers-reduced-motion:reduce){
+  .realm-card.rest{animation:none;box-shadow:0 0 20px rgba(251,146,60,.6)}
+  .realm-card.rest::after{display:none}
+}
 .realm-card.shop{border-color:#A3E635;background:linear-gradient(160deg,#14240A,#0F172A)}
 .realm-card.shop:hover{border-color:#BEF264;box-shadow:0 10px 25px rgba(163,230,53,.28)}
 .rm-icon{font-size:40px;margin-bottom:6px;line-height:1}
@@ -526,6 +570,7 @@ body.boss-mode .ct{background:#DC2626}
 
 <!-- 外掛題庫（純觀念題），必須在主程式之前載入 -->
 <script src="qbank-extra.js"></script>
+<script src="qbank-earthsci.js"></script>
 <script>
 const r=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pk=a=>a[r(0,a.length-1)];
@@ -4403,11 +4448,414 @@ function enterHub(){
 
 
 function switchView(vid){
-  ['create-view','shop-view','hub-view','manual-view','map-view','play-view','res-view'].forEach(id=>{
+  ['create-view','shop-view','hub-view','manual-view','map-view','play-view','res-view','rest-view'].forEach(id=>{
     const el=document.getElementById(id);
     if(el) el.style.display=(id===vid)?'block':'none';
   });
 }
+
+// ================= 勇者休息區（小遊戲 + 防沉迷）=================
+// 用榮譽分解鎖小遊戲，解鎖之後可以一直玩。
+// 防沉迷：每天總共 15 分鐘，玩滿 10 分鐘跳提醒，15 分鐘強制退回大廳並鎖到隔天。
+// ⚠️ 封關測試中。REST_LOCKED 設成 false 就會恢復正常：可以用榮譽分解鎖、而且會計時。
+//    測試期間要自己玩，直接開 minigames/ 底下的 html 就好。
+const REST_LOCKED=true;
+const REST_GAMES=[
+  {id:'guild',    icon:'🏰', name:'團長給任務',   price:100, file:'minigames/guild.html',
+   desc:'委託人會走進公會排隊，把任務派給對的冒險者。慢節奏，適合放空。'},
+  {id:'breakout', icon:'🧱', name:'放空你免談',   price:300, file:'minigames/breakout.html',
+   desc:'經典打磚塊，但球會越來越快，磚牆還會一直往下壓。撐到最後就是贏。'},
+  {id:'cafe',     icon:'☕', name:'叫我星巴巴',   price:800, file:'minigames/cafe.html',
+   desc:'你是吧檯店員。客人上門點咖啡、蛋糕、漢堡，做好端出去。'},
+  {id:'balloon',  icon:'🎈', name:'射氣球',       price:300, file:'minigames/balloon.html', soon:true,
+   desc:'氣球從下方飄上來，點掉它們。越到後面越快越多。'},
+];
+// 進遊戲區的門檻：最新那一段練習要連續滿 30 分鐘。
+// 答題畫面會一段一段記成 {start, end}；離開超過 SESSION_GAP 才算新的一段，
+// 所以中間回地圖挑下一關、看一下武功秘笈都還算在同一段裡。
+// 遊玩時間的規則
+//   連續練滿 30 分鐘   → 給 15 分鐘（比例就是練 10 分換 5 分）
+//   之後每多練 10 分鐘 → 再加 5 分鐘（一定要真的在答題，閒著不算）
+//   手上最多存 15 分鐘
+//   時間用完又不繼續練 → 罰停 2 小時，滿 2 小時才補回 15 分鐘。
+//   （用意是不能「跑去別的地方玩一下再回來接著玩」，要嘛繼續學，要嘛等滿兩小時）
+//   從來沒練滿過 30 分鐘的人不會拿到這個補回，一定要先練。
+const STUDY_NEED_SEC = 30*60;        // 開門門檻
+const GRANT_FIRST    = 15*60;        // 開門送多少
+const STUDY_STEP_SEC = 10*60;        // 之後每多練這麼久
+const GRANT_STEP     =  5*60;        // 就再加這麼多
+const BALANCE_MAX    = 15*60;        // 手上最多存這麼多
+const PENALTY_MS     = 2*60*60*1000; // 時間用完又沒練習，要罰停這麼久
+const SESSION_GAP_MS = 3*60*1000;    // 隔超過三分鐘就算新的一段練習
+const SESSION_KEEP   = 60;           // 最多保留幾段紀錄
+const REST_WARN_SEC  = 5*60;         // 剩 5 分鐘跳提醒
+const REST_MAX_SEC   = BALANCE_MAX;  // 舊名字，其他地方還在用
+let restTimer=null, restWarned=false;
+
+// ── 練習區間 ──────────────────────────────────
+// rpgSave.sessions = [{start, end}]，兩個都是毫秒時間戳。
+// 這份格式之後要整包送進資料庫也不用再轉。
+function ensureStudyData(){
+  if(!Array.isArray(rpgSave.sessions)) rpgSave.sessions=[];
+}
+// 答題畫面每過一秒呼叫一次：接續上一段，或開新的一段
+function addStudySecond(){
+  ensureStudyData();
+  touchApp();
+  const now=Date.now(), arr=rpgSave.sessions;
+  const last=arr[arr.length-1];
+  if(last && now - last.end <= SESSION_GAP_MS && now >= last.end){
+    last.end = now;                       // 還是同一段
+  } else {
+    arr.push({ start:now, end:now });     // 隔太久，開新的一段
+    if(arr.length > SESSION_KEEP) arr.splice(0, arr.length - SESSION_KEEP);
+  }
+  if(Math.floor(now/1000) % 15 === 0){ try{ saveRPG(); }catch(e){} }
+}
+// 最新那一段練習持續了幾秒
+function latestStudySec(){
+  ensureStudyData();
+  const last=rpgSave.sessions[rpgSave.sessions.length-1];
+  if(!last) return 0;
+  // 太久以前的那一段不算，要當天的
+  const d=new Date(last.end);
+  const today=restToday();
+  if(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() !== today) return 0;
+  return Math.max(0, Math.floor((last.end - last.start)/1000));
+}
+// 今天的每一段練習
+function todaySessions(){
+  ensureStudyData();
+  const today = restToday();
+  return rpgSave.sessions.filter(x=>{
+    const d = new Date(x.end);
+    return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() === today;
+  });
+}
+// 今天最長的那一段練了幾秒（用來判斷門檻）
+function longestStudySec(){
+  return todaySessions().reduce((m,x)=>Math.max(m, Math.floor((x.end-x.start)/1000)), 0);
+}
+// 今天練習總共幾秒（用來算增量）
+function studyTotalSec(){
+  return todaySessions().reduce((n,x)=>n + Math.floor((x.end-x.start)/1000), 0);
+}
+// 門檻：今天只要有「任何一段」連續練滿 30 分鐘，門就算開了。
+// 開過之後玩一玩再回來練，不用再從 30 分鐘重來。
+function studyPassed(){ return longestStudySec() >= STUDY_NEED_SEC; }
+
+// 今天練習換到幾秒的遊玩時間
+function studyGrantSec(){
+  if(!studyPassed()) return 0;
+  const total = studyTotalSec();
+  return GRANT_FIRST + Math.floor((total - STUDY_NEED_SEC) / STUDY_STEP_SEC) * GRANT_STEP;
+}
+// 還要再練幾秒才會多 5 分鐘
+function nextGrantInSec(){
+  if(!studyPassed()) return Math.max(0, STUDY_NEED_SEC - latestStudySec());
+  const total = studyTotalSec();
+  return STUDY_STEP_SEC - ((total - STUDY_NEED_SEC) % STUDY_STEP_SEC);
+}
+
+// 每次碰到 app 都呼叫：記時間，並處理罰停。
+// 罰停只對「今天已經練滿過 30 分鐘、而且把時間用完了」的人生效。
+function touchApp(){
+  ensureRestData();
+  const now = Date.now(), r = rpgSave.rest;
+  r.seenAt = now;
+
+  const bal = studyGrantSec() + (r.bonus || 0) - r.used;
+  if(bal > 0){
+    r.outAt = 0;                       // 還有時間可以玩，沒在罰停
+  } else if(r.used > 0 && !r.outAt){
+    r.outAt = now;                     // 剛用完，從現在開始算罰停。
+                                       // 只要回去練到下一個 10 分鐘，bal 就會變正、罰停自動解除。
+  } else if(r.outAt && r.used > 0 && now - r.outAt >= PENALTY_MS){
+    r.bonus = (r.bonus || 0) + BALANCE_MAX;   // 罰滿了，補回 15 分鐘
+    r.outAt = 0;
+  }
+}
+// 罰停還剩幾秒
+function penaltyLeftSec(){
+  ensureRestData();
+  const r = rpgSave.rest;
+  if(!r.outAt) return 0;
+  return Math.max(0, Math.ceil((PENALTY_MS - (Date.now() - r.outAt)) / 1000));
+}
+
+function restToday(){
+  const d=new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+// 休息區的紀錄。除了今天用掉幾秒，另外存三個時間戳：
+//   firstAt 今天第一次玩是什麼時候
+//   lastAt  最後一次玩是什麼時候
+//   everAt  這個存檔有史以來第一次玩是什麼時候
+// 之後要把紀錄同步到後端或資料庫，直接送這包就好。
+function ensureRestData(){
+  if(!Array.isArray(rpgSave.restOwned)) rpgSave.restOwned=[];
+  const today=restToday(), now=Date.now();
+  if(!rpgSave.rest){
+    rpgSave.rest={day:today,used:0,firstAt:0,lastAt:0,everAt:0};
+    return;
+  }
+  const r=rpgSave.rest;
+  if(r.firstAt===undefined) r.firstAt=0;
+  if(r.lastAt===undefined)  r.lastAt=0;
+  if(r.everAt===undefined)  r.everAt=0;
+  if(r.seenAt===undefined)  r.seenAt=0;
+  if(r.bonus===undefined)   r.bonus=0;   // 罰停滿了補回的秒數
+  if(r.outAt===undefined)   r.outAt=0;   // 什麼時候用完的（罰停起算）
+  if(r.day!==today){
+    // 只有「現在真的比最後一次玩還晚」才算新的一天。
+    // 把系統時間調回昨天想重置的話，這裡會擋下來。
+    if(now >= (r.lastAt||0)){
+      r.day=today; r.used=0; r.firstAt=0; r.lastAt=0; r.bonus=0; r.outAt=0;
+    }
+  }
+}
+// 手上還剩幾秒＝（練習換到的 ＋ 閒置補滿的）− 用掉的，最多 15 分鐘
+function restLeftSec(){
+  ensureRestData();
+  const bal = studyGrantSec() + (rpgSave.rest.bonus||0) - rpgSave.rest.used;
+  return Math.max(0, Math.min(BALANCE_MAX, bal));
+}
+// 還差幾秒才第一次開門
+function studyNeededSec(){
+  return Math.max(0, STUDY_NEED_SEC - latestStudySec());
+}
+function restTagText(){
+  if(REST_LOCKED) return '🚧 封關測試中';
+  const left=restLeftSec();
+  if(left>0) return '🎉 可以玩 '+Math.ceil(left/60)+' 分鐘，去吧！';
+  if(!studyPassed()){
+    const n=Math.ceil(studyNeededSec()/60);
+    return '💪 連續練 '+n+' 分鐘就開門，加油！';
+  }
+  // 門開過了就以「再練幾分鐘」為主，罰停只是備註——繼續學永遠比乾等快
+  const pen=penaltyLeftSec();
+  const n=Math.ceil(nextGrantInSec()/60);
+  const more='💪 再練 '+n+' 分鐘就多 '+(GRANT_STEP/60)+' 分鐘，你好棒！';
+  return pen>0 ? more+'（或休息 '+Math.ceil(pen/60)+' 分）' : more;
+}
+
+function ensureRestDOM(){
+  if(document.getElementById('rest-view')) return;
+  const box=document.querySelector('.box');
+  const div=document.createElement('div');
+  div.id='rest-view';
+  div.style.cssText='display:none';
+  div.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">'
+    +'<button class="btn-top" onclick="closeRest()">⬅️ 返回王國大廳</button>'
+    +'<div style="font-size:20px;font-weight:900;color:#FB923C">🎮 勇者休息區</div>'
+    +'<div class="bg" style="border-color:#EA580C;color:#FED7AA"><span id="rest-left">00:00</span><span id="rest-earn" style="opacity:.75"></span></div>'
+    +'</div>'
+    +'<div id="rest-list" class="rest-grid"></div>'
+    +'<div id="rest-play" style="display:none">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
+    +'<button class="btn-top" onclick="backToRestList()">⬅️ 選別的遊戲</button>'
+    +'<div id="rest-now" style="font-size:15px;font-weight:800;color:#FB923C"></div>'
+    +'</div>'
+    +'<iframe id="rest-frame" style="width:100%;height:min(72vh,660px);border:2px solid #EA580C;border-radius:14px;background:#eef1f5" title="小遊戲"></iframe>'
+    +'</div>';
+  box.appendChild(div);
+}
+
+function openRest(){
+  ensureRestData();
+  ensureRestDOM();
+  if(!REST_LOCKED && restLeftSec()<=0){
+    const pen=penaltyLeftSec();
+    if(!studyPassed()){
+      const done=Math.floor(latestStudySec()/60), left2=Math.ceil(studyNeededSec()/60);
+      alert('💪 快到了！再 '+left2+' 分鐘就開門\n\n'
+          + '你這一輪已經練了 '+done+' 分鐘，很厲害！\n'
+          + '連續練滿 '+(STUDY_NEED_SEC/60)+' 分鐘就可以玩 '+(GRANT_FIRST/60)+' 分鐘。\n\n'
+          + '（中間休息超過 3 分鐘會重新算喔，撐一下！）');
+    } else {
+      const n=Math.ceil(nextGrantInSec()/60);
+      alert('⏳ 這輪的時間用完囉！\n\n'
+          + '不過沒關係——再練 '+n+' 分鐘就能多玩 '+(GRANT_STEP/60)+' 分鐘。\n'
+          + '你已經很棒了，再衝一下！'
+          + (pen>0 ? '\n\n（不想練的話，休息 '+Math.ceil(pen/60)+' 分鐘也會回來）' : ''));
+    }
+    return;
+  }
+  clearInterval(tmr);
+  document.body.classList.remove('boss-mode');
+  backToRestList();
+  renderRestList();
+  switchView('rest-view');
+  showRestLeft();            // 只顯示剩多少，還在挑遊戲不計時
+}
+
+// 把剩餘時間寫到畫面上（不動計時器）
+function showRestLeft(){
+  const lbl=document.getElementById('rest-left');
+  if(!lbl) return;
+  const earn=document.getElementById('rest-earn');
+  if(REST_LOCKED){
+    lbl.innerText='🚧 測試中・不計時';
+    if(earn) earn.innerText='';
+    return;
+  }
+  const left=restLeftSec();
+  lbl.innerText='⏳ 剩 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  if(earn) earn.innerText='　💪 再練 '+Math.ceil(nextGrantInSec()/60)
+    +' 分鐘就多 '+(GRANT_STEP/60)+' 分鐘';
+}
+
+function renderRestList(){
+  ensureRestData();
+  const el=document.getElementById('rest-list');
+  el.innerHTML=REST_GAMES.map(g=>{
+    const own=g.price===0||rpgSave.restOwned.indexOf(g.id)>=0;
+    const btn=g.soon
+      ? '<button class="btn-top" disabled style="opacity:.45">🚧 還在做</button>'
+      : REST_LOCKED
+      ? '<button class="btn-top" style="border-color:#F59E0B;color:#FDE047" onclick="lockedRest(\''+g.id+'\')">🚧 測試中・試玩</button>'
+      : own
+      ? '<button class="btn-top" style="border-color:#22C55E;color:#BBF7D0" onclick="playRest(\''+g.id+'\')">▶️ 開始玩</button>'
+      : '<button class="btn-top" style="border-color:#F59E0B;color:#FDE047" onclick="buyRest(\''+g.id+'\')">💰 '+g.price+' 榮譽分解鎖</button>';
+    return '<div class="rest-card'+(g.soon?' soon':(own?' own':''))+'">'
+      +'<div class="ic">'+g.icon+'</div>'
+      +'<div class="nm">'+g.name+'</div>'
+      +'<div class="ds">'+g.desc+'</div>'
+      +btn+'</div>';
+  }).join('');
+}
+
+// 封關測試期間點遊戲會跳這個
+function lockedRest(id){
+  const g=REST_GAMES.find(x=>x.id===id);
+  if(!g) return;
+  // 測試期間不管制，先告知未來的規則，按確定就直接進去玩
+  alert('🚧 封關測試中，先玩玩看！\n\n'
+      +'「'+g.name+'」正式啟航需要　💰 '+g.price+' 榮譽分\n\n'
+      +'⏳ 到時候總遊玩時間 15 分鐘，不可沉迷\n\n'
+      +'（測試期間不限時、不扣榮譽分）');
+  playRest(id);
+}
+
+function buyRest(id){
+  ensureRestData();
+  const g=REST_GAMES.find(x=>x.id===id);
+  if(!g) return;
+  if(rpgSave.score<g.price){
+    alert('💰 榮譽分不足喔！還差 '+(g.price-rpgSave.score)+' 分，\n先去闖關賺榮譽分吧。');
+    return;
+  }
+  rpgSave.score-=g.price;
+  rpgSave.restOwned.push(g.id);
+  playTone('win');
+  saveRPG();
+  updateHUD();
+  renderRestList();
+}
+
+function playRest(id){
+  const g=REST_GAMES.find(x=>x.id===id);
+  if(!g) return;
+  if(!REST_LOCKED && restLeftSec()<=0) return endRest(true);   // 測試期間不管制
+  document.getElementById('rest-list').style.display='none';
+  document.getElementById('rest-play').style.display='block';
+  document.getElementById('rest-now').innerText=g.icon+' '+g.name;
+  document.getElementById('rest-frame').src=g.file;
+  if(!REST_LOCKED) startRestClock();   // 封關測試期間先不計時
+}
+
+function backToRestList(){
+  stopRestClock();           // 回到清單就停錶，挑遊戲的時間不算
+  const play=document.getElementById('rest-play');
+  if(!play) return;
+  play.style.display='none';
+  const f=document.getElementById('rest-frame');
+  if(f) f.src='about:blank';          // 停掉上一款的計時器與音效
+  const list=document.getElementById('rest-list');
+  if(list) list.style.display='grid';
+}
+
+// 每秒累加今天已經玩掉的時間
+function startRestClock(){
+  ensureRestData();
+  const now=Date.now(), r=rpgSave.rest;
+  if(!r.everAt)  r.everAt=now;      // 這個存檔第一次玩小遊戲
+  if(!r.firstAt) r.firstAt=now;     // 今天第一次玩
+  r.lastAt=now;
+  saveRPG();
+  restWarned = r.used >= REST_WARN_SEC;   // 同一天提醒過就不再跳
+  clearInterval(restTimer);
+  restTimer=setInterval(()=>{
+    ensureRestData();
+    rpgSave.rest.used++;
+    rpgSave.rest.lastAt=Date.now();
+    touchApp();                      // 順便更新罰停狀態
+    const left=restLeftSec();
+    const lbl=document.getElementById('rest-left');
+    if(lbl) lbl.innerText=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+    if(rpgSave.rest.used%15===0) saveRPG();
+    if(!restWarned && restLeftSec()<=REST_WARN_SEC){
+      restWarned=true;
+      saveRPG();
+      alert('⏰ 還剩 '+Math.ceil(restLeftSec()/60)+' 分鐘！\n\n'
+          + '玩完回去再練 '+(STUDY_STEP_SEC/60)+' 分鐘，\n'
+          + '馬上又能多玩 '+(GRANT_STEP/60)+' 分鐘，加油！');
+    }
+    if(left<=0) endRest(true);
+  },1000);
+}
+
+// 把休息區的紀錄整理成一包，之後要同步到後端／資料庫就送這個
+function restRecord(){
+  ensureRestData();
+  ensureStudyData();
+  const r=rpgSave.rest, fmt=t=>t?new Date(t).toLocaleString('zh-TW'):'（還沒玩過）';
+  return {
+    日期: r.day,
+    今天已玩秒數: r.used,
+    今天還剩秒數: restLeftSec(),
+    今天第一次玩: fmt(r.firstAt),
+    最後一次玩:   fmt(r.lastAt),
+    有史以來第一次玩: fmt(r.everAt),
+    已解鎖: rpgSave.restOwned.slice(),
+    最新一段練了幾秒: latestStudySec(),
+    今天最長一段: longestStudySec(),
+    今天練習總秒數: studyTotalSec(),
+    門檻過了沒: studyPassed(),
+    練習換到幾秒: studyGrantSec(),
+    罰停補回的秒數: rpgSave.rest.bonus||0,
+    罰停還剩幾秒: penaltyLeftSec(),
+    再練幾秒多五分: nextGrantInSec(),
+    最後一次碰app: fmt(rpgSave.rest.seenAt),
+    練習區間: rpgSave.sessions.slice(-5).map(x=>({
+      開始: fmt(x.start), 結束: fmt(x.end),
+      持續秒數: Math.floor((x.end-x.start)/1000)
+    })),
+    原始值: { firstAt:r.firstAt, lastAt:r.lastAt, everAt:r.everAt,
+              sessions: rpgSave.sessions.slice(-5) },
+  };
+}
+
+function stopRestClock(){
+  if(!restTimer) return;
+  clearInterval(restTimer);
+  restTimer=null;
+  ensureRestData();
+  rpgSave.rest.lastAt=Date.now();
+  saveRPG();
+  showRestLeft();
+}
+
+function endRest(forced){
+  stopRestClock();
+  backToRestList();
+  showHub();
+  if(forced) setTimeout(()=>alert('⏰ 時間到囉，辛苦了！\n\n'
+      + '回去再練 '+(STUDY_STEP_SEC/60)+' 分鐘，\n'
+      + '就能再多玩 '+(GRANT_STEP/60)+' 分鐘，你可以的！'),80);
+}
+
+function closeRest(){ endRest(false); }
 
 // ================= 榮譽分裝備商店系統 (含自動防呆建立畫面) =================
 const SHOP_ITEMS=[
@@ -4569,18 +5017,19 @@ const HUB_CARDS=[
   {rm:'life',  icon:'🌟', name:'素養殿堂',    desc:'公民法律、理財、資訊、健康<br>108 課綱素養導向'},
   {rm:'manual',icon:'📜', name:'武功秘笈',    desc:'重點摘要速查<br>公式、元素表、文學、生活用語', special:'manual'},
   {rm:'shop',  icon:'🏪', name:'勇者裝備店',  desc:'武器、頭飾、披風、坐騎<br>用榮譽分強化你的勇者', special:'shop'},
+  {rm:'rest',  icon:'🎮', name:'勇者休息區',  desc:'寫累了就來這裡喘口氣<br>用榮譽分解鎖小遊戲', special:'rest'},
   {rm:'hell',  icon:'🔥', name:'地獄試煉場',  desc:'全科混合惡魔題・最高難度<br>明星考題、模擬考、跨科統整', special:'hell'}
 ];
 // 版本號：改版後請一併更新這裡的日期，手機上才看得出裝到的是哪一版
-const APP_VERSION='v1.6.20261224';
+const APP_VERSION='v1.7.1798041600';
 const HUB_HTML=`<div class="hub-title">🏰 選擇你要挑戰的知識王國</div>
     <div style="font-size:14px;color:#94A3B8;margin-bottom:4px">每個王國都有獨立的年級／科目分類，關卡數依題庫深度而定，打贏可獲得經驗值升級！</div>
     <div class="realm-grid">`+
     HUB_CARDS.map(c=>{
-      const click=c.special==='manual'?"openManual()":(c.special==='shop'?"openShop()":`openRealm('${c.rm}')`);
-      const extra=c.special==='hell'?' hell':(c.special==='manual'?' manual':(c.special==='shop'?' shop':''));
-      const stat=(c.special==='manual'||c.special==='shop')?'':`<div class="rm-stat" id="rm-stat-${c.rm}">已獲得 0 ⭐</div>`;
-      const sub=c.special==='manual'?'<div class="rm-stat manual-tag">📘 隨時翻閱</div>':(c.special==='shop'?'<div class="rm-stat shop-tag">💰 消費榮譽分</div>':'');
+      const click=c.special==='manual'?"openManual()":(c.special==='shop'?"openShop()":(c.special==='rest'?"openRest()":`openRealm('${c.rm}')`));
+      const extra=c.special==='hell'?' hell':(c.special==='manual'?' manual':(c.special==='shop'?' shop':(c.special==='rest'?' rest':'')));
+      const stat=(c.special==='manual'||c.special==='shop'||c.special==='rest')?'':`<div class="rm-stat" id="rm-stat-${c.rm}">已獲得 0 ⭐</div>`;
+      const sub=c.special==='manual'?'<div class="rm-stat manual-tag">📘 隨時翻閱</div>':(c.special==='shop'?'<div class="rm-stat shop-tag">💰 消費榮譽分</div>':(c.special==='rest'?'<div class="rm-stat" id="rest-tag">⏳ 今天還能玩 15 分鐘</div>':''));
       return `<div class="realm-card${extra}" onclick="${click}"><div class="rm-icon">${c.icon}</div><div class="rm-name">${c.name}</div><div class="rm-desc">${c.desc}</div>${stat}${sub}</div>`;
     }).join('')+
     `</div><div class="app-ver">${APP_VERSION}</div>`;
@@ -4592,6 +5041,13 @@ function showHub(){
   document.getElementById('rpg-hud').style.display='flex';
   document.getElementById('hub-view').innerHTML=HUB_HTML;
   updateHUD();
+  touchApp();
+  (function(){
+    const tag=document.getElementById('rest-tag');
+    if(tag) tag.innerText=restTagText();
+    const card=tag&&tag.closest('.realm-card');
+    if(card) card.classList.toggle('used', !REST_LOCKED && restLeftSec()<=0);
+  })();
   ['math','eng','alchemy','earth','hell','chn','life'].forEach(rm=>{
     let s=0;
     Object.keys(rpgSave.progress).forEach(k=>{
@@ -5633,6 +6089,7 @@ const REALM_CFG={
       {key:'bio',name:'🧬 國中生物',grades:[{lv:1,label:'國一生物'},{lv:2,label:'國二生物'},{lv:3,label:'國三總複習'},{lv:0,label:'全部綜合'}],places:['細胞微境','葉綠體林','血管運河','心臟要塞','神經網絡','激素神殿','染色體塔','遺傳迷宮','生態草原','生物魔王殿']},
       {key:'sci',name:'🧪 國中理化',grades:[{lv:1,label:'國二上理化'},{lv:2,label:'國二下理化'},{lv:3,label:'國三理化'},{lv:0,label:'全部綜合'}],places:['密度天平','浮力海灣','光學稜鏡','聲波峽谷','酸鹼實驗室','電解質池','氧化高爐','慣性軌道','分子工坊','理化魔王殿']},
       {key:'phy',name:'🧲 高中物理',grades:[{lv:1,label:'高一物理'},{lv:2,label:'高二物理'},{lv:3,label:'高三物理'},{lv:0,label:'全部綜合'}],places:['運動學原','拋體山谷','牛頓聖殿','引力星環','動能反應爐','虎克彈簧塔','波動海嘯','電磁感應場','量子實驗室','物理魔王殿']},
+      {key:'earthsci',name:'🛠️ 大地工坊',grades:[{lv:1,label:'國中地科'},{lv:2,label:'高中地科'},{lv:3,label:'生活科技'},{lv:0,label:'全部綜合'}],places:['岩層礦坑','隱沒帶深淵','化石地層廊','鋒面氣象台','潮汐燈塔','星軌觀測站','日月食之塔','齒輪工坊','能源熔爐','天地魔王殿']},
       {key:'chem',name:'⚗️ 高中化學',grades:[{lv:1,label:'高一化學'},{lv:2,label:'高二化學'},{lv:3,label:'高三化學'},{lv:0,label:'全部綜合'}],places:['週期表塔','電子軌域','共價鍵橋','莫耳濃度池','平衡反應釜','酸鹼滴定台','鋅銅電池陣','氧化還原爐','有機分子殿','化學魔王殿']}
     ]
   },
@@ -5977,7 +6434,12 @@ function startStage(idx){
   for(let i=0;i<5;i++) qList.push(pickUnique(st.sc));
   qIdx=0;hearts=3;correctInStage=0;hist=[];sec=0;
   clearInterval(tmr);
-  tmr=setInterval(()=>{sec++;let m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');document.getElementById('td').innerText=`${m}:${s}`;},1000);
+  tmr=setInterval(()=>{
+    sec++;
+    addStudySecond();            // 待在答題畫面的每一秒都算練習時間
+    let m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');
+    document.getElementById('td').innerText=`${m}:${s}`;
+  },1000);
 
   // 一般練習關卡放舒緩的 study，讓小朋友靜得下心算題目；
   // 只有魔王決鬥才換成快節奏的 battle，最後一關再用最緊繃的 boss。
@@ -6229,6 +6691,8 @@ window.addEventListener('resize',autoDetectDevice);
       if(modal&&modal.classList.contains('show')) return;
       if(shown('play-view')){ openRealm(curRealm); return; }        // 答題中 → 回關卡地圖
       if(shown('res-view')){ openRealm(curRealm); return; }         // 結算畫面 → 回關卡地圖
+      // 休息區要走 closeRest()，否則防沉迷的計時器會留在背景繼續跑
+      if(shown('rest-view')){ closeRest(); return; }
       if(shown('map-view')||shown('manual-view')||shown('shop-view')){ showHub(); return; }
       if(shown('create-view')) return;                              // 還在建角色，不給返回
       // 已經在大廳，確認之後才真的離開

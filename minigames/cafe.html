@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>勇者咖啡廳</title>
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{
+    background:#2b2119;color:#3b332a;
+    font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* 固定 16:9 的舞台，整個等比例縮到螢幕裡。手機橫著拿剛好填滿。 */
+  #stage{
+    position:relative;width:100%;height:100%;max-width:calc(100vh * 16 / 9);
+    max-height:calc(100vw * 9 / 16);aspect-ratio:16/9;
+    background:linear-gradient(180deg,#f6ece0 0%,#efe2d2 58%,#e3d2bd 100%);
+    overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.5);
+  }
+  .abs{position:absolute}
+
+  /* ── 上方狀態列 ───────────────────────────── */
+  #hud{left:0;right:0;top:0;height:9%;display:flex;align-items:center;gap:2.2%;
+       padding:0 1.6%;background:rgba(255,255,255,.88);
+       border-bottom:2px solid #a1662f;z-index:20}
+  .st{display:flex;align-items:baseline;gap:3px}
+  .st .t{font-size:1.5vmin;color:#8a7c6a}
+  .st .n{font-size:3vmin;font-weight:900;color:#8b5a2b;font-variant-numeric:tabular-nums}
+  #repbar{width:16%;height:1.4vmin;border-radius:1vmin;background:#e7ded1;overflow:hidden}
+  #repbar i{display:block;height:100%;background:#f59e0b;transition:width .3s}
+  #hud .sp{margin-left:auto}
+
+  /* 店內背景（背景01.jpg），整個舞台鋪滿，客人和吧檯壓在上面 */
+  #wall{inset:0;overflow:hidden;z-index:0}
+  #wall img{width:100%;height:100%;object-fit:cover;object-position:center 42%}
+  #wall::after{content:'';position:absolute;inset:0;
+               background:linear-gradient(180deg,rgba(255,250,243,.18),rgba(40,28,18,.12) 70%)}
+
+  /* ── 客人站在吧檯外側 ─────────────────────── */
+  #guests{left:0;right:0;top:9%;height:62%;display:flex;align-items:flex-end;
+          justify-content:center;gap:4.5%;padding:0 3%;z-index:5}
+  .g{position:relative;height:100%;flex:0 0 auto;cursor:pointer;
+     display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+     transition:transform .18s}
+  .g:hover{transform:translateY(-4px)}
+  .g img{height:48%;width:auto;display:block;filter:drop-shadow(0 6px 10px rgba(60,45,30,.35))}
+  .g.done img{filter:drop-shadow(0 4px 8px rgba(80,60,40,.25)) saturate(.7)}
+  /* 泡泡貼在頭頂正上方。人物圖高 48%，所以 bottom 設 49% 就剛好在頭上。 */
+  .g .bub{position:absolute;bottom:49%;left:50%;transform:translateX(-50%);
+          background:#fff;border:2px solid #d9c6ad;border-radius:12px;
+          padding:4px 6px 2px;display:flex;flex-direction:column;align-items:center;
+          box-shadow:0 2px 6px rgba(80,60,40,.2);white-space:nowrap}
+  .g .bub .ord{display:flex;gap:4px;align-items:flex-end}
+  .g .bub .one{display:flex;flex-direction:column;align-items:center;position:relative}
+  .g .bub img{height:4.2vmin;width:auto;filter:none}
+  .g .bub .one.got img{opacity:.35}
+  .g .bub .one.got::after{content:'✔';position:absolute;top:0;left:50%;
+        transform:translateX(-50%);font-size:2.4vmin;color:#16a34a;font-weight:900;
+        text-shadow:0 1px 2px #fff}
+  .g .bub span{font-size:1.4vmin;font-weight:700;color:#8b5a2b;margin-top:1px}
+  .g .bub::after{content:'';position:absolute;bottom:-8px;left:50%;margin-left:-6px;
+                 border:6px solid transparent;border-top-color:#d9c6ad}
+  .g.sel .bub{border-color:#d97706;background:#fff7ea}
+  .g.late .bub{border-color:#ef4444}
+  /* 等待條收進泡泡上緣，跟著泡泡一起置中 */
+  .g .bub .wait{position:absolute;top:-1.8vmin;left:8%;right:8%;
+                height:1.1vmin;border-radius:1vmin;background:#e0d6c8;overflow:hidden}
+  .g .wait i{display:block;height:100%;background:#4ade80;transition:width .4s}
+  #noone{left:0;right:0;top:30%;text-align:center;font-size:2vmin;color:#a79681}
+
+  /* ── 吧檯（前景）─────────────────────────── */
+  #bar{left:0;right:0;bottom:0;height:30%;z-index:10}
+  #barimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+          object-position:center bottom}
+  /* 站台壓在吧檯檯面上，所以放在 stage 這層、用 bottom 對齊檯面 */
+  .station{position:absolute;bottom:17%;cursor:pointer;transition:transform .15s;z-index:12}
+  .station:hover{transform:translateY(-3px)}
+  .station img{height:100%;width:auto;display:block;
+               filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+  .station .lb{position:absolute;bottom:-2.4vmin;left:50%;transform:translateX(-50%);
+               font-size:1.5vmin;font-weight:800;color:#fff;white-space:nowrap;
+               text-shadow:0 1px 3px #000}
+  .station .ring{position:absolute;inset:0;border:3px solid #22c55e;border-radius:10px;
+                 display:none}
+  .station.busy .ring{display:block;border-color:#d97706}
+  .station .pb{position:absolute;left:8%;right:8%;bottom:-1.2vmin;height:1vmin;
+               border-radius:1vmin;background:rgba(0,0,0,.35);overflow:hidden;display:none}
+  .station.busy .pb{display:block}
+  .station .pb i{display:block;height:100%;background:#fbbf24}
+  /* 冰箱右上角的剩餘數量 */
+  .station .badge{position:absolute;top:-1.2vmin;right:-1.2vmin;min-width:3.4vmin;
+                  height:3.4vmin;border-radius:3.4vmin;background:#16a34a;color:#fff;
+                  font-size:1.7vmin;font-weight:900;display:flex;align-items:center;
+                  justify-content:center;border:2px solid #fff;
+                  box-shadow:0 1px 4px rgba(0,0,0,.4);padding:0 .6vmin}
+  .station .badge.low{background:#f59e0b}
+  .station .badge.out{background:#dc2626}
+  #pop .opt.gone{opacity:.4;cursor:not-allowed}
+  #pop .opt .left{display:block;font-size:1.3vmin;color:#15803d;font-weight:800}
+  #pop .opt .left.out{color:#dc2626}
+  #pop .restock{width:100%;margin-top:5px}
+
+  /* 由左到右：咖啡機 → 煎台 → 空冰箱，最右邊留給托盤 */
+  /* 吧檯上 0～51% 是空檯面，52～68% 收銀機，70～78% 面紙，80～100% 又是空的。
+     所以前三台只能擠在左邊那段，冰箱放最右邊。 */
+  #coffee{left:2%;height:15%}
+  #grill {left:25%;height:11%}
+  #bake  {left:40%;height:10%}
+  #cake  {left:81%;height:16%}
+
+  /* 做好的東西放在吧檯右邊的托盤上 */
+  /* 出餐檯改成橫的一條，壓在吧檯下方的櫃門上，才不會跟冰箱搶位置 */
+  /* 出餐檯：吧檯右邊，固定三格 */
+  #tray{position:absolute;right:2%;bottom:1.5%;width:34%;height:12%;z-index:13;
+        background:linear-gradient(180deg,rgba(62,42,26,.82),rgba(42,28,17,.88));
+        border:2px solid #c69964;border-radius:8px;
+        display:flex;align-items:center;gap:1.5%;padding:0 1.5%}
+  #tray .slot{flex:1;height:88%;border:1px dashed rgba(230,210,185,.45);border-radius:6px;
+              display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #tray .slot.has{border-style:solid;border-color:#c69964;cursor:pointer;
+                  background:rgba(255,255,255,.08)}
+  #tray .slot.has:hover{background:rgba(255,255,255,.18)}
+  #tray .slot img{height:62%;width:auto}
+  #tray .slot span{font-size:1.25vmin;color:#f2e4d2;font-weight:700;line-height:1.2}
+  #tray .lbl{position:absolute;top:-2.2vmin;left:0;font-size:1.4vmin;font-weight:800;
+             color:#fff;text-shadow:0 1px 3px #000}
+  #tray .ph{font-size:1.5vmin;color:#e8d5bc;margin:auto;text-align:center}
+  #tray .cell{height:88%;width:11%;display:flex;flex-direction:column;align-items:center;
+              justify-content:center;cursor:pointer;border-radius:8px;padding:0 2px}
+  #tray .cell:hover{background:rgba(255,255,255,.14)}
+  #tray .cell img{height:70%;width:auto}
+  #tray .cell span{font-size:1.3vmin;color:#f2e4d2;font-weight:700}
+
+  /* ── 站台的點餐選單 ───────────────────────── */
+  #pop{position:absolute;z-index:30;background:#fff;border:2px solid #a1662f;
+       border-radius:12px;padding:6px;display:none;
+       box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:62%}
+  #pop .row{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+  #pop .opt{width:11vmin;border:1px solid #ecdcc6;background:#fdf7ef;border-radius:9px;
+            padding:4px 2px;cursor:pointer;text-align:center}
+  #pop .opt:hover{background:#fbeeda}
+  #pop .opt img{height:7vmin;width:auto}
+  #pop .opt b{display:block;font-size:1.4vmin;color:#3b332a}
+  #pop .opt i{display:block;font-size:1.3vmin;color:#b45309;font-style:normal}
+
+  #toast{left:0;right:0;top:11%;text-align:center;font-size:2.2vmin;font-weight:900;
+         color:#8b5a2b;text-shadow:0 1px 4px #fff;pointer-events:none;
+         opacity:0;transition:opacity .25s;z-index:25}
+  #toast.on{opacity:1}
+
+  button{background:#a1662f;color:#fff;border:1px solid #8b5a2b;border-radius:8px;
+         padding:0.6vmin 1.4vmin;font-size:1.6vmin;font-weight:700;cursor:pointer;
+         font-family:inherit}
+  button:hover{background:#8b5a2b}
+
+  /* ── 蓋版 ─────────────────────────────────── */
+  #veil{position:absolute;inset:0;background:rgba(43,33,25,.72);z-index:50;
+        display:flex;align-items:center;justify-content:center;padding:3%}
+  #veil.off{display:none}
+  .card{background:#fff;border:2px solid #a1662f;border-radius:14px;padding:2.6vmin 3vmin;
+        max-width:86%;max-height:92%;overflow-y:auto;text-align:center}
+  .card h1{margin:0 0 1vmin;font-size:3.2vmin;color:#8b5a2b}
+  .card p{font-size:1.9vmin;color:#6b5b48;line-height:1.7;margin:0.8vmin 0}
+  .card .big{font-size:5vmin;font-weight:900;color:#b45309}
+  .card .menu{display:flex;gap:1%;flex-wrap:wrap;justify-content:center;margin:1.4vmin 0}
+  .card .menu div{width:10vmin;font-size:1.4vmin;color:#6b5b48}
+  .card .menu img{height:7vmin;width:auto;display:block;margin:0 auto}
+
+  /* 直立的時候請他轉橫 */
+  #rotate{position:fixed;inset:0;background:#2b2119;color:#f6ece0;z-index:90;
+          display:none;align-items:center;justify-content:center;flex-direction:column;
+          gap:14px;font-size:17px;text-align:center;padding:24px}
+  #rotate .ic{font-size:54px;animation:tilt 1.6s ease-in-out infinite}
+  @keyframes tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+  @media (orientation:portrait) and (max-width:900px){ #rotate{display:flex} }
+</style>
+</head>
+<body>
+
+<div id="rotate"><div class="ic">📱</div><div>請把手機橫過來玩</div></div>
+
+<div id="stage">
+  <div class="abs" id="hud">
+    <div class="st"><span class="t">營業額</span><span class="n" id="v-gold">0</span><span class="t">元</span></div>
+    <div class="st"><span class="t">送出</span><span class="n" id="v-served">0</span></div>
+    <div class="st"><span class="t">連續</span><span class="n" id="v-combo">0</span></div>
+    <div class="st"><span class="t">人氣</span></div>
+    <div id="repbar"><i></i></div>
+    <div class="sp"></div>
+    <button id="btn-pause">暫停</button>
+  </div>
+
+  <div class="abs" id="wall"><img alt=""></div>
+  <div class="abs" id="noone">店裡還沒有客人…</div>
+  <div class="abs" id="guests"></div>
+
+  <div class="abs" id="bar"><img id="barimg" alt=""></div>
+
+  <div class="station" id="coffee"><img alt=""><div class="ring"></div>
+    <div class="pb"><i></i></div><div class="lb">咖啡機</div></div>
+  <div class="station" id="grill"><img alt=""><div class="ring"></div>
+    <div class="pb"><i></i></div><div class="lb">煎台</div></div>
+  <div class="station" id="bake"><img alt=""><div class="ring"></div>
+    <div class="pb"><i></i></div><div class="lb">蛋糕製作台</div></div>
+  <div class="station" id="cake"><img alt=""><div class="ring"></div>
+    <div class="pb"><i></i></div><div class="badge" id="cake-badge">0</div>
+    <div class="lb">蛋糕冰箱</div></div>
+  <div id="tray"></div>
+
+  <div id="pop"></div>
+  <div class="abs" id="toast"></div>
+  <div id="veil"><div class="card" id="veil-card"></div></div>
+</div>
+
+<script>
+'use strict';
+
+// ============================================================
+// 勇者咖啡廳（吧檯視角・手機橫向）
+// 客人站在吧檯外點東西，你操作咖啡機／煎台／蛋糕冰箱做出來，
+// 做好的放在托盤上，點客人就端過去。
+// ============================================================
+
+const DIR  = 'cafes/fitting/';
+const UI   = 'cafes/ui/';          // 裁好邊的場景素材
+const PPL  = 'cafes/people/front/';
+const url  = (d,n) => d + encodeURIComponent(n) + '.webp';
+
+// 三個工作站
+const STATIONS = {
+  coffee:{ img:'咖啡機',       name:'咖啡機' },
+  grill: { img:'煎台',         name:'煎台'   },
+  bake:  { img:'蛋糕製作台',   name:'蛋糕製作台' },
+  cake:  { img:'空冰箱',       name:'蛋糕冰箱' },
+};
+// 站台和吧檯用 ui/ 裡裁掉透明邊的版本，定位才準
+
+// 菜單。sec 是做好要幾秒。
+const MENU = [
+  { id:'hot',    img:'熱咖啡',     name:'熱咖啡',     price:60,  st:'coffee', sec:4 },
+  { id:'ice',    img:'咖啡',       name:'冰咖啡',     price:70,  st:'coffee', sec:5 },
+  { id:'egg',    img:'蛋',         name:'荷包蛋',     price:40,  st:'grill',  sec:6 },
+  { id:'burger', img:'漢堡完成',   name:'起司漢堡',   price:130, st:'grill',  sec:10 },
+  { id:'sand',   img:'完整三明治', name:'總匯三明治', price:115, st:'grill',  sec:8 },
+  // bake 是「現做要幾秒」。冰箱拿現成的快但有數量，自己做慢但做不完。
+  { id:'cake',   img:'蛋糕',       name:'原味蛋糕',   price:80,  st:'cake',   sec:2, bake:11 },
+  { id:'slice',  img:'切塊蛋糕',   name:'草莓切片',   price:95,  st:'cake',   sec:2, bake:12 },
+  { id:'whole',  img:'草莓蛋糕',   name:'整模草莓',   price:150, st:'cake',   sec:3, bake:16 },
+  { id:'brown',  img:'布朗蛋糕',   name:'布朗尼',     price:85,  st:'cake',   sec:2, bake:11 },
+  { id:'donut',  img:'甜甜圈',     name:'原味甜甜圈', price:45,  st:'cake',   sec:2, bake:8  },
+  { id:'pdonut', img:'可口甜甜圈', name:'草莓甜甜圈', price:55,  st:'cake',   sec:2, bake:9  },
+];
+const byId = id => MENU.find(m => m.id === id);
+
+const PEOPLE = ['女02','女03','女04','女05','女06','女07','女08','女09','女10','女11',
+                '女12','女13','男03','男05','男06','男07','男08','男09','男10','男11'];
+const NAMES  = ['林先生','陳小姐','阿明','學姊','老闆娘','小胖','阿嬤','大學生',
+                '上班族','背包客','熟客','小畢'];
+
+// 冰箱裡每種甜點一開始有幾份。賣完要補貨，補一次全部補滿。
+const STOCK0 = { cake:3, slice:3, whole:2, brown:3, donut:4, pdonut:4 };
+const RESTOCK_SEC = 7;
+
+const MAX_GUESTS = 4, MAX_TRAY = 4;
+const TICK = 500;                       // 一拍半秒
+
+let S = null, timer = null, paused = false;
+
+const $ = id => document.getElementById(id);
+const r = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+
+let toastTimer = null;
+function toast(t){
+  const el = $('toast');
+  el.textContent = t; el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1200);
+}
+
+// ── 擺場景 ────────────────────────────────────
+function dressScene(){
+  $('barimg').src = url(UI,'吧檯條');
+  $('wall').querySelector('img').src = 'cafes/fitting/' + encodeURIComponent('背景01') + '.jpg';
+  for(const k in STATIONS) $(k).querySelector('img').src = url(UI, STATIONS[k].img);
+  for(const k in STATIONS) $(k).onclick = () => openPop(k);
+}
+
+// ── 開場 ──────────────────────────────────────
+function showIntro(){
+  $('veil').classList.remove('off');
+  $('veil-card').innerHTML =
+      '<h1>☕ 勇者咖啡廳</h1>'
+    + '<p>你在吧檯裡面。客人站到吧檯外點東西，想要什麼會畫在他頭上的泡泡裡。</p>'
+    + '<p>點<b>咖啡機／煎台／蛋糕冰箱</b>就能做那一區的品項，做好會放到右下的出餐檯，'
+    + '再<b>點客人</b>端過去。出餐檯最多放 ' + MAX_TRAY + ' 份。</p>'
+    + '<p>一個客人<b>可能一次點好幾樣</b>，泡泡裡會把全部列出來。'
+    + '做好一樣就能先端過去（泡泡上會打勾），<b>全部到齊才結帳</b>。</p>'
+    + '<p>甜點有兩條路：<b>蛋糕冰箱</b>拿現成的最快，但右上角那個數字是剩餘份數，'
+    + '賣完要按「補貨」等 ' + RESTOCK_SEC + ' 秒；<b>蛋糕製作台</b>可以現做，'
+    + '慢很多但做不完。咖啡和煎台的東西都是現做。</p>'
+    + '<div class="menu">'
+    + MENU.map(m => '<div><img src="'+url(DIR,m.img)+'" alt="">'+m.name+'<br>'
+        + '<b style="color:#b45309">'+m.price+'</b></div>').join('')
+    + '</div>'
+    + '<p style="font-size:1.6vmin">客人等太久會走掉，人氣掉到 0 就關門。</p>'
+    + '<button id="go" style="margin-top:1vmin;padding:1vmin 3vmin;font-size:2vmin">開店</button>';
+  $('go').onclick = start;
+}
+
+function start(){
+  S = { gold:0, served:0, combo:0, rep:60, guests:[], tray:[], seq:0, sel:null,
+        t:0, nextAt:2, pace:20, left:0, busy:{},
+        stock: Object.assign({}, STOCK0) };
+  $('veil').classList.add('off');
+  closePop();
+  render();
+  clearInterval(timer);
+  timer = setInterval(tick, TICK);
+}
+
+// ── 每一拍 ────────────────────────────────────
+function tick(){
+  if(paused) return;
+  S.t++;
+
+  if(S.t >= S.nextAt){
+    if(S.guests.length < MAX_GUESTS) addGuest();
+    S.pace = Math.max(9, S.pace - 0.12);
+    S.nextAt = S.t + r(Math.round(S.pace*0.6), Math.round(S.pace));
+  }
+
+  // 製作進度
+  for(const k in S.busy){
+    const b = S.busy[k];
+    if(!b) continue;
+    b.left--;
+    if(b.left <= 0){
+      delete S.busy[k];
+      if(b.restock){
+        S.stock = Object.assign({}, STOCK0);
+        toast('🧁 冰箱補滿了');
+        continue;
+      }
+      if(S.tray.length < MAX_TRAY){
+        S.tray.push(b.id);
+        toast('✅ ' + byId(b.id).name + ' 做好了');
+      } else {
+        toast('托盤滿了，' + byId(b.id).name + ' 只能倒掉');
+        if(b.from === 'cake') S.stock[b.id] = (S.stock[b.id]||0) + 1;  // 從冰箱拿的才還回去
+        S.rep = clamp(S.rep - 2, 0, 100);
+      }
+    }
+  }
+
+  // 等太久的客人
+  for(let i = S.guests.length - 1; i >= 0; i--){
+    const g = S.guests[i];
+    if(g.done) continue;
+    g.wait--;
+    if(g.wait <= 0){
+      S.guests.splice(i,1);
+      if(S.sel === g.id) S.sel = null;
+      S.rep = clamp(S.rep - 7, 0, 100);
+      S.combo = 0; S.left++;
+      toast('😒 ' + g.name + '等不下去走了');
+    }
+  }
+
+  if(S.rep <= 0) return over('人氣掉到 0，今天只好提早關門。');
+  render();
+}
+
+function addGuest(){
+  // 大部分人點一樣，有些人點兩樣，偶爾三樣
+  const roll = Math.random();
+  const n = roll < 0.55 ? 1 : (roll < 0.92 ? 2 : 3);
+  const items = [];
+  for(let i = 0; i < n; i++) items.push(pick(MENU));
+  // 點越多樣，耐心給多一點，不然根本來不及
+  const secs = items.reduce((a,m) => a + m.sec, 0);
+  const span = Math.max(30, 70 - Math.floor(S.t/40)) + secs*4 + (n-1)*25;
+  S.guests.push({ id:++S.seq, name:pick(NAMES), face:pick(PEOPLE),
+                  items, got: items.map(() => false),
+                  wait:span, span:span, done:false });
+}
+
+// ── 工作站的選單 ──────────────────────────────
+function openPop(st){
+  if(!S) return;
+  if(S.busy[st]){ toast(STATIONS[st].name + '還在做上一份'); return; }
+  const list = (st === 'bake') ? MENU.filter(m => m.bake) : MENU.filter(m => m.st === st);
+  const p = $('pop');
+  const isCake = (st === 'cake');
+  p.innerHTML = '<div class="row">'
+    + list.map(m => {
+        const n = isCake ? (S.stock[m.id] || 0) : null;
+        const gone = isCake && n <= 0;
+        return '<div class="opt'+(gone?' gone':'')+'" data-id="'+m.id+'">'
+          + '<img src="'+url(DIR,m.img)+'" alt=""><b>'+m.name+'</b><i>'+m.price+' 元</i>'
+          + (isCake ? '<span class="left'+(gone?' out':'')+'">'
+                      + (gone ? '沒了' : '剩 '+n+' 份')+'</span>'
+                    : '<span class="left">'+(st==='bake' ? m.bake : m.sec)+' 秒</span>')
+          + '</div>';
+      }).join('')
+    + '</div>'
+    + (isCake ? '<button class="restock" id="btn-restock">🧁 補貨（'+RESTOCK_SEC+' 秒）</button>' : '');
+  p.style.display = 'block';
+  // 擺在那個站台的正上方
+  const s = $(st).getBoundingClientRect(), box = $('stage').getBoundingClientRect();
+  const cx = s.left + s.width/2 - box.left;
+  p.style.left = clamp(cx - p.offsetWidth/2, 8, box.width - p.offsetWidth - 8) + 'px';
+  p.style.top  = clamp(s.top - box.top - p.offsetHeight - 8, 8, box.height - 8) + 'px';
+  p.querySelectorAll('.opt').forEach(el =>
+    el.onclick = () => {
+      if(el.classList.contains('gone')){ toast('這個賣完了，先補貨'); return; }
+      startMake(st, el.dataset.id); closePop();
+    });
+  const rb = $('btn-restock');
+  if(rb) rb.onclick = () => { restock(); closePop(); };
+}
+function closePop(){ $('pop').style.display = 'none'; }
+document.addEventListener('click', e => {
+  if(!e.target.closest('#pop') && !e.target.closest('.station')) closePop();
+});
+
+function restock(){
+  if(S.busy.cake){ toast('冰箱正在忙'); return; }
+  S.busy.cake = { restock:true,
+                  left: Math.round(RESTOCK_SEC*1000/TICK),
+                  total: Math.round(RESTOCK_SEC*1000/TICK) };
+  toast('🧁 正在補貨…');
+  render();
+}
+
+function startMake(st, id){
+  if(S.busy[st]) return;
+  if(S.tray.length >= MAX_TRAY){ toast('托盤滿了，先把東西端出去'); return; }
+  if(st === 'cake'){
+    if((S.stock[id] || 0) <= 0){ toast('這個賣完了，先補貨，或用製作台現做'); return; }
+    S.stock[id]--;                 // 從冰箱拿出來就先扣掉
+  }
+  const m = byId(id);
+  const sec = (st === 'bake') ? m.bake : m.sec;
+  S.busy[st] = { id, from:st, left: Math.round(sec * 1000 / TICK), total: Math.round(sec * 1000 / TICK) };
+  render();
+}
+
+// ── 端給客人 ──────────────────────────────────
+function tapGuest(gid){
+  const g = S.guests.find(x => x.id === gid);
+  if(!g || g.done) return;
+
+  // 出餐檯上有他要的，就一次全部給過去
+  let handed = 0;
+  g.items.forEach((m,i) => {
+    if(g.got[i]) return;
+    const k = S.tray.indexOf(m.id);
+    if(k >= 0){ S.tray.splice(k,1); g.got[i] = true; handed++; }
+  });
+
+  if(!handed){
+    S.sel = gid;
+    const missing = g.items.filter((m,i) => !g.got[i]).map(m => m.name);
+    toast('出餐檯上還沒有 ' + missing.join('、'));
+    render();
+    return;
+  }
+  if(g.got.some(v => !v)){
+    // 還沒給齊，先不結帳
+    const missing = g.items.filter((m,i) => !g.got[i]).map(m => m.name);
+    toast('給了 ' + handed + ' 樣，還差 ' + missing.join('、'));
+    render();
+    return;
+  }
+
+  const total = g.items.reduce((a,m) => a + m.price, 0);
+  const fast = g.wait > g.span * 0.5;
+  const tip  = fast ? Math.round(total * 0.2) : 0;
+  S.combo++;
+  const bonus = S.combo >= 3 ? Math.round(total * 0.1 * Math.min(S.combo,8)) : 0;
+  S.gold += total + tip + bonus;
+  S.served += g.items.length;
+  S.rep = clamp(S.rep + (fast ? 5 : 3), 0, 100);
+  g.done = true;
+  S.sel = null;
+  toast('😊 ' + g.items.map(m => m.name).join('＋') + '　+' + (total+tip+bonus) + ' 元'
+        + (bonus ? '　連續 '+S.combo+'！' : ''));
+  setTimeout(() => {
+    if(!S) return;
+    const i = S.guests.indexOf(g);
+    if(i >= 0) S.guests.splice(i,1);
+    render();
+  }, 1500);
+  render();
+}
+
+// ── 畫面 ──────────────────────────────────────
+function render(){
+  if(!S) return;
+  $('v-gold').textContent   = S.gold;
+  $('v-served').textContent = S.served;
+  $('v-combo').textContent  = S.combo;
+  const rb = $('repbar').firstElementChild;
+  rb.style.width = S.rep + '%';
+  rb.style.background = S.rep > 55 ? '#f59e0b' : (S.rep > 25 ? '#fb923c' : '#f87171');
+
+  // 客人
+  $('noone').style.display = S.guests.length ? 'none' : 'block';
+  $('guests').innerHTML = S.guests.map(g => {
+    const pct = clamp(g.wait / g.span * 100, 0, 100);
+    return '<div class="g'+(S.sel===g.id?' sel':'')+(pct<=25&&!g.done?' late':'')
+         + (g.done?' done':'')+'" data-id="'+g.id+'">'
+      + '<div class="bub">'
+      + '<div class="wait"><i style="width:'+(g.done?100:pct)+'%;background:'
+      + (g.done?'#60a5fa':(pct>50?'#4ade80':(pct>25?'#fbbf24':'#f87171')))+'"></i></div>'
+      + '<div class="ord">'
+      + g.items.map((m,i) => '<div class="one'+(g.got[i]?' got':'')+'">'
+          + '<img src="'+url(DIR,m.img)+'" alt=""></div>').join('')
+      + '</div><span>'
+      + (g.done ? '謝啦！'
+               : (g.items.length === 1 ? g.items[0].name
+                                       : g.items.length + ' 樣・' + g.items.reduce((a,m)=>a+m.price,0) + ' 元'))
+      + '</span></div>'
+      + '<img src="'+url(PPL,g.face)+'" alt="">'
+      + '</div>';
+  }).join('');
+  $('guests').querySelectorAll('.g').forEach(el =>
+    el.onclick = () => tapGuest(+el.dataset.id));
+
+  // 工作站
+  for(const k in STATIONS){
+    const el = $(k), b = S.busy[k];
+    el.classList.toggle('busy', !!b);
+    if(b) el.querySelector('.pb i').style.width = ((b.total-b.left)/b.total*100) + '%';
+  }
+  // 冰箱剩幾份
+  const total = Object.keys(STOCK0).reduce((n,id) => n + (S.stock[id]||0), 0);
+  const bd = $('cake-badge');
+  bd.textContent = total;
+  bd.classList.toggle('low', total > 0 && total <= 5);
+  bd.classList.toggle('out', total === 0);
+
+  // 出餐檯：固定三格，空的畫虛線
+  let html = '<div class="lbl">出餐檯（最多 ' + MAX_TRAY + ' 份）</div>';
+  for(let i = 0; i < MAX_TRAY; i++){
+    const id = S.tray[i];
+    if(id){
+      const m = byId(id);
+      html += '<div class="slot has"><img src="'+url(DIR,m.img)+'" alt="">'
+            + '<span>'+m.name+'</span></div>';
+    } else {
+      html += '<div class="slot"></div>';
+    }
+  }
+  $('tray').innerHTML = html;
+}
+
+function over(reason){
+  clearInterval(timer); timer = null;
+  $('veil').classList.remove('off');
+  $('veil-card').innerHTML =
+      '<h1>🌙 打烊了</h1><p>'+reason+'</p>'
+    + '<p>送出 <b>'+S.served+'</b> 份　走掉 <b>'+S.left+'</b> 位客人</p>'
+    + '<div class="big">'+S.gold+'</div><p>今日營業額（元）</p>'
+    + '<button id="again" style="margin-top:1vmin;padding:1vmin 3vmin;font-size:2vmin">再開一天</button>';
+  $('again').onclick = showIntro;
+}
+
+$('btn-pause').onclick = () => {
+  if(!S) return;
+  paused = !paused;
+  $('btn-pause').textContent = paused ? '繼續' : '暫停';
+};
+
+dressScene();
+showIntro();
+</script>
+</body>
+</html>

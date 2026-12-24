@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>勇者公會的一天</title>
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:linear-gradient(170deg,#eef1f5 0%,#e4e8ee 55%,#eef1f5 100%);
+    color:#2b303a;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+
+  /* ── 狀態列 ───────────────────────────────── */
+  #hud{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+       padding:9px 14px;background:#fff;border-bottom:2px solid #ea580c;
+       box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  #clock{font-size:25px;font-weight:900;color:#c2410c;
+         font-variant-numeric:tabular-nums;letter-spacing:1px}
+  .meter{min-width:100px}
+  .meter .lab{font-size:11px;color:#6b7280;display:flex;justify-content:space-between}
+  .meter .bar{height:7px;border-radius:4px;background:#dfe3e9;overflow:hidden;margin-top:3px}
+  .meter .fill{height:100%;transition:width .3s,background .3s}
+  #score{margin-left:auto;text-align:right}
+  #score .n{font-size:23px;font-weight:900;color:#b45309;font-variant-numeric:tabular-nums}
+  #score .t{font-size:11px;color:#6b7280}
+
+  #main{flex:1;display:flex;gap:10px;padding:10px;min-height:0}
+
+  /* ── 平面圖 ───────────────────────────────── */
+  #mapwrap{flex:1.5;display:flex;flex-direction:column;min-height:0;min-width:0}
+  #map{
+    position:relative;flex:1;min-height:260px;border-radius:12px;
+    background:
+      repeating-linear-gradient(0deg,rgba(90,105,130,.07) 0 1px,transparent 1px 26px),
+      repeating-linear-gradient(90deg,rgba(90,105,130,.07) 0 1px,transparent 1px 26px),
+      #f7f9fb;
+    border:2px solid #cfd6e0;overflow:hidden;
+  }
+  .room{position:absolute;border:1px solid #d3d9e2;border-radius:8px;background:#fff}
+  .room b{position:absolute;left:7px;top:5px;font-size:10.5px;
+          font-weight:700;color:#98a2b3;letter-spacing:1px}
+  .room.door{background:#fff3ea;border-color:#f3b283}
+  .room.desk{background:#fffaec;border-color:#e8cf92}
+
+  /* 走動的人 */
+  .tok{
+    position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:15px;border:2px solid #fff;box-shadow:0 1px 4px rgba(40,50,70,.22);
+    transition:left .9s ease-in-out,top .9s ease-in-out,opacity .5s;
+    cursor:default;z-index:3;
+  }
+  .tok .cap{position:absolute;top:30px;font-size:9.5px;white-space:nowrap;
+            color:#4b5563;font-weight:600}
+  .tok.hero{background:#dbeafe}
+  .tok.hero.busy{opacity:0}
+  .tok.you{background:#fde68a;width:34px;height:34px;
+           margin:-17px 0 0 -17px;font-size:17px;z-index:4}
+  .tok.cli{background:#e7eaef;cursor:pointer}
+  .tok.cli:hover{transform:scale(1.14)}
+  .tok.cli.sel{box-shadow:0 0 0 3px #f59e0b;background:#fef3c7}
+  .tok.cli.urg{animation:bounce 1s infinite}
+  .tok.cli.late{background:#fecdd3}
+  @keyframes bounce{0%,100%{margin-top:-15px}50%{margin-top:-22px}}
+  .tok .wait{position:absolute;top:-9px;width:30px;height:4px;border-radius:2px;
+             background:#d3d9e2;overflow:hidden}
+  .tok .wait i{display:block;height:100%;background:#22c55e;transition:width .5s}
+
+  /* ── 下方的派任務列 ───────────────────────── */
+  #bar{flex:0 0 auto;margin-top:8px;padding:9px 11px;min-height:62px;
+       background:#fff;border:1px solid #d3d9e2;border-radius:10px;
+       box-shadow:0 1px 3px rgba(40,50,70,.07)}
+  #bar .ttl{font-size:13px;font-weight:800}
+  #bar .meta{font-size:11px;color:#6b7280;margin:4px 0 6px}
+  #bar .rew{color:#b45309;font-weight:700}
+  #bar .acts{display:flex;gap:6px;flex-wrap:wrap}
+  #bar .hint{font-size:12px;color:#6b7280;padding:8px 0}
+
+  /* ── 右側 ─────────────────────────────────── */
+  #side{flex:.9;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:168px}
+  .panel{background:#fff;border:1px solid #d3d9e2;border-radius:12px;padding:10px;
+         display:flex;flex-direction:column;min-height:0;
+         box-shadow:0 1px 3px rgba(40,50,70,.07)}
+  .panel h2{margin:0 0 7px;font-size:13px;color:#c2410c}
+  #log{flex:1;overflow-y:auto;font-size:11.5px;line-height:1.75;min-height:70px}
+  #log div{color:#4b5563}
+  #log .good{color:#15803d}
+  #log .bad{color:#b91c1c}
+
+  button{background:#ea580c;color:#fff;border:1px solid #c2410c;border-radius:8px;
+         padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  button:hover:not(:disabled){background:#c2410c}
+  button:disabled{opacity:.35;cursor:not-allowed}
+  button.ghost{background:#fff;color:#c2410c}
+  button.ghost:hover{background:#fff3ea}
+
+  #veil{position:fixed;inset:0;background:rgba(43,48,58,.45);backdrop-filter:blur(2px);
+        display:flex;align-items:center;justify-content:center;padding:18px;z-index:40}
+  #veil.off{display:none}
+  .card{background:#fff;border:2px solid #ea580c;border-radius:16px;padding:22px;
+        max-width:520px;width:100%;max-height:92vh;overflow-y:auto;
+        box-shadow:0 10px 40px rgba(40,50,70,.3)}
+  .card h1{margin:0 0 6px;font-size:21px;color:#c2410c}
+  .card p{font-size:13px;color:#4b5563;line-height:1.8;margin:6px 0}
+  .shift{width:100%;text-align:left;margin:8px 0;padding:11px 13px;
+         background:#fff7f1;color:#2b303a;border-color:#f3b283}
+  .shift:hover{background:#ffeadd}
+  .shift b{font-size:15px;display:block;color:#c2410c}
+  .shift span{font-size:11.5px;color:#4b5563;line-height:1.6}
+
+  @media(max-width:760px){
+    #main{flex-direction:column;overflow-y:auto;min-height:auto}
+    #mapwrap,#side{flex:0 0 auto;min-height:auto}
+    #map{height:300px;flex:0 0 auto}
+    #log{max-height:110px}
+    #clock{font-size:20px}
+    .meter{min-width:82px}
+  }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div id="clock">08:00</div>
+  <div class="meter"><div class="lab"><span>體力</span><span id="v-sta">100%</span></div>
+    <div class="bar"><i class="fill" id="f-sta"></i></div></div>
+  <div class="meter"><div class="lab"><span>心情</span><span id="v-mood">100%</span></div>
+    <div class="bar"><i class="fill" id="f-mood"></i></div></div>
+  <div class="meter"><div class="lab"><span>聲望</span><span id="v-rep">50%</span></div>
+    <div class="bar"><i class="fill" id="f-rep"></i></div></div>
+  <div id="score"><div class="n" id="v-gold">0</div><div class="t">金幣</div></div>
+  <button class="ghost" id="btn-pause">暫停</button>
+</div>
+
+<div id="main">
+  <div id="mapwrap">
+    <div id="map"></div>
+    <div id="bar"><div class="hint">點大廳裡的委託人，看看他要什麼。</div></div>
+  </div>
+  <div id="side">
+    <div class="panel" style="flex:0 0 auto">
+      <h2>🍵 顧好自己</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="btn-tea">☕ 泡茶</button>
+        <button id="btn-tidy">🧹 整理櫃台</button>
+      </div>
+    </div>
+    <div class="panel" style="flex:1">
+      <h2>📻 公會日誌</h2>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+
+<div id="veil"><div class="card" id="veil-card"></div></div>
+
+<script>
+'use strict';
+
+// ============================================================
+// 勇者公會的一天（平面圖版）
+// 委託人從大門走進來，在大廳排隊等你受理。
+// 點委託人 → 選一位待命的冒險者 → 他會走到大門出任務，完成後走回休息室。
+// ============================================================
+
+const JOBS = [
+  { id:'swordsman', name:'劍士',   icon:'⚔️', good:['討伐','護衛'] },
+  { id:'archer',    name:'弓箭手', icon:'🏹', good:['狩獵','偵察'] },
+  { id:'mage',      name:'法師',   icon:'🔮', good:['研究','封印'] },
+  { id:'healer',    name:'牧師',   icon:'💚', good:['治療','護衛'] },
+  { id:'assassin',  name:'刺客',   icon:'🗡️', good:['偵察','潛入'] },
+  { id:'paladin',   name:'聖騎士', icon:'🛡️', good:['討伐','封印'] },
+];
+const NAMES = ['小雷','阿光','莉亞','丹尼','艾瑪','柯特','露娜','傑森',
+               '米拉','波特','席恩','娜娜','阿凱','薇薇'];
+const FACES = ['🧑','👩','👨','🧔','👱','👩‍🦰','🧓','👦'];
+
+const QUEST_TYPES = [
+  { kind:'討伐', icon:'👹', text:['哥布林在麥田搗亂','洞窟裡有巨大蜘蛛','野狼群靠近村莊'], cost:28, mins:60 },
+  { kind:'狩獵', icon:'🦌', text:['採集森林的月光草','獵捕角兔三隻','帶回溪谷的冷泉水'], cost:18, mins:45 },
+  { kind:'護衛', icon:'🚚', text:['護送商隊到隔壁鎮','陪同村長巡視邊界','守住今晚的糧倉'],  cost:22, mins:50 },
+  { kind:'偵察', icon:'🔍', text:['查看廢棄礦坑深處','確認北邊的橋是否塌了','調查夜裡的腳印'], cost:14, mins:35 },
+  { kind:'研究', icon:'📚', text:['解讀古代石板','分析不明藥水','整理魔法書庫'],           cost:16, mins:40 },
+  { kind:'治療', icon:'💊', text:['照顧受傷的樵夫','處理村裡的流行感冒','調配解毒藥'],      cost:20, mins:45 },
+  { kind:'封印', icon:'🔒', text:['封住地下室的裂縫','鎮壓躁動的魔石','重新設置結界'],      cost:30, mins:65 },
+  { kind:'潛入', icon:'🌑', text:['取回被偷走的帳本','潛進盜賊營地探路','拿回公會的印章'],  cost:24, mins:55 },
+];
+
+const SHIFTS = {
+  morning:{ name:'早班', time:'08:00–12:00', start:8*60,  end:12*60, rate:38, stamina:100,
+            desc:'人最多的時段。委託一張接一張進來，冒險者也剛睡飽，體力都是滿的。適合第一次玩。' },
+  noon:   { name:'午班', time:'12:00–17:00', start:12*60, end:17*60, rate:52, stamina:70,
+            desc:'委託變少但變難，報酬也比較好。你從早上忙到現在，體力只剩七成。' },
+  night:  { name:'夜班', time:'18:00–23:00', start:18*60, end:23*60, rate:44, stamina:85, hard:true,
+            desc:'只有你一個人顧櫃台，急件特別多，過期的罰則加倍。心情掉得比平常快。' },
+};
+
+// 平面圖座標（百分比）
+const P = {
+  door:   { x:50, y:90 },                                   // 大門
+  queue:  [{x:14,y:60},{x:25,y:60},{x:36,y:60},{x:47,y:60},{x:58,y:60},{x:25,y:72},{x:36,y:72}],
+  rest:   [{x:11,y:18},{x:21,y:18},{x:31,y:18},{x:41,y:18},{x:51,y:18},{x:11,y:30}],
+  desk:   { x:84, y:55 },                                   // 你站的位置
+};
+
+let S = null, timer = null, paused = false, sel = null;
+
+const $  = id => document.getElementById(id);
+const r  = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+const hhmm = m => String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+
+function log(msg, cls){
+  const d = document.createElement('div');
+  if(cls) d.className = cls;
+  d.textContent = '['+hhmm(S.now)+'] '+msg;
+  $('log').appendChild(d);
+  while($('log').children.length > 40) $('log').removeChild($('log').firstChild);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+// ── 平面圖骨架（只畫一次）──────────────────────
+function drawRooms(){
+  $('map').innerHTML =
+      room(3,  5, 56, 33, '休息室')
+    + room(62, 5, 35, 33, '訓練場')
+    + room(3, 40, 64, 46, '大廳')
+    + room(70,40, 27, 46, '櫃台', 'desk')
+    + room(32,88, 36, 10, '大門', 'door')
+    + room(3, 88, 26, 10, '布告欄')
+    + '<div class="tok you" id="tok-you">🧝<span class="cap">你</span></div>';
+  place($('tok-you'), P.desk);
+}
+function room(x,y,w,h,label,cls){
+  return '<div class="room'+(cls?' '+cls:'')+'" style="left:'+x+'%;top:'+y+'%;'
+       + 'width:'+w+'%;height:'+h+'%"><b>'+label+'</b></div>';
+}
+function place(el, pt){ el.style.left = pt.x+'%'; el.style.top = pt.y+'%'; }
+
+// ── 開場 ──────────────────────────────────────
+function showIntro(){
+  $('veil').classList.remove('off');
+  $('veil-card').innerHTML =
+      '<h1>🏰 勇者公會的一天</h1>'
+    + '<p>委託人會從<b>大門</b>走進來，在<b>大廳</b>排隊等你受理。'
+    + '點他一下就知道他要什麼，再從待命的冒險者裡挑一個派出去。</p>'
+    + '<p>職業對了做得又快又好（按鈕上有 ⭐），不對也能做，但成功率低很多。'
+    + '委託人頭上有一條等待條，走完他就會生氣離開，聲望會掉。</p>'
+    + '<p>你自己的<b>體力</b>和<b>心情</b>也會慢慢掉，記得泡茶和整理櫃台。'
+    + '心情低於 35% 的時候，你會開始派錯人。</p>'
+    + '<button id="go" style="margin-top:12px;padding:10px 24px;font-size:15px">開始營業</button>';
+  $('go').onclick = () => start('morning');
+}
+
+function start(key){
+  const sh = SHIFTS[key];
+  S = { shift:sh, now:sh.start, stamina:sh.stamina, mood:100, rep:50, gold:0,
+        quests:[], party:[], seq:0, done:0, failed:0, expired:0, nextQuestAt:sh.start+2 };
+  const jobs  = JOBS.slice().sort(()=>Math.random()-0.5).slice(0,5);
+  const names = NAMES.slice().sort(()=>Math.random()-0.5);
+  const faces = FACES.slice().sort(()=>Math.random()-0.5);
+  jobs.forEach((j,i) => S.party.push({
+    id:i, name:names[i], face:faces[i], job:j, hp:r(80,100), questId:null, at:'rest'
+  }));
+  sel = null;
+  $('veil').classList.add('off');
+  $('log').innerHTML = '';
+  drawRooms();
+  log('交班完成，開始營業。');
+  render();
+  timer = setInterval(tick, 700);
+}
+
+// ── 每一拍 ────────────────────────────────────
+function tick(){
+  if(paused) return;
+  S.now++;
+  S.stamina = clamp(S.stamina - 0.22, 0, 100);
+  S.mood    = clamp(S.mood - (S.shift.hard ? 0.26 : 0.18), 0, 100);
+  if(S.quests.filter(q => q.takenBy === null).length >= 5)
+    S.mood = clamp(S.mood - 0.25, 0, 100);
+  S.party.forEach(a => { if(!a.questId) a.hp = clamp(a.hp + 0.5, 0, 100); });
+
+  if(S.now >= S.nextQuestAt){
+    addQuest();
+    S.nextQuestAt = S.now + r(Math.round(S.shift.rate*0.6), S.shift.rate);
+  }
+
+  for(let i = S.quests.length - 1; i >= 0; i--){
+    const q = S.quests[i];
+    if(q.takenBy !== null){ if(S.now >= q.finishAt) settle(q, i); }
+    else if(S.now >= q.deadline){
+      S.quests.splice(i,1);
+      if(sel === q.id) sel = null;
+      S.rep  = clamp(S.rep  - (S.shift.hard ? 8 : 5), 0, 100);
+      S.mood = clamp(S.mood - 6, 0, 100);
+      S.expired++;
+      log('「'+q.title+'」沒人接，委託人抱怨著走了。', 'bad');
+    }
+  }
+
+  if(S.stamina <= 0) return finish('你累垮了，趴在櫃台上睡著。');
+  if(S.mood   <= 0) return finish('你的心情見底，掛上「今日休息」的牌子就走了。');
+  if(S.now >= S.shift.end) return finish('時間到，順利撐完一整班！');
+  render();
+}
+
+function addQuest(){
+  const t = pick(QUEST_TYPES);
+  const hard = S.shift.hard && Math.random() < 0.42;
+  const span = r(55,95) + (hard ? -25 : 0);
+  const q = {
+    id:++S.seq, kind:t.kind, icon:t.icon, title:pick(t.text),
+    cost:t.cost, mins:t.mins,
+    reward:Math.round((t.cost + t.mins) * (hard ? 1.9 : 1.1)),
+    born:S.now, deadline:S.now + span, span:span, urgent:hard,
+    face:pick(FACES), takenBy:null, finishAt:0,
+  };
+  S.quests.push(q);
+  log((hard ? '【急件】' : '') + '有人進門了：'+q.icon+' '+q.title);
+}
+
+function assign(qid, aid){
+  const q = S.quests.find(x => x.id === qid);
+  const a = S.party.find(x => x.id === aid);
+  if(!q || !a || q.takenBy !== null || a.questId) return;
+  if(a.hp < q.cost){ log(a.name+'體力不夠，接不了這個委託。', 'bad'); return; }
+  q.takenBy = a.id;
+  q.finishAt = S.now + q.mins;
+  a.questId = q.id;
+  a.at = 'door';                       // 先走到大門，下一拍才消失
+  a.hp = clamp(a.hp - q.cost, 0, 100);
+  const fit = a.job.good.includes(q.kind);
+  log(a.name+'（'+a.job.name+'）接下「'+q.title+'」'
+      + (fit ? '，這正好是他的專長。' : '，不過這不是他的專長。'));
+  if(sel === qid) sel = null;
+  setTimeout(() => { if(S && a.questId) { a.at = 'away'; render(); } }, 1000);
+  render();
+}
+
+function settle(q, idx){
+  const a = S.party.find(x => x.id === q.takenBy);
+  const fit = a.job.good.includes(q.kind);
+  const chance = (fit ? 0.92 : 0.55) - (S.mood < 35 ? 0.15 : 0);
+  const win = Math.random() < chance;
+  S.quests.splice(idx, 1);
+  a.questId = null;
+  a.at = 'door';                       // 從大門回來，再走回休息室
+  setTimeout(() => { if(S && !a.questId) { a.at = 'rest'; render(); } }, 900);
+  if(win){
+    const gold = Math.round(q.reward * (fit ? 1.3 : 1));
+    S.gold += gold;
+    S.rep  = clamp(S.rep  + (q.urgent ? 6 : 3), 0, 100);
+    S.mood = clamp(S.mood + 4, 0, 100);
+    S.done++;
+    log('✅ '+a.name+'完成「'+q.title+'」，獲得 '+gold+' 金幣。', 'good');
+  } else {
+    S.rep  = clamp(S.rep  - 4, 0, 100);
+    S.mood = clamp(S.mood - 5, 0, 100);
+    S.failed++;
+    log('❌ '+a.name+'沒能完成「'+q.title+'」，灰頭土臉地回來了。', 'bad');
+  }
+}
+
+function tea(){ if(!S) return;
+  S.stamina = clamp(S.stamina + 16, 0, 100); S.now += 6;
+  log('你泡了一杯茶，靠在椅背上喝完。'); render(); }
+function tidy(){ if(!S) return;
+  S.mood = clamp(S.mood + 18, 0, 100); S.now += 8;
+  log('你把羽毛筆和委託單重新排好，心情舒坦多了。'); render(); }
+
+// ── 畫面 ──────────────────────────────────────
+function meter(id,val,good,mid,bad){
+  $('v-'+id).textContent = Math.round(val)+'%';
+  const f = $('f-'+id);
+  f.style.width = val+'%';
+  f.style.background = val > 55 ? good : (val > 25 ? mid : bad);
+}
+
+function render(){
+  if(!S) return;
+  $('clock').textContent = hhmm(S.now);
+  meter('sta',  S.stamina, '#4ade80', '#fbbf24', '#f87171');
+  meter('mood', S.mood,    '#60a5fa', '#fbbf24', '#f87171');
+  meter('rep',  S.rep,     '#fcd34d', '#fb923c', '#f87171');
+  $('v-gold').textContent = S.gold;
+
+  const map = $('map');
+
+  // 冒險者
+  S.party.forEach((a,i) => {
+    let el = $('tok-a'+a.id);
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'tok-a'+a.id;
+      el.className = 'tok hero';
+      el.innerHTML = a.job.icon + '<span class="cap">'+a.name+'</span>';
+      map.appendChild(el);
+      place(el, P.rest[i]);            // 先就定位，之後的移動才有動畫
+    }
+    el.classList.toggle('busy', a.at === 'away');
+    el.title = a.name+'（'+a.job.name+'）體力 '+Math.round(a.hp)+'%';
+    place(el, a.at === 'rest' ? P.rest[i] : P.door);
+  });
+
+  // 委託人
+  const waiting = S.quests.filter(q => q.takenBy === null);
+  S.quests.forEach(q => {
+    const el = $('tok-q'+q.id);
+    if(q.takenBy !== null && el) el.remove();          // 被接走了就離場
+  });
+  waiting.forEach((q,i) => {
+    let el = $('tok-q'+q.id);
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'tok-q'+q.id;
+      el.className = 'tok cli';
+      el.innerHTML = q.face
+        + '<span class="wait"><i></i></span>'
+        + '<span class="cap">'+q.icon+'</span>';
+      el.onclick = () => { sel = (sel === q.id ? null : q.id); render(); };
+      map.appendChild(el);
+      place(el, P.door);               // 從大門進來
+      requestAnimationFrame(() => place(el, P.queue[i % P.queue.length]));
+    } else {
+      place(el, P.queue[i % P.queue.length]);
+    }
+    const left = q.deadline - S.now;
+    const pct  = clamp(left / q.span * 100, 0, 100);
+    const bar  = el.querySelector('.wait i');
+    bar.style.width = pct+'%';
+    bar.style.background = pct > 50 ? '#4ade80' : (pct > 22 ? '#fbbf24' : '#f87171');
+    el.classList.toggle('urg',  q.urgent);
+    el.classList.toggle('late', pct <= 22);
+    el.classList.toggle('sel',  sel === q.id);
+  });
+  // 已經離場的委託人要清掉
+  Array.from(map.querySelectorAll('.tok.cli')).forEach(el => {
+    const id = +el.id.slice(5);
+    if(!waiting.some(q => q.id === id)) el.remove();
+  });
+
+  // 下方的派任務列
+  const q = sel ? S.quests.find(x => x.id === sel && x.takenBy === null) : null;
+  if(!q){
+    $('bar').innerHTML = '<div class="hint">'
+      + (waiting.length ? '點大廳裡的委託人，看看他要什麼。'
+                        : '大廳現在沒有人在等，難得的清閒。')
+      + '</div>';
+    return;
+  }
+  const free = S.party.filter(a => !a.questId);
+  $('bar').innerHTML =
+      '<div class="ttl">'+q.icon+' '+q.title
+    + (q.urgent ? ' <span style="color:#fca5a5">【急件】</span>' : '')+'</div>'
+    + '<div class="meta">'+q.kind+'　需要體力 '+q.cost+'　耗時 '+q.mins+' 分　'
+    + '報酬 <span class="rew">'+q.reward+' 金</span>　剩 '+(q.deadline - S.now)+' 分鐘</div>'
+    + '<div class="acts">'
+    + (free.length
+        ? free.map(a => '<button data-a="'+a.id+'"'+(a.hp < q.cost ? ' disabled' : '')+'>'
+            + a.job.icon+' '+a.name+(a.job.good.includes(q.kind) ? ' ⭐' : '')
+            + '<span style="opacity:.6"> '+Math.round(a.hp)+'%</span></button>').join('')
+        : '<span style="font-size:11px;color:#fca5a5">所有人都出任務去了</span>')
+    + '</div>';
+  $('bar').querySelectorAll('button[data-a]').forEach(b =>
+    b.onclick = () => assign(q.id, +b.dataset.a));
+}
+
+function finish(reason){
+  clearInterval(timer); timer = null;
+  const rank = S.gold >= 900 ? 'S' : S.gold >= 600 ? 'A' : S.gold >= 350 ? 'B' : 'C';
+  $('veil').classList.remove('off');
+  $('veil-card').innerHTML =
+      '<h1>🌙 下班了</h1><p>'+reason+'</p>'
+    + '<p style="font-size:15px;color:#fcd34d">評價　<b style="font-size:30px">'+rank+'</b></p>'
+    + '<p>完成委託 <b>'+S.done+'</b> 件　失敗 <b>'+S.failed+'</b> 件　過期 <b>'+S.expired+'</b> 件</p>'
+    + '<p>金幣 <b style="color:#fcd34d">'+S.gold+'</b>　聲望 <b>'+Math.round(S.rep)+'%</b></p>'
+    + '<button id="again" style="margin-top:10px;padding:9px 18px">再來一天</button>';
+  $('again').onclick = showIntro;
+}
+
+$('btn-tea').onclick  = tea;
+$('btn-tidy').onclick = tidy;
+$('btn-pause').onclick = () => {
+  if(!S) return;
+  paused = !paused;
+  $('btn-pause').textContent = paused ? '繼續' : '暫停';
+};
+
+drawRooms();
+showIntro();
+</script>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我要活下去</title>
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overscroll-behavior:none}
+  body{
+    background:linear-gradient(170deg,#e8f2fb 0%,#d6e8f7 55%,#e8f2fb 100%);
+    color:#2b303a;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+    display:flex;flex-direction:column;overflow:hidden;touch-action:none;
+  }
+
+  #hud{flex:0 0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+       padding:9px 14px;background:#fff;border-bottom:2px solid #ea580c;
+       box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .stat{display:flex;align-items:baseline;gap:5px}
+  .stat .t{font-size:11px;color:#6b7280}
+  .stat .n{font-size:21px;font-weight:900;color:#c2410c;font-variant-numeric:tabular-nums}
+  #lives{font-size:17px;letter-spacing:2px}
+  #next{font-size:13px;font-weight:800;color:#6b7280;font-variant-numeric:tabular-nums}
+  #next.soon{color:#dc2626}
+  #hud .sp{margin-left:auto}
+
+  #stage{flex:1;position:relative;min-height:0;padding:10px;display:flex}
+  #cv{flex:1;border-radius:12px;border:2px solid #b6d4ec;background:#f2f8fe;
+      box-shadow:0 1px 3px rgba(40,50,70,.07);display:block;width:100%;height:100%}
+
+  #toast{position:absolute;left:0;right:0;top:24px;text-align:center;
+         font-size:15px;font-weight:800;color:#c2410c;pointer-events:none;
+         opacity:0;transition:opacity .25s}
+  #toast.on{opacity:1}
+
+  button{background:#ea580c;color:#fff;border:1px solid #c2410c;border-radius:8px;
+         padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  button:hover{background:#c2410c}
+  button.ghost{background:#fff;color:#c2410c}
+  button.ghost:hover{background:#fff3ea}
+
+  #veil{position:fixed;inset:0;background:rgba(43,48,58,.45);backdrop-filter:blur(2px);
+        display:flex;align-items:center;justify-content:center;padding:18px;z-index:40}
+  #veil.off{display:none}
+  .card{background:#fff;border:2px solid #ea580c;border-radius:16px;padding:24px;
+        max-width:470px;width:100%;text-align:center;
+        box-shadow:0 10px 40px rgba(40,50,70,.3);max-height:92vh;overflow-y:auto}
+  .card h1{margin:0 0 8px;font-size:22px;color:#c2410c}
+  .card p{font-size:13px;color:#4b5563;line-height:1.85;margin:8px 0}
+  .card .big{font-size:40px;font-weight:900;color:#b45309;margin:6px 0}
+  .items{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0;
+         font-size:12px;color:#4b5563;text-align:left}
+  .items div{display:flex;align-items:center;gap:6px;background:#f2f8fe;
+             border:1px solid #cfe3f5;border-radius:8px;padding:5px 7px}
+  .items b{font-size:15px}
+  .hpline{display:flex;gap:5px;justify-content:center;align-items:center;
+          margin:8px 0;font-size:12px;color:#4b5563;flex-wrap:wrap}
+  .hpline i{width:26px;height:14px;border-radius:4px;display:inline-block}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="stat"><span class="t">分數</span><span class="n" id="v-score">0</span></div>
+  <div class="stat"><span class="t">撐了</span><span class="n" id="v-time">0</span><span class="t">秒</span></div>
+  <div class="stat"><span class="t">剩餘</span><span id="lives">❤️❤️❤️</span></div>
+  <div class="sp"></div>
+  <button class="ghost" id="btn-pause">暫停</button>
+</div>
+
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="toast"></div>
+</div>
+
+<div id="veil"><div class="card" id="veil-card"></div></div>
+
+<script>
+'use strict';
+
+// ============================================================
+// 我要活下去（打磚塊・生存模式）
+//
+// 沒有關卡，磚牆每 15 秒整體往下降一層、最上面補一排新的。
+// 兩種死法：磚塊壓到板子那條線，或是球掉光三次。
+// 磚塊的顏色代表「被打過幾下」：綠 → 橘 → 紅 → 鐵灰 → 破。
+// ============================================================
+
+const cv  = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const $   = id => document.getElementById(id);
+
+// 場地高度固定 800，寬度跟著螢幕比例算，這樣不管手機直立還是電腦寬螢幕都填滿。
+const H = 800;
+let W = 600, scale = 1, offX = 0, offY = 0;
+
+// ── 磚塊 ──────────────────────────────────────
+// 磚塊只存「第幾行、第幾列」，實際座標當場算，換螢幕尺寸才不用重排。
+let COLS = 8, BW = 60;
+const PAD = 6, LEFT = 30, TOP = 70, BH = 26;
+const ROW_STEP = BH + PAD;                 // 降一層要移動多少
+// 板子寬度跟著場地寬走，寬螢幕才不會變成一根牙籤
+const paddleW0 = () => Math.round(Math.max(90, Math.min(300, W*0.14)));
+const brickX = k => LEFT + k.c * (BW + PAD);
+const brickY = k => TOP  + k.r * ROW_STEP;
+
+// 依照畫面比例重算場地寬度與欄數
+function layout(cw, ch){
+  W = Math.max(360, Math.min(2400, Math.round(H * cw / ch)));
+  COLS = Math.max(5, Math.min(28, Math.round((W - LEFT*2) / 68)));
+  BW = (W - LEFT*2 - PAD*(COLS-1)) / COLS;
+}
+// 顏色代表「還要再打幾下」：1 下黃、2 下橘、3 下紅、4 下鐵灰
+const HP_COLORS = ['#facc15','#f97316','#ef4444','#64748b'];
+const HP_LABELS = ['打 1 下','打 2 下','打 3 下','打 4 下'];
+const MAX_HP = 4;
+
+const DROP_ROW_MS = 20000;                 // 每 20 秒降一層
+
+// ── 球 ────────────────────────────────────────
+const BASE_SPEED = 9.0;                    // 原本 6.2，照要求加快 0.5 倍
+const RAMP_SEC = 10, RAMP_STEP = 0.4, SPEED_CAP = 15;
+const FIRE_MS = 8000;                      // 火球持續時間
+
+// ── 掉落道具 ──────────────────────────────────
+const ITEMS = [
+  { id:'wide',  icon:'↔️', name:'板子變長',   color:'#22c55e', good:true,  w:9 },
+  { id:'multi', icon:'⚽', name:'一球變三球', color:'#3b82f6', good:true,  w:8 },
+  { id:'slow',  icon:'🐢', name:'球速變慢',   color:'#14b8a6', good:true,  w:8 },
+  { id:'fire',  icon:'🔥', name:'火球',       color:'#dc2626', good:true,  w:9 },
+  { id:'narrow',icon:'↕️', name:'板子變短',   color:'#a855f7', good:false, w:6 },
+  { id:'fast',  icon:'⚡', name:'球速加快',   color:'#f59e0b', good:false, w:6 },
+];
+const ITEM_POOL = ITEMS.flatMap(it => Array(it.w).fill(it));
+const DROP_RATE = 0.38;
+
+let G = null, raf = null, paused = false;
+
+function resize(){
+  const box = $('stage').getBoundingClientRect();
+  const w = box.width - 20, h = box.height - 20;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width  = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const oldCols = COLS;
+  layout(w, h);
+  scale = Math.min(w / W, h / H);
+  offX = (w - W * scale) / 2;
+  offY = (h - H * scale) / 2;
+
+  if(G){
+    // 欄數變了就把超出去的磚塊收回來，板子和球也拉回場內
+    if(COLS !== oldCols) G.bricks = G.bricks.filter(k => k.c < COLS);
+    G.paddle.x = Math.max(G.paddle.w/2, Math.min(W - G.paddle.w/2, G.paddle.x));
+    G.balls.forEach(b => { b.x = Math.max(b.r, Math.min(W - b.r, b.x)); });
+    draw();
+  }
+}
+window.addEventListener('resize', resize);
+
+// ── 建磚 ──────────────────────────────────────
+function makeRow(r){
+  const row = [];
+  for(let c = 0; c < COLS; c++){
+    row.push({ c, r, hp: 1 + Math.floor(Math.random()*MAX_HP) });
+  }
+  return row;
+}
+
+// 整面往下降一層，最上面補一排新的
+function pushRow(){
+  G.bricks.forEach(b => b.r += 1);
+  G.bricks = G.bricks.concat(makeRow(0));
+  G.rowAt = performance.now() + DROP_ROW_MS;
+  toast('⬇️ 磚牆往下壓了一層');
+}
+
+function makeBall(x, y, vx, vy, stuck){
+  return { x, y, r:9, vx, vy, stuck:!!stuck, trail:[] };
+}
+
+function newGame(){
+  G = { score:0, lives:3, bricks:[], items:[],
+        paddle:{ x:W/2, w:paddleW0(), h:14, y:H-48 },
+        balls:[], speed:BASE_SPEED, flash:0,
+        t0:performance.now(),
+        rowAt:performance.now() + DROP_ROW_MS,
+        rampAt:performance.now() + RAMP_SEC*1000,
+        fireUntil:0 };
+  // 開局七排，磚牆大概壓到場地四成的位置
+  for(let r = 0; r < 7; r++) G.bricks = G.bricks.concat(makeRow(r));
+  G.balls = [ makeBall(W/2, G.paddle.y-16, 0, 0, true) ];
+  $('veil').classList.add('off');
+  updateHud();
+  if(!raf) loop();
+}
+
+function updateHud(){
+  $('v-score').textContent = G.score;
+  $('v-time').textContent  = Math.floor((performance.now() - G.t0)/1000);
+  $('lives').textContent   = '❤️'.repeat(G.lives) + '🤍'.repeat(Math.max(0, 3 - G.lives));
+  // 下一層的倒數刻意不顯示：盯著秒數會一直有壓力，磚牆就讓它默默往下壓。
+}
+
+function banner(title, msg, btn, fn){
+  $('veil').classList.remove('off');
+  $('veil-card').innerHTML = '<h1>'+title+'</h1><p>'+msg+'</p>'
+    + '<button id="veil-btn" style="margin-top:8px;padding:9px 20px">'+btn+'</button>';
+  $('veil-btn').onclick = fn;
+}
+
+let toastTimer = null;
+function toast(txt){
+  const el = $('toast');
+  el.textContent = txt;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1100);
+}
+
+// ── 發球與移動 ────────────────────────────────
+function launch(){
+  if(!G) return;
+  const b = G.balls.find(x => x.stuck);
+  if(!b) return;
+  b.stuck = false;
+  const a = (-55 + Math.random()*110) * Math.PI / 180;
+  b.vx = Math.sin(a) * G.speed;
+  b.vy = -Math.abs(Math.cos(a)) * G.speed;
+}
+
+function movePaddle(clientX){
+  if(!G) return;
+  const rect = cv.getBoundingClientRect();
+  const lx = (clientX - rect.left - offX) / scale;
+  G.paddle.x = Math.max(G.paddle.w/2, Math.min(W - G.paddle.w/2, lx));
+  G.balls.forEach(b => { if(b.stuck) b.x = G.paddle.x; });
+}
+
+cv.addEventListener('mousemove', e => movePaddle(e.clientX));
+cv.addEventListener('touchmove', e => { movePaddle(e.touches[0].clientX); e.preventDefault(); }, {passive:false});
+cv.addEventListener('touchstart', e => { movePaddle(e.touches[0].clientX); launch(); e.preventDefault(); }, {passive:false});
+cv.addEventListener('mousedown', launch);
+window.addEventListener('keydown', e => { if(e.code === 'Space'){ launch(); e.preventDefault(); } });
+
+// ── 道具 ──────────────────────────────────────
+function dropItem(x, y){
+  if(Math.random() > DROP_RATE) return;
+  G.items.push({ x, y, vy:2.8, t: ITEM_POOL[Math.floor(Math.random()*ITEM_POOL.length)] });
+}
+
+function applyItem(t){
+  const p = G.paddle;
+  switch(t.id){
+    case 'wide':   p.w = Math.min(W*0.26, p.w + W*0.03); break;
+    case 'narrow': p.w = Math.max(W*0.075, p.w - W*0.045); break;
+    case 'multi': {
+      // 分裂出來的兩顆一律朝上。
+      // 原本是照母球的方向 ±25 度，母球正在往下掉的時候三顆會一起往下衝、
+      // 一瞬間全部出界，玩起來就像「拿到三球反而馬上扣一條命」。
+      const add = [];
+      G.balls.filter(b => !b.stuck).forEach(b => {
+        [-25, 25].forEach(deg => {
+          const a  = deg * Math.PI/180;
+          const sp = Math.hypot(b.vx, b.vy) || G.speed;
+          add.push(makeBall(b.x, b.y, Math.sin(a)*sp, -Math.abs(Math.cos(a)*sp), false));
+        });
+      });
+      G.balls = G.balls.concat(add).slice(0, 9);
+      break;
+    }
+    case 'slow': G.speed = Math.max(6.0, G.speed - 1.3); rescale(); break;
+    case 'fast': G.speed = Math.min(SPEED_CAP + 1, G.speed + 1.3); rescale(); break;
+    case 'fire':
+      G.fireUntil = performance.now() + FIRE_MS;
+      G.balls.forEach(b => b.trail.length = 0);
+      break;
+  }
+  G.score += t.good ? 30 : 10;
+  updateHud();
+  toast(t.icon + ' ' + t.name);
+}
+
+function rescale(){
+  G.balls.forEach(b => {
+    if(b.stuck) return;
+    const sp = Math.hypot(b.vx, b.vy) || 1;
+    b.vx = b.vx / sp * G.speed;
+    b.vy = b.vy / sp * G.speed;
+  });
+}
+
+// 打中一塊磚。回傳是否把它打破了。
+function hitBrick(idx){
+  const br = G.bricks[idx];
+  br.hp--;
+  G.score += 10;
+  G.flash = 4;
+  if(br.hp <= 0){
+    G.bricks.splice(idx, 1);
+    G.score += 20;
+    dropItem(brickX(br) + BW/2, brickY(br) + BH/2);
+    return true;
+  }
+  return false;
+}
+
+// ── 每一幀 ────────────────────────────────────
+function step(){
+  const p = G.paddle;
+  const now = performance.now();
+  const fire = now < G.fireUntil;
+  const allStuck = G.balls.every(b => b.stuck);
+
+  // 磚牆往下壓。球還沒發出去就先不倒數，不然一開場就被壓著打。
+  if(allStuck){
+    G.rowAt  = now + DROP_ROW_MS;
+    G.rampAt = now + RAMP_SEC*1000;
+  } else {
+    if(now >= G.rowAt) pushRow();
+    if(now >= G.rampAt){
+      G.rampAt = now + RAMP_SEC*1000;
+      if(G.speed < SPEED_CAP){
+        G.speed = Math.min(SPEED_CAP, G.speed + RAMP_STEP);
+        rescale();
+        toast('⏩ 球速加快了');
+      }
+    }
+  }
+
+  // 球
+  for(let i = G.balls.length - 1; i >= 0; i--){
+    const b = G.balls[i];
+    if(b.stuck){ b.x = p.x; b.y = p.y - 16; continue; }
+
+    b.x += b.vx; b.y += b.vy;
+
+    // 火焰拖尾：只有火球狀態才留，退回普通球就慢慢消掉
+    if(fire){
+      b.trail.push({ x:b.x, y:b.y });
+      if(b.trail.length > 12) b.trail.shift();
+    } else if(b.trail.length){
+      b.trail.shift();
+    }
+
+    if(b.x - b.r < 0){ b.x = b.r; b.vx = Math.abs(b.vx); }
+    if(b.x + b.r > W){ b.x = W - b.r; b.vx = -Math.abs(b.vx); }
+    if(b.y - b.r < 0){ b.y = b.r; b.vy = Math.abs(b.vy); }
+
+    if(b.vy > 0 && b.y + b.r >= p.y && b.y - b.r <= p.y + p.h
+       && b.x >= p.x - p.w/2 - b.r && b.x <= p.x + p.w/2 + b.r){
+      const hit = Math.max(-1, Math.min(1, (b.x - p.x) / (p.w/2)));
+      const ang = hit * 60 * Math.PI / 180;
+      const sp  = Math.hypot(b.vx, b.vy);
+      b.vx = Math.sin(ang) * sp;
+      b.vy = -Math.abs(Math.cos(ang) * sp);
+      b.y  = p.y - b.r - 1;
+    }
+
+    // 磚塊。火球狀態下直接穿透，一路消到底，不反彈。
+    for(let k = G.bricks.length - 1; k >= 0; k--){
+      const br = G.bricks[k], bx = brickX(br), by = brickY(br);
+      if(b.x + b.r < bx || b.x - b.r > bx + BW ||
+         b.y + b.r < by || b.y - b.r > by + BH) continue;
+      if(fire){
+        G.bricks.splice(k, 1);
+        G.score += 30;
+        G.flash = 4;
+        dropItem(bx + BW/2, by + BH/2);
+        continue;                       // 不反彈，繼續往前撞下一塊
+      }
+      const ox = Math.min(b.x + b.r - bx, bx + BW - (b.x - b.r));
+      const oy = Math.min(b.y + b.r - by, by + BH - (b.y - b.r));
+      if(ox < oy) b.vx = -b.vx; else b.vy = -b.vy;
+      hitBrick(k);
+      break;
+    }
+
+    if(b.y - b.r > H) G.balls.splice(i, 1);
+  }
+
+  // 道具
+  for(let i = G.items.length - 1; i >= 0; i--){
+    const it = G.items[i];
+    it.y += it.vy;
+    const caught = it.y + 11 >= p.y && it.y - 11 <= p.y + p.h
+                   && it.x >= p.x - p.w/2 - 11 && it.x <= p.x + p.w/2 + 11;
+    if(caught){ applyItem(it.t); G.items.splice(i,1); continue; }
+    if(it.y - 11 > H) G.items.splice(i,1);
+  }
+
+  // 死法一：磚塊壓到板子那條線
+  if(G.bricks.some(br => brickY(br) + BH >= p.y)) return gameOver('磚牆壓到底了');
+
+  // 死法二：球全部掉光。注意是「全部」，剩一顆也不算。
+  if(G.balls.length === 0){
+    G.lives--;
+    G.items = [];
+    G.fireUntil = 0;
+    updateHud();
+    if(G.lives <= 0) return gameOver('三條命都用完了');
+    G.paddle.w = Math.max(paddleW0()*0.9, G.paddle.w);
+    G.balls = [ makeBall(p.x, p.y-16, 0, 0, true) ];
+  }
+
+  updateHud();
+}
+
+// ── 畫面 ──────────────────────────────────────
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function draw(){
+  const box = cv.getBoundingClientRect();
+  ctx.clearRect(0, 0, box.width, box.height);
+  ctx.save();
+  ctx.translate(offX, offY);
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = '#f2f8fe';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(56,120,180,.12)';
+  ctx.lineWidth = 1;
+  for(let x = 0; x <= W; x += 40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y = 0; y <= H; y += 40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // 危險線
+  const p = G.paddle;
+  ctx.strokeStyle = 'rgba(220,38,38,.35)';
+  ctx.setLineDash([8,6]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(W, p.y); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 磚塊
+  G.bricks.forEach(k => {
+    ctx.fillStyle = HP_COLORS[Math.min(Math.max(k.hp,1), MAX_HP) - 1];
+    roundRect(brickX(k), brickY(k), BW, BH, 6); ctx.fill();
+  });
+
+  // 道具
+  G.items.forEach(it => {
+    ctx.fillStyle = it.t.color;
+    ctx.beginPath(); ctx.arc(it.x, it.y, 13, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 14px "Noto Sans TC",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(it.t.icon, it.x, it.y + 1);
+  });
+
+  // 板子
+  ctx.fillStyle = '#ea580c';
+  roundRect(p.x - p.w/2, p.y, p.w, p.h, 7); ctx.fill();
+
+  // 球。火球狀態會拖出一條橘紅色的火焰。
+  const fire = performance.now() < G.fireUntil;
+  G.balls.forEach(b => {
+    // 拖尾：越舊的越小越淡，顏色由紅轉黃
+    b.trail.forEach((t, i) => {
+      const k = (i + 1) / b.trail.length;        // 0（最舊）～1（最新）
+      ctx.globalAlpha = k * 0.6;
+      ctx.fillStyle = k > 0.66 ? '#fbbf24' : (k > 0.33 ? '#f97316' : '#dc2626');
+      ctx.beginPath(); ctx.arc(t.x, t.y, b.r * (0.35 + k*0.75), 0, Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    if(fire){
+      ctx.shadowColor = '#f97316'; ctx.shadowBlur = 22;
+      ctx.fillStyle = '#fde047';                 // 火球本體是亮黃的核心
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 1, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = G.flash > 0 ? '#fbbf24' : '#2b303a';
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+    }
+  });
+  ctx.shadowBlur = 0;
+  if(G.flash > 0) G.flash--;
+
+  if(G.balls.some(b => b.stuck)){
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '600 15px "Noto Sans TC",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('點一下發球', W/2, H - 110);
+  }
+  ctx.restore();
+}
+
+function loop(){
+  raf = requestAnimationFrame(loop);
+  if(!G || paused) return;
+  if($('veil').classList.contains('off')) step();
+  draw();
+}
+
+function gameOver(reason){
+  const sec = Math.floor((performance.now() - G.t0)/1000);
+  banner('結束了',
+    reason + '。<br>你撐了 <b>'+sec+'</b> 秒。<div class="big">'+G.score+'</div>分',
+    '再來一次', newGame);
+}
+
+// ── 開場 ──────────────────────────────────────
+$('btn-pause').onclick = () => {
+  paused = !paused;
+  $('btn-pause').textContent = paused ? '繼續' : '暫停';
+};
+
+banner('🧱 我要活下去',
+  '沒有關卡，<b>磚牆每 20 秒往下壓一層</b>，最上面會補一排新的。<br>'
+  + '撐越久分數越高，球也會越來越快。'
+  + '<div class="hpline">'
+  + HP_COLORS.map((c,i) => '<span><i style="background:'+c+'"></i>'+HP_LABELS[i]+'</span>').join('')
+  + '</div>'
+  + '<p style="margin:2px 0 8px;font-size:12px">磚塊的顏色代表<b>還要再打幾下</b>，新長出來的硬度隨機。</p>'
+  + '<div class="items">'
+  + ITEMS.map(it => '<div><b>'+it.icon+'</b>'+it.name
+      + (it.good ? '' : '<span style="color:#ef4444">（陷阱）</span>')+'</div>').join('')
+  + '</div>'
+  + '<b style="color:#dc2626">🔥 火球</b>可以穿透磚塊、一路消到底。<br>'
+  + '磚牆壓到紅線，或球掉光三次，就結束。',
+  '開始', newGame);
+
+resize();
+loop();
+</script>
+</body>
+</html>
