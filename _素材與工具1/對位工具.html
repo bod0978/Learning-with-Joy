@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>立繪對位工具</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#15171c; color:#e7ebf3;
+         font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif; }
+  #wrap { display:flex; gap:18px; padding:18px; align-items:flex-start; }
+  #left { flex:0 0 auto; position:sticky; top:18px; }
+  #stage { position:relative; width:440px; height:584px;
+           background:#2b2f3a; border-radius:8px; overflow:hidden; }
+  #stage img { position:absolute; left:0; top:0; transform-origin:0 0; }
+  #guide { position:absolute; inset:0; pointer-events:none; }
+  #panel { flex:1; min-width:360px; max-width:600px; }
+  h2 { margin:0 0 10px; font-size:17px; }
+  .row { display:flex; align-items:center; gap:8px; margin:5px 0; }
+  .row label { width:76px; font-size:13px; color:#9fb0c8; flex:0 0 auto; }
+  .row input[type=range] { flex:1; min-width:80px; }
+  .row .val { width:50px; text-align:right; font-size:13px;
+              font-variant-numeric:tabular-nums; }
+  select, button { background:#242936; color:#e7ebf3; border:1px solid #3a4152;
+                   border-radius:6px; padding:7px 10px; font-size:14px; }
+  button { cursor:pointer; }
+  button:hover { background:#2e3443; }
+  fieldset { border:1px solid #333a49; border-radius:8px; margin:10px 0; padding:8px 12px 10px; }
+  fieldset.missing { opacity:0.38; }
+  legend { font-size:13px; color:#8fe3c0; padding:0 6px; }
+  legend .no { color:#d08a7a; font-size:11px; }
+  #out { width:100%; height:140px; background:#0f1116; color:#9fe8b8;
+         border:1px solid #333a49; border-radius:6px; font-family:Consolas,monospace;
+         font-size:12px; padding:8px; }
+  .hint { font-size:12px; color:#7e8da3; line-height:1.6; margin:6px 0 0; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .tag { font-size:12px; padding:5px 10px; border-radius:10px; background:#333a49; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="left">
+    <div id="stage">
+      <svg id="guide" viewBox="0 0 880 1168" preserveAspectRatio="none">
+        <g stroke="#00ff88" stroke-width="2" opacity="0.5">
+          <line id="gl-h" x1="0" y1="372" x2="880" y2="372"></line>
+          <line x1="440" y1="0" x2="440" y2="1168"></line>
+        </g>
+      </svg>
+    </div>
+    <div class="bar">
+      <button id="btn-guide">參考線</button>
+      <button id="btn-prev">← 上一套</button>
+      <button id="btn-next">下一套 →</button>
+    </div>
+    <p class="hint">綠線是身體的肩膀高度。<br>灰掉的那幾層代表還沒有那張圖。</p>
+  </div>
+
+  <div id="panel">
+    <h2>立繪對位工具</h2>
+    <div class="bar">
+      <select id="sel-set"></select>
+      <span class="tag" id="tag-done">已調 0 / 20</span>
+    </div>
+    <div id="layers"></div>
+
+    <fieldset><legend>預覽用（不會存進表）</legend>
+      <div class="row"><label>背景</label><select id="sel-bg" style="flex:1"></select></div>
+      <div class="row"><label>坐騎</label><select id="sel-mount" style="flex:1"></select></div>
+      <div class="row"><label>寵物</label><select id="sel-pet" style="flex:1"></select></div>
+    </fieldset>
+
+    <div class="bar">
+      <button id="btn-copyone">套到同性別其他套</button>
+      <button id="btn-reset">這套重設</button>
+      <button id="btn-dump">產生設定</button>
+      <button id="btn-save">下載 JSON</button>
+    </div>
+    <textarea id="out" readonly placeholder="按「產生設定」會把 20 套的數字列在這裡"></textarea>
+  </div>
+</div>
+
+<script>
+// ---- 圖層。order 由小到大 = 由後往前疊 ----
+// part 是檔名後面那個詞；crop=true 代表這層多一條「切掉上方」
+const LAYERS = [
+  { key:'cape',  part:'斗篷', name:'斗篷（身體後面）', order:1 },
+  { key:'body',  part:null,   name:'身體',             order:2, fixed:true },
+  { key:'cloth', part:'服裝', name:'服裝',             order:3, crop:true },
+  { key:'shoe',  part:'鞋子', name:'鞋子',             order:4 },
+  { key:'glove', part:'手套', name:'手套',             order:5 },
+  { key:'hat',   part:'帽子', name:'帽子',             order:6 },
+  { key:'off',   part:'副手', name:'副手武器',         order:7 },
+  { key:'wpn',   part:'主手', name:'主手武器',         order:8 },
+];
+// 舊檔名還在用「武器」「披風」，找不到新名字時退回舊的
+const FALLBACK = { '主手':['武器'], '斗篷':['披風'] };
+
+const SETS = [
+  ['M','男・劍士',   '男服裝','男01_劍士'],
+  ['M','男・弓箭手', '男服裝','男02_弓箭手'],
+  ['M','男・大賢者', '男服裝','男_大賢者'],
+  ['M','男・祭司',   '男服裝','男_祭司'],
+  ['M','男・刺客',   '男服裝','男版_刺客'],
+  ['M','男・法師',   '男服裝','男版_法師'],
+  ['M','男・狙擊王', '男服裝','男版_狙擊王'],
+  ['M','男・遊俠',   '男服裝','男版_遊俠'],
+  ['M','男・魔導士', '男服裝','男版_魔導士'],
+  ['M','男・龍騎士', '男服裝','男版_龍騎士'],
+  ['F','女・劍士',   '女服裝','女01_劍士'],
+  ['F','女・龍騎士', '女服裝','女01_龍騎士'],
+  ['F','女・遊俠',   '女服裝','女02_遊俠'],
+  ['F','女・刺客',   '女服裝','女03_刺客'],
+  ['F','女・法師',   '女服裝','女04_法師'],
+  ['F','女・魔導士', '女服裝','女05_魔導士'],
+  ['F','女・弓箭手', '女服裝','女06_弓箭手'],
+  ['F','女・狙擊王', '女服裝','女07_狙擊王'],
+  ['F','女・大賢者', '女服裝','女版_大賢者'],
+  ['F','女・祭司',   '女服裝','女版_祭司'],
+];
+const MOUNTS = ['坐騎01_陸行鳥','坐騎02_白狼','坐騎03_赤焰飛龍','坐騎04_彩虹飛馬',
+  '坐騎05_機械陸行車','坐騎06_未來機車','坐騎07_懸浮跑車','坐騎08_機甲步行機',
+  '坐騎09_磁浮列車','坐騎10_噴射飛車'];
+const PETS = ['寵物01_小龍','寵物02_雪白貓頭鷹','寵物03_小鳳凰','寵物04_機械貓',
+  '寵物05_全息柴犬','寵物06_迷你無人機','寵物07_雷電精靈','寵物08_紫焰狐',
+  '寵物09_冰晶企鵝','寵物10_機械龍寶寶'];
+const SCENES = ['背景01_森林聖域','背景02_火山熔岩','背景03_高山神殿','背景04_遺跡花園',
+  '背景05_夜空競技場','背景06_雪國戰場','背景07_沙漠遺址','背景08_地下城',
+  '背景09_巨龍巢穴','背景10_精靈樹海','元素01_雷電','元素02_紫焰','元素03_熔岩',
+  '元素04_冰霜','元素05_暗影','元素06_聖光','元素07_風暴','元素08_雷與紫焰'];
+
+const VIEW = 0.5;                       // 880 的畫布縮到 440 顯示
+const DEF = { s:75, x:0, y:0, c:0 };    // 新圖層的預設：原位、不縮
+const DEFAULTS = {                      // 幾層有比較好的起點
+  cape:  { s:70, x:0, y:360, c:0 },
+  cloth: { s:75, x:0, y:284, c:0 },
+  wpn:   { s:52, x:214, y:450, c:0 },
+};
+const KEY = 'lwj_fit_v2', OLDKEY = 'lwj_fit_v1';
+
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { state = {}; }
+// 從舊版搬過來（舊版只有 cloth / cape / wpn）
+if (!Object.keys(state).length) {
+  try {
+    const old = JSON.parse(localStorage.getItem(OLDKEY) || '{}');
+    for (const k in old) {
+      state[k] = { touched: !!old[k].touched };
+      for (const p of ['cloth','cape','wpn'])
+        if (old[k][p]) state[k][p] = Object.assign({ c:0 }, old[k][p]);
+    }
+  } catch(e) {}
+}
+
+let idx = 0;
+const $ = id => document.getElementById(id);
+const enc = s => encodeURIComponent(s);
+const setOf = i => SETS[i];
+
+function cur() {
+  const name = setOf(idx)[1];
+  if (!state[name]) state[name] = {};
+  const c = state[name];
+  for (const L of LAYERS)
+    if (!L.fixed && !c[L.key])
+      c[L.key] = Object.assign({}, DEF, DEFAULTS[L.key] || {});
+  return c;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+  $('tag-done').textContent = '已調 ' +
+    SETS.filter(s => state[s[1]] && state[s[1]].touched).length + ' / ' + SETS.length;
+}
+
+// ---- 建立圖層 <img> 與控制項 ----
+const stage = $('stage'), panel = $('layers');
+for (const L of LAYERS) {
+  const img = document.createElement('img');
+  img.id = 'l-' + L.key;
+  img.style.zIndex = L.order;
+  img.onerror = () => { img.dataset.ok = '0'; img.style.display = 'none'; paintMissing(); };
+  img.onload  = () => { img.dataset.ok = '1'; img.style.display = 'block'; paintMissing(); };
+  stage.insertBefore(img, $('guide'));
+  if (L.fixed) continue;
+
+  const fs = document.createElement('fieldset');
+  fs.id = 'fs-' + L.key;
+  fs.innerHTML = '<legend>' + L.name + ' <span class="no"></span></legend>' +
+    [['s','縮放',20,140],['x','左右',-400,400],['y','上下',-400,800]]
+      .concat(L.crop ? [['c','切掉上方',0,600]] : [])
+      .map(([k,lab,mn,mx]) =>
+        '<div class="row"><label>'+lab+'</label>' +
+        '<input type="range" id="'+L.key+'-'+k+'" min="'+mn+'" max="'+mx+'" step="1">' +
+        '<span class="val" id="'+L.key+'-'+k+'-v"></span></div>').join('');
+  panel.appendChild(fs);
+
+  for (const k of (L.crop ? ['s','x','y','c'] : ['s','x','y']))
+    $(L.key + '-' + k).oninput = e => {
+      const c = cur(); c[L.key][k] = +e.target.value; c.touched = true;
+      save(); render();
+    };
+}
+$('guide').style.zIndex = 50;
+
+function paintMissing() {
+  for (const L of LAYERS) {
+    if (L.fixed) continue;
+    const fs = $('fs-' + L.key), img = $('l-' + L.key);
+    const missing = img.dataset.ok === '0';
+    fs.classList.toggle('missing', missing);
+    fs.querySelector('.no').textContent = missing ? '（沒有這張圖）' : '';
+  }
+}
+
+// 試新檔名，404 就退回舊檔名
+function srcFor(dir, pre, part) {
+  const names = [part].concat(FALLBACK[part] || []);
+  return names.map(n => enc(dir) + '/' + enc(pre + '_' + n) + '.png');
+}
+function loadLayer(img, urls) {
+  let i = 0;
+  const tryNext = () => {
+    if (i >= urls.length) { img.dataset.ok = '0'; img.style.display = 'none'; paintMissing(); return; }
+    const u = urls[i++];
+    const probe = new Image();
+    probe.onload  = () => { img.src = u; };
+    probe.onerror = tryNext;
+    probe.src = u;
+  };
+  tryNext();
+}
+
+function render() {
+  const [g, name, dir, pre] = setOf(idx);
+  const c = cur();
+
+  const body = $('l-body');
+  body.src = enc(dir) + '/' + enc(g === 'M' ? '初始角色_男' : '初始角色_女') + '.png';
+  body.style.transform = 'scale(' + VIEW + ')';
+
+  for (const L of LAYERS) {
+    if (L.fixed) continue;
+    const img = $('l-' + L.key), v = c[L.key];
+    loadLayer(img, srcFor(dir, pre, L.part));
+    img.style.transform = 'translate(' + (v.x*VIEW) + 'px,' + (v.y*VIEW) + 'px) scale(' + (VIEW*v.s/100) + ')';
+    img.style.clipPath = L.crop ? 'inset(' + (v.c||0) + 'px 0 0 0)' : 'none';
+    for (const k of (L.crop ? ['s','x','y','c'] : ['s','x','y'])) {
+      $(L.key+'-'+k).value = v[k] || 0;
+      $(L.key+'-'+k+'-v').textContent = k === 's' ? (v[k] + '%') : (v[k] || 0);
+    }
+  }
+
+  const bg = $('sel-bg').value, mt = $('sel-mount').value, pt = $('sel-pet').value;
+  setExtra('x-bg', bg && (enc('背景')+'/'+enc(bg)+'.png'), 0,
+    'width:440px;height:584px;object-fit:cover;left:0;top:0;');
+  setExtra('x-mount', mt && (enc('配件')+'/'+enc(mt)+'.png'), 60,
+    'width:480px;left:-20px;bottom:0;top:auto;');
+  setExtra('x-pet', pt && (enc('配件')+'/'+enc(pt)+'.png'), 61,
+    'width:105px;left:305px;top:65px;');
+
+  const y = g === 'M' ? 372 : 400;
+  $('gl-h').setAttribute('y1', y); $('gl-h').setAttribute('y2', y);
+}
+
+function setExtra(id, url, z, css) {
+  let e = $(id);
+  if (!e) { e = document.createElement('img'); e.id = id; stage.appendChild(e); }
+  if (!url) { e.style.display = 'none'; return; }
+  e.src = url;
+  e.style.cssText = 'position:absolute;display:block;transform:none;z-index:' + z + ';' + css;
+}
+
+SETS.forEach((s,i) => $('sel-set').add(new Option(s[1], i)));
+$('sel-bg').add(new Option('（不要背景）',''));    SCENES.forEach(s => $('sel-bg').add(new Option(s,s)));
+$('sel-mount').add(new Option('（不要坐騎）','')); MOUNTS.forEach(s => $('sel-mount').add(new Option(s,s)));
+$('sel-pet').add(new Option('（不要寵物）',''));   PETS.forEach(s => $('sel-pet').add(new Option(s,s)));
+
+$('sel-set').onchange = e => { idx = +e.target.value; render(); };
+['sel-bg','sel-mount','sel-pet'].forEach(id => $(id).onchange = render);
+$('btn-guide').onclick = () => {
+  const gg = $('guide');
+  gg.style.display = gg.style.display === 'none' ? 'block' : 'none';
+};
+$('btn-prev').onclick = () => { idx = (idx-1+SETS.length)%SETS.length; $('sel-set').value = idx; render(); };
+$('btn-next').onclick = () => { idx = (idx+1)%SETS.length; $('sel-set').value = idx; render(); };
+$('btn-reset').onclick = () => { delete state[setOf(idx)[1]]; save(); render(); };
+$('btn-copyone').onclick = () => {
+  const g = setOf(idx)[0], c = JSON.parse(JSON.stringify(cur()));
+  SETS.filter(s => s[0] === g).forEach(s => { state[s[1]] = JSON.parse(JSON.stringify(c)); });
+  save(); render();
+};
+
+function dump() {
+  const o = {};
+  SETS.forEach(s => {
+    const c = state[s[1]]; if (!c) return;
+    const e = {};
+    for (const L of LAYERS) if (!L.fixed && c[L.key]) e[L.key] = c[L.key];
+    o[s[1]] = e;
+  });
+  return JSON.stringify(o, null, 2);
+}
+$('btn-dump').onclick = () => { $('out').value = dump(); $('out').select(); };
+$('btn-save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([dump()], { type:'application/json' }));
+  a.download = '對位設定.json'; a.click();
+};
+
+save();
+render();
+</script>
+</body>
+</html>
