@@ -164,6 +164,35 @@ input[type="range"]{width:100%;accent-color:#F59E0B;cursor:pointer}
   .rest-card .nm{font-size:13px}
   .rest-card .ds{font-size:10.5px;line-height:1.45}
 }
+/* 玩小遊戲時整片蓋滿螢幕，畫面上只留右上角一顆 ☰。
+   做成 body 底下的獨立圖層，不受 .box 的圓角與內距影響。 */
+#rest-play{position:fixed;inset:0;z-index:9000;background:#000;display:none}
+#rest-play.on{display:block}
+#rest-play #rest-frame{width:100%;height:100%;border:0;border-radius:0;display:block;background:#eef1f5}
+.rest-menu-btn{
+  position:fixed;z-index:9100;
+  top:calc(env(safe-area-inset-top,0px) + 10px);
+  right:calc(env(safe-area-inset-right,0px) + 10px);
+  width:44px;height:44px;border-radius:12px;
+  border:2px solid #EA580C;background:rgba(15,23,42,.82);
+  color:#FED7AA;font-size:21px;font-weight:900;line-height:1;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#rest-play.on .rest-menu-btn{display:flex}
+.rest-menu-btn:active{transform:scale(.94)}
+/* 長條彈窗：從螢幕上緣滑下來，橫跨整個寬度 */
+.rest-bar{
+  position:fixed;top:0;left:0;right:0;z-index:9050;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:calc(env(safe-area-inset-top,0px) + 11px) 66px 11px 14px;
+  background:linear-gradient(180deg,rgba(15,23,42,.98),rgba(15,23,42,.90));
+  border-bottom:2px solid #EA580C;box-shadow:0 8px 24px rgba(0,0,0,.5);
+  transform:translateY(-115%);transition:transform .22s ease}
+.rest-bar.open{transform:translateY(0)}
+.rest-bar .nm{font-size:15px;font-weight:900;color:#FB923C;flex:1;min-width:110px}
+.rest-bar .tm{font-size:12.5px;color:#FED7AA;opacity:.85;white-space:nowrap}
+@media(max-width:420px){ .rest-bar .nm{font-size:13.5px} .rest-bar .btn-top{font-size:12px;padding:5px 9px} }
+
 .realm-card.rest{
   border-color:#FB923C;
   background:linear-gradient(140deg,#4A1403,#7C2D12 35%,#C2410C 55%,#4A1403);
@@ -4650,15 +4679,38 @@ function ensureRestDOM(){
     +'<div style="font-size:20px;font-weight:900;color:#FB923C">🎮 勇者休息區</div>'
     +'<div class="bg" style="border-color:#EA580C;color:#FED7AA"><span id="rest-left">00:00</span><span id="rest-earn" style="opacity:.75"></span></div>'
     +'</div>'
-    +'<div id="rest-list" class="rest-grid"></div>'
-    +'<div id="rest-play" style="display:none">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
-    +'<button class="btn-top" onclick="backToRestList()">⬅️ 選別的遊戲</button>'
-    +'<div id="rest-now" style="font-size:15px;font-weight:800;color:#FB923C"></div>'
-    +'</div>'
-    +'<iframe id="rest-frame" style="width:100%;height:min(72vh,660px);border:2px solid #EA580C;border-radius:14px;background:#eef1f5" title="小遊戲"></iframe>'
-    +'</div>';
+    +'<div id="rest-list" class="rest-grid"></div>';
   box.appendChild(div);
+
+  // 遊戲本體是全螢幕圖層，掛在 body 底下而不是 .box 裡面，
+  // 這樣才能真的鋪滿整個螢幕（手機橫著玩的咖啡廳最需要）。
+  const play=document.createElement('div');
+  play.id='rest-play';
+  play.innerHTML='<div id="rest-bar" class="rest-bar">'
+    +'<div class="nm" id="rest-now"></div>'
+    +'<div class="tm" id="rest-bar-time"></div>'
+    +'<button class="btn-top" onclick="backToRestList()">⬅️ 退回小遊戲選單</button>'
+    +'</div>'
+    +'<button class="rest-menu-btn" onclick="toggleRestBar()" aria-label="選單">☰</button>'
+    +'<iframe id="rest-frame" title="小遊戲"></iframe>';
+  document.body.appendChild(play);
+}
+
+// 右上角那顆 ☰：拉出長條彈窗，再按一次收回去
+function toggleRestBar(){
+  const bar=document.getElementById('rest-bar');
+  if(!bar) return;
+  const open=!bar.classList.contains('open');
+  bar.classList.toggle('open',open);
+  if(open){
+    const t=document.getElementById('rest-bar-time');
+    if(t) t.innerText = REST_LOCKED ? '🚧 測試中・不計時'
+                                    : '⏳ 剩 '+Math.floor(restLeftSec()/60)+':'+String(restLeftSec()%60).padStart(2,'0');
+  }
+}
+function closeRestBar(){
+  const bar=document.getElementById('rest-bar');
+  if(bar) bar.classList.remove('open');
 }
 
 function openRest(){
@@ -4758,9 +4810,12 @@ function playRest(id){
   if(!g) return;
   if(!REST_LOCKED && restLeftSec()<=0) return endRest(true);   // 測試期間不管制
   document.getElementById('rest-list').style.display='none';
-  document.getElementById('rest-play').style.display='block';
+  document.getElementById('rest-play').classList.add('on');
+  document.body.style.overflow='hidden';          // 全螢幕時不要讓底下的頁面還能捲
+  closeRestBar();                                  // 每次進遊戲彈窗都是收起來的
   document.getElementById('rest-now').innerText=g.icon+' '+g.name;
-  document.getElementById('rest-frame').src=g.file;
+  // 帶 ?embed=1 讓小遊戲知道自己被嵌在休息區裡，右上角要讓位給 ☰
+  document.getElementById('rest-frame').src=g.file+(g.file.indexOf('?')<0?'?embed=1':'&embed=1');
   if(!REST_LOCKED) startRestClock();   // 封關測試期間先不計時
 }
 
@@ -4768,7 +4823,9 @@ function backToRestList(){
   stopRestClock();           // 回到清單就停錶，挑遊戲的時間不算
   const play=document.getElementById('rest-play');
   if(!play) return;
-  play.style.display='none';
+  closeRestBar();
+  play.classList.remove('on');
+  document.body.style.overflow='';
   const f=document.getElementById('rest-frame');
   if(f) f.src='about:blank';          // 停掉上一款的計時器與音效
   const list=document.getElementById('rest-list');
@@ -4783,7 +4840,9 @@ function startRestClock(){
   if(!r.firstAt) r.firstAt=now;     // 今天第一次玩
   r.lastAt=now;
   saveRPG();
-  restWarned = r.used >= REST_WARN_SEC;   // 同一天提醒過就不再跳
+  // 進來時就已經低於 5 分鐘的話不用跳，畫面上本來就有倒數；
+  // 之後回去練習換到新的時間，下次開錶會重新武裝這個提醒。
+  restWarned = restLeftSec() <= REST_WARN_SEC;
   clearInterval(restTimer);
   restTimer=setInterval(()=>{
     ensureRestData();
@@ -4792,7 +4851,7 @@ function startRestClock(){
     touchApp();                      // 順便更新罰停狀態
     const left=restLeftSec();
     const lbl=document.getElementById('rest-left');
-    if(lbl) lbl.innerText=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+    if(lbl) lbl.innerText='⏳ 剩 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
     if(rpgSave.rest.used%15===0) saveRPG();
     if(!restWarned && restLeftSec()<=REST_WARN_SEC){
       restWarned=true;
@@ -5021,7 +5080,7 @@ const HUB_CARDS=[
   {rm:'hell',  icon:'🔥', name:'地獄試煉場',  desc:'全科混合惡魔題・最高難度<br>明星考題、模擬考、跨科統整', special:'hell'}
 ];
 // 版本號：改版後請一併更新這裡的日期，手機上才看得出裝到的是哪一版
-const APP_VERSION='v1.7.1798041600';
+const APP_VERSION='v1.8.20261225';
 const HUB_HTML=`<div class="hub-title">🏰 選擇你要挑戰的知識王國</div>
     <div style="font-size:14px;color:#94A3B8;margin-bottom:4px">每個王國都有獨立的年級／科目分類，關卡數依題庫深度而定，打贏可獲得經驗值升級！</div>
     <div class="realm-grid">`+
@@ -6692,6 +6751,9 @@ window.addEventListener('resize',autoDetectDevice);
       if(shown('play-view')){ openRealm(curRealm); return; }        // 答題中 → 回關卡地圖
       if(shown('res-view')){ openRealm(curRealm); return; }         // 結算畫面 → 回關卡地圖
       // 休息區要走 closeRest()，否則防沉迷的計時器會留在背景繼續跑
+      // 正在玩遊戲的話，返回鍵先退回小遊戲選單；已經在選單才回大廳
+      {const p=document.getElementById('rest-play');
+       if(p&&p.classList.contains('on')){ backToRestList(); return; }}
       if(shown('rest-view')){ closeRest(); return; }
       if(shown('map-view')||shown('manual-view')||shown('shop-view')){ showHub(); return; }
       if(shown('create-view')) return;                              // 還在建角色，不給返回

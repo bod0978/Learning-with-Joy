@@ -97,6 +97,9 @@
   button:hover:not(:disabled){background:#c2410c}
   button:disabled{opacity:.35;cursor:not-allowed}
   button.ghost{background:#fff;color:#c2410c}
+  /* 被勇者休息區用 iframe 嵌進去時（網址會帶 ?embed=1），
+     右上角會多一顆 ☰ 選單鈕，這裡把自己的按鈕讓開一點，不要被蓋住。 */
+  html.embed #btn-pause{margin-right:54px}
   button.ghost:hover{background:#fff3ea}
 
   #veil{position:fixed;inset:0;background:rgba(43,48,58,.45);backdrop-filter:blur(2px);
@@ -160,6 +163,9 @@
 <div id="veil"><div class="card" id="veil-card"></div></div>
 
 <script>
+  // 嵌在勇者休息區裡面的時候加個記號，CSS 會把右上角的按鈕讓開給 ☰
+  if(location.search.indexOf('embed')>=0) document.documentElement.classList.add('embed');
+
 'use strict';
 
 // ============================================================

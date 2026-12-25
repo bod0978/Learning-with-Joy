@@ -218,6 +218,9 @@
 </div>
 
 <script>
+  // 嵌在勇者休息區裡面的時候加個記號，CSS 會把右上角的按鈕讓開給 ☰
+  if(location.search.indexOf('embed')>=0) document.documentElement.classList.add('embed');
+
 'use strict';
 
 // ============================================================
