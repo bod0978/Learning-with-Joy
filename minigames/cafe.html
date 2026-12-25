@@ -42,22 +42,22 @@
                background:linear-gradient(180deg,rgba(255,250,243,.18),rgba(40,28,18,.12) 70%)}
 
   /* ── 客人站在吧檯外側 ─────────────────────── */
-  #guests{left:0;right:0;top:9%;height:62%;display:flex;align-items:flex-end;
-          justify-content:center;gap:4.5%;padding:0 3%;z-index:5}
+  #guests{left:0;right:0;top:8%;height:63%;display:flex;align-items:flex-end;
+          justify-content:center;gap:2.5%;padding:0 2%;z-index:5}
   .g{position:relative;height:100%;flex:0 0 auto;cursor:pointer;
      display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
      transition:transform .18s}
   .g:hover{transform:translateY(-4px)}
-  .g img{height:48%;width:auto;display:block;filter:drop-shadow(0 6px 10px rgba(60,45,30,.35))}
+  .g img{height:72%;width:auto;display:block;filter:drop-shadow(0 6px 10px rgba(60,45,30,.35))}
   .g.done img{filter:drop-shadow(0 4px 8px rgba(80,60,40,.25)) saturate(.7)}
-  /* 泡泡貼在頭頂正上方。人物圖高 48%，所以 bottom 設 49% 就剛好在頭上。 */
-  .g .bub{position:absolute;bottom:49%;left:50%;transform:translateX(-50%);
+  /* 泡泡貼在頭頂正上方。人物圖高 72%，所以 bottom 設 73% 就剛好在頭上。 */
+  .g .bub{position:absolute;bottom:73%;left:50%;transform:translateX(-50%);
           background:#fff;border:2px solid #d9c6ad;border-radius:12px;
           padding:4px 6px 2px;display:flex;flex-direction:column;align-items:center;
           box-shadow:0 2px 6px rgba(80,60,40,.2);white-space:nowrap}
   .g .bub .ord{display:flex;gap:4px;align-items:flex-end}
   .g .bub .one{display:flex;flex-direction:column;align-items:center;position:relative}
-  .g .bub img{height:4.2vmin;width:auto;filter:none}
+  .g .bub img{height:8.4vmin;width:auto;filter:none}
   .g .bub .one.got img{opacity:.35}
   .g .bub .one.got::after{content:'✔';position:absolute;top:0;left:50%;
         transform:translateX(-50%);font-size:2.4vmin;color:#16a34a;font-weight:900;
